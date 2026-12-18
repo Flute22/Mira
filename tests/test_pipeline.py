@@ -149,8 +149,11 @@ def _make_recording(path: Path) -> None:
     subprocess.run(
         ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
          "-f", "lavfi", "-i", "testsrc=size=1280x720:rate=30:duration=8",
-         "-f", "lavfi", "-i", "sine=frequency=440:duration=8",
-         "-af", "volume='if(between(t,3,5),0,1)':eval=frame",
+         "-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+         "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono:d=2",
+         "-f", "lavfi", "-i", "sine=frequency=440:duration=3",
+         "-filter_complex", "[1:a][2:a][3:a]concat=n=3:v=0:a=1[a]",
+         "-map", "0:v", "-map", "[a]",
          "-c:v", "libx264", "-c:a", "aac", "-shortest", str(path)], check=True)
 
 
@@ -172,7 +175,9 @@ def test_full_flow_to_publish_package(orch: Orchestrator, tmp_path: Path) -> Non
     out = Path(orch.store.get_video(vid)["output_path"])
 
     assert rec.read_bytes() == before                         # original untouched
-    assert probe_duration(out) < 7.0                          # the 2 s pause was cut
+    from mira.agents.agent5_video_production import Options, speech_segments
+    segs = speech_segments(rec, probe_duration(rec), Options())
+    assert probe_duration(out) < 7.0, f"pause not cut, speech found at {segs}"
     info = json.loads(subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
          "-of", "json", str(out)], capture_output=True, text=True, check=True).stdout)
