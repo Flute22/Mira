@@ -81,7 +81,13 @@ def speech_segments(path: Path, duration: float, opt: Options) -> list[tuple[flo
         cursor = e
     if duration - cursor > 0.05:
         keep.append((max(0.0, cursor - opt.keep_pad), duration))
-    return keep or [(0.0, duration)]
+    merged: list[tuple[float, float]] = []
+    for a, b in keep:                      # padding can make neighbours overlap
+        if merged and a <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else:
+            merged.append((a, b))
+    return merged or [(0.0, duration)]
 
 
 def _srt_time(t: float) -> str:
@@ -153,10 +159,16 @@ def edit(source: Path, output: Path, fmt: str, script: dict[str, Any],
 
         # Pass 1: remove pauses and even out loudness.
         keep = speech_segments(source, probe_duration(source), opt)
-        expr = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in keep)
+        # trim + concat works the same on every FFmpeg version (select/setpts does not).
+        parts, labels = [], []
+        for i, (a, b) in enumerate(keep):
+            parts.append(f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS[v{i}]")
+            parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS[a{i}]")
+            labels.append(f"[v{i}][a{i}]")
+        parts.append(f"{''.join(labels)}concat=n={len(keep)}:v=1:a=1[v][araw]")
+        parts.append(f"[araw]loudnorm=I={opt.loudness}:TP=-1.5:LRA=11,aresample=48000[a]")
         _run([ffmpeg, "-hide_banner", "-y", "-i", str(source),
-              "-vf", f"select='{expr}',setpts=N/FRAME_RATE/TB",
-              "-af", f"aselect='{expr}',asetpts=N/SR/TB,loudnorm=I={opt.loudness}:TP=-1.5:LRA=11",
+              "-filter_complex", ";".join(parts), "-map", "[v]", "-map", "[a]",
               "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
               "-c:a", "aac", "-b:a", "160k", str(cut)])
 
