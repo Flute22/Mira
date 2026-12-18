@@ -8,6 +8,6 @@
   "script_style": "friendly, clear and simple, like explaining to a friend",
   "default_hashtags": ["AI", "tech"],
   "youtube_privacy": "private",
-  "platforms": ["instagram", "youtube"],
+  "platforms": ["instagram"],
   "daily_limits": {"gemini": 50}
 }

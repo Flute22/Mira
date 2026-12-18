@@ -205,10 +205,12 @@ def test_unclear_upload_is_never_retried(orch: Orchestrator, tmp_path: Path, mon
 
     def boom(*_: Any) -> str:
         raise ConnectionResetError("network cut")
-    monkeypatch.setitem(a6.UPLOADERS, "youtube", boom)
+    monkeypatch.setitem(a6.UPLOADERS, "instagram", boom)
     with pytest.raises(a6.PublishError, match="unknown"):
-        orch.publish(vid, "youtube", confirmed=True)
+        orch.publish(vid, "instagram", confirmed=True)
     with pytest.raises(RuntimeError, match="already sent"):
+        orch.publish(vid, "instagram", confirmed=True)
+    with pytest.raises(PermissionError, match="platforms list"):   # YouTube is off by default
         orch.publish(vid, "youtube", confirmed=True)
 
 

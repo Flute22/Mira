@@ -23,7 +23,7 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "script_style": "friendly, clear and simple",
     "default_hashtags": [],
     "youtube_privacy": "private",
-    "platforms": ["instagram", "youtube"],
+    "platforms": ["instagram"],
     "daily_limits": {"gemini": 50},
 }
 

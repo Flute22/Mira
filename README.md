@@ -83,7 +83,7 @@ python -m mira approve script 1         # G3, then record yourself reading it
 python -m mira edit 1 "C:\Videos\take1.mp4"   # Agent 5: edit your recording
 python -m mira approve video 1          # G4, after you watch output\...mp4
 python -m mira package 1 instagram      # Agent 6: folder to upload by hand
-python -m mira publish 1 youtube --yes  # Agent 6: post it (G5)
+python -m mira publish 1 instagram --yes  # Agent 6: post it (G5)
 ```
 
 Use `python -m mira show script 1` to read anything again, and `reject` instead
@@ -105,7 +105,10 @@ To turn it on, open the repo on GitHub, go to **Settings > Secrets and variables
 
 ## Posting for you (optional)
 
-Until you add these, use `python -m mira package` and upload by hand.
+Mira posts to **Instagram** only for now. YouTube is built in but switched off:
+when your channel is ready, add `"youtube"` to `platforms` in `mira.settings.json`.
+
+Until you add the keys below, use `python -m mira package` and upload by hand.
 
 - **YouTube:** create an OAuth client in Google Cloud with the YouTube Data API v3
   turned on, then put `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and
