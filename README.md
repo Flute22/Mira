@@ -4,51 +4,52 @@
 
 Mira finds fresh AI and tech news, checks the facts, writes your script, and
 edits the video you record. Then it gets everything ready to post on Instagram
-and YouTube. You stay in charge: Mira asks for your approval at every step and
-never posts anything without your yes.
+(and YouTube once your channel is ready). You stay in charge: Mira asks for your
+approval at every step and never posts anything without your yes.
 
 - **Six agents, one job each:** trends, topic picking, fact-checking, script, video editing, posting
 - **Your face, your voice:** you record, Mira cuts the pauses, evens the sound and adds captions
-- **Facts you can trust:** every line in a script is tied to a real source
-- **₹0 a month:** only free tools and free tiers
-- **Safe by design:** no keys in the code, your original video is never changed
+- **Facts you can trust:** every line in a script is tied to an exact quote from a real source
+- **₹0 a month:** only free tools and free tiers, with a hard ₹0 spending ceiling in the code
+- **Safe by design:** no keys in the code, your original video is never changed, nothing posts twice
 
-Mira follows the Project Atlas engineering blueprint: six agents, a central
-orchestrator, SQLite on your laptop, and a human approval step (G1 to G5)
-before every important move.
+Mira follows the Project Atlas engineering blueprint (documents 01 to 27): six
+agents, a central orchestrator, SQLite on your laptop, versioned handoffs checked
+against the blueprint's JSON schemas, and six human approval gates (G1 to G6).
 
 ## How it works
 
 | Step | Who | What happens | Your approval |
 |---|---|---|---|
-| 1 | Agent 1, Trend Research | Reads Google News, arXiv and (optional) YouTube for fresh AI news | |
-| 2 | Agent 2, Topic Intelligence | Scores and merges them into a short list | **G1:** you pick the topic |
-| 3 | Agent 3, Research & Fact-Checking | Reads the sources and writes a fact sheet, each fact tied to its source | **G2:** you approve the facts |
-| 4 | Agent 4, Scriptwriting | Writes a reel or YouTube script using only those facts | **G3:** you approve the script |
-| 5 | You | Record yourself reading the script | |
-| 6 | Agent 5, Video Production | Edits your recording: cuts pauses, evens the sound, adds captions, makes the reel or YouTube size | **G4:** you watch and approve |
-| 7 | Agent 6, SEO & Publishing | Writes title, caption and hashtags, then posts or makes an upload folder | **G5:** you confirm each platform |
+| 1 | Agent 1, Trend Research | Reads Google News, arXiv, GDELT, OpenAlex, Crossref and (optional) YouTube; removes duplicates; scores how fast each story is growing | |
+| 2 | Agent 2, Topic Intelligence | Scores each story on 10 criteria, merges duplicates, keeps a mix of subjects | **G1:** you pick one or more topics |
+| 3 | Agent 3, Research & Fact-Checking | Rates every source, ties each fact to an exact quote, applies the six evidence rules, writes a 10-part fact sheet | **G2:** you approve the facts |
+| 4 | Agent 4, Scriptwriting | Writes a reel or YouTube script using only approved facts, then runs script checks | **G3:** you approve the script |
+| 5 | You | Record yourself reading the script, using the recording brief Mira makes | |
+| 6 | Agent 5, Video Production | Cuts pauses, evens the sound, adds captions, makes the right size, runs video checks, makes thumbnails | **G4:** you watch and approve |
+| 7 | Agent 6, SEO & Publishing | Writes title, caption and hashtags, checks platform rules, posts or makes an upload folder | **G5:** you confirm each platform |
+| 8 | Agent 6, Analytics | Reads the post's numbers after a day and suggests one lesson | **G6:** you accept or reject the lesson |
 
-The **Central Orchestrator** (`mira/orchestrator.py`) moves work between agents,
-wraps every handoff in the blueprint's message envelope, enforces the approval
-steps, and stops at a daily limit so Mira stays inside the free tiers.
-
-Your original recording is never changed. Every approval is saved with the exact
-version it applies to. If a post's result is unclear, Mira marks it "unknown"
-and never retries by itself.
+The **Central Orchestrator** (`mira/orchestrator.py`) runs the workflow state
+machine. Every handoff between agents goes through an outbox and inbox, wrapped
+in the blueprint's message envelope and checked against its schema. Every step
+is idempotent, so running a command twice never repeats a side effect.
 
 ## Free tools used
 
-| Need | Tool | Free limit (checked 18 Dec 2026) |
+| Need | Tool | Free limit |
 |---|---|---|
 | Writing and checking | Google Gemini API, free tier | Limits shown in Google AI Studio. Free-tier prompts may be used by Google to improve its products. |
-| Trends | Google News RSS, arXiv API | Free |
+| Trends | Google News RSS, arXiv, GDELT, OpenAlex, Crossref | Free (Mira keeps to small daily limits) |
 | YouTube trends (optional) | YouTube Data API v3 | 10,000 units a day |
 | Video editing | FFmpeg | Free, runs on your laptop |
 | Captions | Your script, or faster-whisper if you install it | Free, runs on your laptop |
-| YouTube posting | YouTube Data API v3 | 100 uploads a day |
-| Instagram posting | Instagram Graph API | 100 posts a day, needs a Creator or Business account |
+| Instagram posting | Instagram Graph API | Needs a Creator or Business account |
+| YouTube posting (off for now) | YouTube Data API v3 | Uploads count against the same 10,000-unit daily quota |
 | Daily topics in the cloud | GitHub Actions | Free for public repos |
+
+Daily call limits for each service are in `mira.settings.json` (`daily_limits`).
+When one is reached, Mira stops and tells you, so it never goes past a free tier.
 
 ## Setup on your laptop (Windows)
 
@@ -57,7 +58,7 @@ and never retries by itself.
 3. Get the code:
    ```powershell
    git clone https://github.com/Flute22/Mira.git
-   cd mira
+   cd Mira
    ```
 4. Get a free Gemini API key at https://aistudio.google.com/apikey.
 5. Copy `.env.example` to `.env` and paste the key after `GEMINI_API_KEY=`.
@@ -68,26 +69,44 @@ and never retries by itself.
    python -m pytest
    ```
 
-Your choices (topic area, language, video length, hashtags, which platforms,
-YouTube privacy, daily limit) live in `mira.settings.json`. It holds no secrets.
+Your choices (topic area, language, video length, hashtags, platforms, YouTube
+privacy, approval time limits, daily limits) live in `mira.settings.json`. It
+holds no secrets.
 
 ## Making a video
 
+`mira status` always tells you the next step and the short ID to use.
+
 ```powershell
-python -m mira discover                 # Agents 1 and 2: get today's topics
-python -m mira pick 3                   # G1: pick topic 3
-python -m mira research 3               # Agent 3: fact sheet
-python -m mira approve dossier 1        # G2
-python -m mira script 1 --format reel   # Agent 4: script (or --format youtube)
-python -m mira approve script 1         # G3, then record yourself reading it
-python -m mira edit 1 "C:\Videos\take1.mp4"   # Agent 5: edit your recording
-python -m mira approve video 1          # G4, after you watch output\...mp4
-python -m mira package 1 instagram      # Agent 6: folder to upload by hand
-python -m mira publish 1 instagram --yes  # Agent 6: post it (G5)
+python -m mira discover                          # Agents 1 and 2: today's topics
+python -m mira status                            # shows the approval ID, like 3f9a12bc
+python -m mira show 3f9a12bc                     # read the topic list
+python -m mira decide 3f9a12bc select --topic 2  # G1: pick topic 2 (repeat --topic for more)
+python -m mira show <id>                         # read the fact sheet
+python -m mira decide <id> approve               # G2 (Agent 4 then writes the script)
+python -m mira decide <id> approve               # G3, then record using the brief in output\
+python -m mira produce <topic-id> "C:\Videos\take1.mp4"   # Agent 5 edits your recording
+python -m mira decide <id> approve               # G4, after you watch output\...mp4
+python -m mira decide <id> approve               # G5: posts now (or at the time you set)
+python -m mira analytics                         # a day later: numbers and a lesson (G6)
 ```
 
-Use `python -m mira show script 1` to read anything again, and `reject` instead
-of `approve` to say no.
+Other answers: `reject -m "why"`, `revise -m "what to change"`, `deeper -m "what to dig into"`
+(G2), `defer` (G1). Use `--format DOCUMENTARY --seconds 480` with `select` for a YouTube-length script.
+
+Useful commands:
+
+| Command | What it does |
+|---|---|
+| `status --all` | Everything, including closed topics |
+| `pause`, `resume`, `cancel` | Control one topic |
+| `revoke <approval> -m "why"` | Take back an approval; cancels a post that hasn't gone out |
+| `package <topic> instagram --schedule 2026-12-20T18:30:00+05:30` | New post version, for example to schedule it |
+| `publish-due` | Posts approved items whose time has come (run it at that time) |
+| `manual <approval>`, `manual-done <op> <url>` | Upload by hand instead, then record the link |
+| `reconcile` | Checks posts whose result was unclear; never uploads twice |
+| `recheck <topic>` | Checks the fact sheet's sources again before you post |
+| `backup`, `restore-check` | Copies the database and tests that the copy restores |
 
 ## Daily topics while your laptop is off
 
@@ -103,49 +122,86 @@ python -m mira import shortlists\<file>.json
 To turn it on, open the repo on GitHub, go to **Settings > Secrets and variables
 > Actions**, and add `GEMINI_API_KEY` (and `YOUTUBE_API_KEY` if you have one).
 
-## Posting for you (optional)
+## Posting to Instagram
 
-Mira posts to **Instagram** only for now. YouTube is built in but switched off:
-when your channel is ready, add `"youtube"` to `platforms` in `mira.settings.json`.
+Mira posts to your **Instagram Creator or Business account** through the official
+Instagram Graph API. You need this once:
 
-Until you add the keys below, use `python -m mira package` and upload by hand.
+1. Link your Instagram account to a **Facebook Page** (Instagram app > Settings > Accounts Center).
+2. On the Meta for Developers site, create a free app and add **Facebook Login for Business**
+   with the Instagram content publishing permission.
+3. Get your Instagram user ID and a long-lived access token, and put them in `.env`
+   as `IG_USER_ID` and `IG_ACCESS_TOKEN`. For the cloud, add them as GitHub Secrets. Never commit them.
 
-- **YouTube:** create an OAuth client in Google Cloud with the YouTube Data API v3
-  turned on, then put `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and
-  `YOUTUBE_REFRESH_TOKEN` in `.env`. New videos go up as **private** unless you
-  change `youtube_privacy` in `mira.settings.json`.
-- **Instagram:** needs a Creator or Business account linked to a Facebook Page and a
-  Meta app using Facebook Login for Business. Put `IG_USER_ID` and `IG_ACCESS_TOKEN`
-  in `.env`.
+Until then, use `python -m mira manual <approval>` after G5 and upload the folder by hand.
+
+Instagram's API has no scheduling, so a scheduled post goes out when you run
+`python -m mira publish-due` at or after that time (the video file is on your laptop).
+
+## Turning on YouTube later
+
+1. Add `"youtube"` to `platforms` in `mira.settings.json`.
+2. Create an OAuth client in Google Cloud with the YouTube Data API v3 turned on, and put
+   `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` and `YOUTUBE_REFRESH_TOKEN` in `.env`.
+
+New videos go up as **private** unless you change `youtube_privacy`. A video posted
+by an unverified Google Cloud app may stay private until Google reviews the app.
+
+## What the blueprint asks for, and where it is
+
+| Blueprint | Where in Mira |
+|---|---|
+| 02 Architecture, 18 Orchestrator | `mira/orchestrator.py`: workflow state machine, outbox and inbox, idempotent tasks, retries, dead letters, pause, resume, cancel, revoke, parent and child workflows |
+| 03 Agent 1 | `agents/agent1_trend_research.py`: six sources, URL cleanup, duplicate clusters, trend score, partial-failure handling |
+| 04 Agent 2 | `agents/agent2_topic_intelligence.py`: 10 weighted criteria, merging, diversity, feedback from your G1 choices |
+| 05 Agent 3 | `agents/agent3_research_factcheck.py`: depth levels 1 to 3, five credibility models, exact-quote evidence, six evidence rules, 10-section fact sheet, source rechecks |
+| 15 Agent 4 | `agents/agent4_scriptwriting.py`: short and documentary formats, English and Hindi, claim links, script QA (numbers, quotes, certainty, clickbait, length) |
+| 16 Agent 5 | `agents/agent5_video_production.py`: recording brief, asset rights, pause cutting, loudness, captions, render, video QA, thumbnails |
+| 17 Agent 6 | `agents/agent6_seo_publishing.py`: platform rules file, metadata, package checks, publish operations with no double posting, manual upload, analytics, lessons |
+| 19 Integration registry | `mira/capabilities/platforms.json`, `mira/http.py`, `mira/budget.py` |
+| 20 Payload schemas | `mira/schemas/inter-agent-payloads-1.0.schema.json`, `mira/contracts.py` |
+| 22 Data model | `mira/db.py`: the blueprint tables in SQLite, append-only audit log, migrations |
+| 23 State machines | `mira/states.py` |
+| 25 Risk | `mira/retry.py` (failure classes and backoff), `mira/safety.py` (prompt-injection fencing, sensitive topics) |
 
 ## What has been tested
 
-- All six agents and the orchestrator run end to end in the automatic tests, with a
-  fake Gemini and a generated test video: approval steps block skipping ahead,
-  topics without a real source are dropped, facts must tie to a source, scripts
-  can only use checked facts, pauses are cut, the reel comes out at 1080x1920, the
-  original file stays the same, and an unclear upload is never retried.
-- **Not tested yet:** real Gemini answers, live Google News and arXiv feeds, and real
-  posting to YouTube and Instagram. These need your keys and accounts.
+- 53 automatic tests run on every push, with a fake Gemini, fake Instagram and
+  real FFmpeg: the whole path from topics to posted reel to lesson, every gate's
+  rules, revisions at each step, sources going down, quota running out, a broken
+  message, an unclear upload, a refused token, scheduling, backups and the
+  evidence and script rules.
+- **Not tested yet:** real Gemini answers, live news feeds, and real posting to
+  Instagram and YouTube. These need your keys and accounts.
+
+## Known limits
+
+- SQLite on your laptop, not PostgreSQL. Good for one creator; the blueprint's
+  PostgreSQL setup is future work.
+- No n8n: the orchestrator does that job in Python, for free.
+- X, Reddit, Facebook and LinkedIn are off.
+- The Agent 3 SQLite package mentioned in the blueprint was not provided, so it
+  was rebuilt from the documents.
 
 ## Project layout
 
 ```
 mira/
-  orchestrator.py        Central Orchestrator
-  store.py               SQLite state, approvals G1-G5, message log, daily limits
-  agents/agent1_trend_research.py
-  agents/agent2_topic_intelligence.py
-  agents/agent3_research_factcheck.py
-  agents/agent4_scriptwriting.py
-  agents/agent5_video_production.py
-  agents/agent6_seo_publishing.py
+  orchestrator.py        Central Orchestrator (gates G1-G6, handoffs, recovery)
+  db.py                  SQLite tables, audit log, migrations, backups
+  contracts.py           Message envelope and payload schema checks
+  states.py              State machines
+  budget.py              Daily limits and the ₹0 ceiling
+  retry.py               Failure classes and backoff
+  safety.py              Untrusted-text fencing, sensitive-topic flags
+  llm.py                 Gemini, prompt registry, model call log
+  http.py                Safe web requests
+  config.py              Settings and secrets from the environment
   cli.py                 Commands
+  agents/                The six agents
+  capabilities/          Platform rules
+  schemas/               Blueprint payload schemas
 tests/                   Automatic tests
 mira.settings.json       Your choices (no secrets)
 .env.example             List of secrets to fill in .env
 ```
-
-Handoff payloads are a lighter first version (`mira-lite-0.1`) of the blueprint's
-schemas. The message envelope itself follows blueprint v1.0, so the full schemas
-can be added later without a redesign.

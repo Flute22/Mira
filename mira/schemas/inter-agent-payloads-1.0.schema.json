@@ -1,0 +1,1443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-atlas.local/schemas/inter-agent-payloads-1.0.schema.json",
+  "title": "Project Atlas Inter-Agent Payload Schemas v1.0",
+  "description": "Draft schemas for core cross-agent handoffs. Agent 3 ResearchRequest and ResearchPlan  have separate dedicated schemas.",
+  "$defs": {
+    "MessageEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "message_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "consumer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "payload_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "type": "object"
+        },
+        "payload_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trace_context": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "message_id",
+        "idempotency_key",
+        "correlation_id",
+        "producer",
+        "consumer",
+        "message_type",
+        "created_at",
+        "payload_schema_version",
+        "payload",
+        "payload_checksum"
+      ]
+    },
+    "TrendCandidateBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batch_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "discovery_job_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "trend_window": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "candidate_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "headline_original": {
+                "type": "string",
+                "minLength": 1
+              },
+              "headline_language": {
+                "type": "string",
+                "minLength": 1
+              },
+              "headline_en": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "headline_hi": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "topic_category": {
+                "type": "string",
+                "minLength": 1
+              },
+              "subcategories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "geographic_scope": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "event_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "published_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "discovered_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "source_records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "source_name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_type": {
+                      "type": "string"
+                    },
+                    "original_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "language": {
+                      "type": "string",
+                      "minLength": 2,
+                      "maxLength": 12
+                    },
+                    "published_at": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "discovered_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "publisher_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "retrieval_status": {
+                      "type": "string"
+                    },
+                    "duplicate_group_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source_id",
+                    "source_name",
+                    "source_type",
+                    "original_url",
+                    "language",
+                    "discovered_at",
+                    "retrieval_status"
+                  ]
+                },
+                "minItems": 1
+              },
+              "independent_source_groups": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
+              "source_count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "trend_signals": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "signal": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": [
+                        "number",
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "window": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "explanation": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "signal",
+                    "value",
+                    "window",
+                    "explanation"
+                  ]
+                }
+              },
+              "trend_status": {
+                "enum": [
+                  "EMERGING",
+                  "RISING",
+                  "SUSTAINED",
+                  "DECLINING",
+                  "BREAKING",
+                  "INSUFFICIENT_DATA"
+                ]
+              },
+              "india_relevance_signal": {
+                "enum": [
+                  "HIGH",
+                  "MODERATE",
+                  "LOW",
+                  "NONE",
+                  "UNKNOWN"
+                ]
+              },
+              "india_relevance_explanation": {
+                "type": "string"
+              },
+              "duplicate_cluster_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "confidence_level": {
+                "enum": [
+                  "HIGH",
+                  "MODERATE",
+                  "LOW",
+                  "UNKNOWN"
+                ]
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "collection_provenance": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "providers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "retrieved_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "collector_version": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "providers",
+                  "retrieved_at",
+                  "collector_version"
+                ]
+              }
+            },
+            "required": [
+              "candidate_id",
+              "headline_original",
+              "headline_language",
+              "summary",
+              "topic_category",
+              "subcategories",
+              "geographic_scope",
+              "discovered_at",
+              "source_records",
+              "independent_source_groups",
+              "source_count",
+              "trend_signals",
+              "trend_status",
+              "india_relevance_signal",
+              "india_relevance_explanation",
+              "duplicate_cluster_id",
+              "confidence_level",
+              "limitations",
+              "collection_provenance"
+            ]
+          }
+        },
+        "collection_status": {
+          "enum": [
+            "COMPLETED",
+            "PARTIALLY_COMPLETED",
+            "FAILED"
+          ]
+        },
+        "partial_collection_flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "batch_id",
+        "discovery_job_id",
+        "correlation_id",
+        "created_at",
+        "schema_version",
+        "trend_window",
+        "candidate_records",
+        "collection_status",
+        "partial_collection_flags"
+      ]
+    },
+    "TopicShortlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "shortlist_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "correlation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "scoring_model_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidates_evaluated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recommended_topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "topic_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "title_en": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title_hi": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "topic_summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "why_now": {
+                "type": "string",
+                "minLength": 1
+              },
+              "audience_value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "trend_status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "trend_evidence_summary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "india_relevance": {
+                "type": "string",
+                "minLength": 1
+              },
+              "india_relevance_explanation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "recommended_angle": {
+                "type": "string",
+                "minLength": 1
+              },
+              "storytelling_potential": {
+                "type": "string",
+                "minLength": 1
+              },
+              "educational_value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_readiness": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format_recommendation": {
+                "enum": [
+                  "SHORT",
+                  "DOCUMENTARY",
+                  "BOTH",
+                  "UNDECIDED"
+                ]
+              },
+              "score_total": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "score_breakdown": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "trend_momentum": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "audience_relevance": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "storytelling_potential": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "novelty": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "educational_value": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "india_relevance": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "evidence_readiness": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "visual_potential": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  },
+                  "timeliness": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "weight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "reason": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "score",
+                      "weight",
+                      "reason"
+                    ]
+                  }
+                },
+                "required": [
+                  "trend_momentum",
+                  "audience_relevance",
+                  "storytelling_potential",
+                  "novelty",
+                  "educational_value",
+                  "india_relevance",
+                  "evidence_readiness",
+                  "visual_potential",
+                  "timeliness"
+                ]
+              },
+              "risks_and_unknowns": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "source_references": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "candidate_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "candidate_id",
+                    "source_id",
+                    "url"
+                  ]
+                }
+              },
+              "suggested_research_questions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "topic_id",
+              "rank",
+              "title_en",
+              "topic_summary",
+              "why_now",
+              "audience_value",
+              "trend_status",
+              "trend_evidence_summary",
+              "india_relevance",
+              "india_relevance_explanation",
+              "recommended_angle",
+              "storytelling_potential",
+              "educational_value",
+              "evidence_readiness",
+              "format_recommendation",
+              "score_total",
+              "score_breakdown",
+              "risks_and_unknowns",
+              "source_references",
+              "suggested_research_questions"
+            ]
+          },
+          "maxItems": 5
+        },
+        "diversity_notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excluded_topic_summary": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "collection_limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "shortlist_id",
+        "correlation_id",
+        "created_at",
+        "schema_version",
+        "scoring_model_version",
+        "candidates_evaluated",
+        "recommended_topics",
+        "diversity_notes",
+        "excluded_topic_summary",
+        "collection_limitations"
+      ]
+    },
+    "ApprovedDossierHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "handoff_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "research_job_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "topic_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dossier_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "dossier_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "dossier_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "human_approval_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "impact_check_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "impact_status": {
+          "enum": [
+            "CLEAR",
+            "BLOCKED",
+            "REQUIRES_REVIEW"
+          ]
+        },
+        "dossier_payload_reference": {
+          "type": "string",
+          "format": "uri"
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "evidence_reference_index": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "claim_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "passage_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "required": [
+              "claim_id",
+              "passage_ids",
+              "source_ids"
+            ]
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "handoff_id",
+        "research_job_id",
+        "topic_id",
+        "dossier_id",
+        "dossier_version_id",
+        "dossier_schema_version",
+        "content_checksum",
+        "human_approval_ref",
+        "approved_at",
+        "impact_check_at",
+        "impact_status",
+        "dossier_payload_reference",
+        "claim_ids",
+        "evidence_reference_index",
+        "limitations"
+      ]
+    },
+    "ApprovedScriptHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "script_package_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "script_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "script_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dossier_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "script_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "human_approval_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "format": {
+          "enum": [
+            "SHORT",
+            "DOCUMENTARY"
+          ]
+        },
+        "language": {
+          "enum": [
+            "EN",
+            "HI"
+          ]
+        },
+        "target_duration_seconds": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 900
+        },
+        "script_payload_reference": {
+          "type": "string",
+          "format": "uri"
+        },
+        "recording_brief_reference": {
+          "type": "string",
+          "format": "uri"
+        },
+        "factual_claim_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "script_segment_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "dossier_claim_id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "script_segment_id",
+              "dossier_claim_id"
+            ]
+          }
+        },
+        "production_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "script_package_id",
+        "script_version_id",
+        "script_schema_version",
+        "dossier_version_id",
+        "script_checksum",
+        "human_approval_ref",
+        "approved_at",
+        "format",
+        "language",
+        "target_duration_seconds",
+        "script_payload_reference",
+        "factual_claim_links",
+        "production_requirements"
+      ]
+    },
+    "ApprovedMasterHandoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "master_video_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "master_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "master_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "script_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "human_approval_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "enum": [
+            "EN",
+            "HI",
+            "MULTILINGUAL"
+          ]
+        },
+        "asset_reference": {
+          "type": "string",
+          "format": "uri"
+        },
+        "subtitle_asset_references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "thumbnail_candidate_references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "licence_and_attribution_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "asset_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "rights_basis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "attribution": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "asset_id",
+              "rights_basis"
+            ]
+          }
+        },
+        "qa_report_reference": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "master_video_id",
+        "master_version_id",
+        "master_checksum",
+        "script_version_id",
+        "human_approval_ref",
+        "approved_at",
+        "duration_seconds",
+        "resolution",
+        "aspect_ratio",
+        "language",
+        "asset_reference",
+        "subtitle_asset_references",
+        "thumbnail_candidate_references",
+        "licence_and_attribution_records",
+        "qa_report_reference"
+      ]
+    },
+    "PlatformPublishingPackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "package_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "package_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "platform": {
+          "enum": [
+            "YOUTUBE",
+            "INSTAGRAM",
+            "FACEBOOK",
+            "X",
+            "LINKEDIN"
+          ]
+        },
+        "connected_account_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "master_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "platform_asset_reference": {
+          "type": "string",
+          "format": "uri"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "caption": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "hashtags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "alt_text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "hashtags"
+          ]
+        },
+        "thumbnail_reference": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schedule": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "scheduled_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "timezone": {
+              "type": "string",
+              "minLength": 1
+            },
+            "visibility": {
+              "enum": [
+                "PUBLIC",
+                "UNLISTED",
+                "PRIVATE",
+                "CONNECTIONS",
+                "DRAFT"
+              ]
+            }
+          },
+          "required": [
+            "scheduled_at",
+            "timezone",
+            "visibility"
+          ]
+        },
+        "platform_validation_report": {
+          "type": "string",
+          "format": "uri"
+        },
+        "package_checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "package_id",
+        "package_version_id",
+        "platform",
+        "connected_account_ref",
+        "master_version_id",
+        "platform_asset_reference",
+        "metadata",
+        "thumbnail_reference",
+        "schedule",
+        "platform_validation_report",
+        "package_checksum"
+      ]
+    },
+    "AnalyticsSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "platform": {
+          "enum": [
+            "YOUTUBE",
+            "INSTAGRAM",
+            "FACEBOOK",
+            "X",
+            "LINKEDIN"
+          ]
+        },
+        "platform_post_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "master_version_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "content_age_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metric_definitions_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "window": {
+                "type": "string",
+                "minLength": 1
+              },
+              "definition": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name",
+              "value",
+              "unit",
+              "window",
+              "definition"
+            ]
+          }
+        },
+        "source_api": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "platform",
+        "platform_post_id",
+        "master_version_id",
+        "collected_at",
+        "content_age_seconds",
+        "metric_definitions_version",
+        "metrics",
+        "source_api",
+        "limitations"
+      ]
+    }
+  }
+}

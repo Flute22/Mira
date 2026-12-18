@@ -1,3 +1,5 @@
-# Mira's first version uses only the Python standard library.
+# Runtime: checks every message between agents against the blueprint's JSON schemas.
+jsonschema>=4.20,<5
+# Optional, for better captions (runs on your computer, free): faster-whisper
 # Test tools:
 pytest>=8

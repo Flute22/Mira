@@ -1,8 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "mira"
-version = "0.1.0"
+version = "0.2.0"
 description = "Free six-agent helper for short AI and tech videos"
 requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.20,<5"]
+
+[project.scripts]
+mira = "mira.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["mira*"]
+
+[tool.setuptools.package-data]
+"mira.schemas" = ["*.json"]
+"mira.capabilities" = ["*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

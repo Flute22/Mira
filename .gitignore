@@ -6,6 +6,9 @@ token*.json
 
 # local state and media
 data/*.db
+data/*.sqlite3*
+data/backups/
+data/restore-test/
 data/media/
 output/
 *.mp4

@@ -1,45 +1,56 @@
-"""Command line for Mira. Run `python -m mira --help`."""
+"""Command line for Mira. Run `python -m mira --help`.
+
+Every ID can be shortened to its first 6+ characters, as `mira status` shows them.
+"""
 
 from __future__ import annotations
 
 import argparse
-import json
 import logging
+import os
 import sys
 from pathlib import Path
 
-from .agents import agent3_research_factcheck as a3, agent4_scriptwriting as a4
 from .config import ConfigError, load_settings
-from .llm import LLMError
-from .orchestrator import Orchestrator
-from .agents.agent5_video_production import VideoError
-from .agents.agent6_seo_publishing import PublishError
+from .contracts import ContractError
+from .orchestrator import Blocked, GATE_NAMES, Orchestrator, OrchestratorError
+from .retry import ClassifiedError
+from .states import TransitionError
+
+# What each word means at each gate (blueprint doc 18: G1 picks topics, G2-G5 approve versions, G6 lessons).
+VERBS = {
+    "approve": {"G1": "SELECT", "*": "APPROVED"},
+    "select": {"G1": "SELECT"},
+    "reject": {"G1": "REJECT", "*": "REJECTED"},
+    "revise": {"G1": "ANGLE_REVISION", "G2": "REQUEST_REVISIONS", "G3": "REQUEST_REVISIONS",
+               "G4": "REQUEST_REVISIONS", "G5": "REQUEST_REVISIONS"},
+    "angle": {"G1": "ANGLE_REVISION"},
+    "deeper": {"G1": "MORE_RESEARCH", "G2": "REQUEST_DEEPER_RESEARCH"},
+    "more-research": {"G1": "MORE_RESEARCH", "G2": "REQUEST_DEEPER_RESEARCH"},
+    "defer": {"G1": "DEFER"},
+}
 
 
-def _print_topics(orch: Orchestrator, status: str | None) -> None:
-    topics = orch.store.list("topic", status)
-    if not topics:
-        print("No topics yet. Run: python -m mira discover")
-    for t in topics:
-        print(f"[{t['id']}] ({t['status']}, score {t['score']}) {t['title']}")
-        if t["angle"]:
-            print(f"     {t['angle']}")
-        for s in t["sources"]:
-            print(f"     - {s['source']}: {s['url']}")
+def _actor() -> str:
+    """Who is deciding. Set MIRA_ACTOR to your name if you like; it is only written to the audit log."""
+    return (os.environ.get("MIRA_ACTOR") or "creator").strip()
 
 
-def _show(orch: Orchestrator, entity: str, item_id: int) -> None:
-    if entity == "dossier":
-        d = orch.store.get_dossier(item_id)
-        print(f"Dossier {item_id} ({d['status']})\n")
-        print(a3.as_text(d["body"]))
-    elif entity == "script":
-        s = orch.store.get_script(item_id)
-        print(f"Script {item_id} ({s['format']}, {s['status']})\n")
-        print(a4.as_text(s["body"]))
-    else:
-        v = orch.store.get_video(item_id)
-        print(json.dumps({k: v[k] for k in ("id", "script_id", "status", "output_path")}, indent=2))
+def _status(orch: Orchestrator, everything: bool) -> None:
+    flows = orch.workflows(everything)
+    if not flows:
+        print("Nothing in progress. Start with: mira discover")
+        return
+    for wf in flows:
+        line = f"[{wf['workflow_id'][:8]}] {wf['state'].lower().replace('_', ' '):<22} {wf['subject'] or ''}"
+        print(line)
+        print("    " + orch.next_step(wf["workflow_id"]).replace("\n", "\n    "))
+    waiting = orch.pending()
+    if waiting:
+        print("\nWaiting for you:")
+        for a in waiting:
+            until = f", answer by {a['expires_at'][:16].replace('T', ' ')} UTC" if a["expires_at"] else ""
+            print(f"  {a['approval_id'][:8]}  {a['gate']} {GATE_NAMES[a['gate']]:<12} {a['subject'] or ''}{until}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -47,45 +58,137 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    c = sub.add_parser("discover", help="Agents 1+2: find and rank fresh topics")
-    c.add_argument("--export", type=Path, help="Also save the shortlist to this folder")
-    c = sub.add_parser("import", help="Load a shortlist file made by GitHub Actions")
+    c = sub.add_parser("status", help="What is in progress and what waits for you")
+    c.add_argument("--all", action="store_true", help="Also show closed items")
+
+    c = sub.add_parser("discover", help="Agents 1 and 2: find and rank fresh topics")
+    c.add_argument("--export", type=Path, help="Also save the shortlist JSON to this folder")
+    c = sub.add_parser("import", help="Load a shortlist file made by the daily GitHub run")
     c.add_argument("path", type=Path)
-    t = sub.add_parser("topics", help="List topics")
-    t.add_argument("--all", action="store_true", help="Show every status, not only new ones")
 
-    for name, help_text in (("pick", "G1: pick a topic"), ("research", "Agent 3: build the fact sheet")):
+    c = sub.add_parser("show", help="Show what an approval is about (topics, facts, script, video, post)")
+    c.add_argument("approval")
+
+    c = sub.add_parser("decide", help="Answer an approval")
+    c.add_argument("approval")
+    c.add_argument("verb", choices=sorted(VERBS))
+    c.add_argument("-m", "--message", default="", help="Your note (needed for reject, revise, deeper, angle)")
+    c.add_argument("--topic", type=int, action="append", help="Topic number from the list (G1); repeat for more")
+    c.add_argument("--format", choices=["SHORT", "DOCUMENTARY"], type=str.upper, help="Script format for this topic")
+    c.add_argument("--seconds", type=int, help="Script length for this topic")
+    c.add_argument("--language", choices=["EN", "HI"], type=str.upper, help="Script language for this topic")
+    c.add_argument("--checksum", help="Only decide if the item still has this checksum (from mira show)")
+
+    c = sub.add_parser("revoke", help="Take back an approval (cancels posts that haven't gone out)")
+    c.add_argument("approval")
+    c.add_argument("-m", "--message", required=True)
+
+    for name, help_text in (("pause", "Pause a topic"), ("cancel", "Close a topic for good")):
         c = sub.add_parser(name, help=help_text)
-        c.add_argument("topic_id", type=int)
+        c.add_argument("workflow")
+        c.add_argument("-m", "--message", default="" if name == "pause" else None, required=name == "cancel")
+    c = sub.add_parser("resume", help="Continue a paused or stopped topic")
+    c.add_argument("workflow")
+    c.add_argument("--notes", help="Replace the notes for the step being retried")
 
-    for name in ("approve", "reject"):
-        c = sub.add_parser(name, help=f"{name.title()} a topic, dossier, script or video")
-        c.add_argument("entity", choices=["topic", "dossier", "script", "video"])
-        c.add_argument("item_id", type=int)
-        c.add_argument("-m", "--comment", default="")
+    sub.add_parser("dispatch", help="Deliver any waiting messages between agents")
 
-    c = sub.add_parser("show", help="Show a dossier, script or video")
-    c.add_argument("entity", choices=["dossier", "script", "video"])
-    c.add_argument("item_id", type=int)
-
-    c = sub.add_parser("script", help="Agent 4: write a script from an approved dossier")
-    c.add_argument("dossier_id", type=int)
-    c.add_argument("--format", choices=["reel", "youtube"], default="reel")
-    c.add_argument("--seconds", type=int)
-
-    c = sub.add_parser("edit", help="Agent 5: edit your recording for an approved script")
-    c.add_argument("script_id", type=int)
-    c.add_argument("recording", type=Path)
+    c = sub.add_parser("produce", help="Agent 5: edit your recording(s) for the approved script")
+    c.add_argument("workflow")
+    c.add_argument("files", type=Path, nargs="+")
     c.add_argument("--no-captions", action="store_true")
+    c.add_argument("--rights", default="CREATOR_OWNED",
+                   help="Who owns the footage: CREATOR_OWNED (default), LICENSED, PERMISSION, ...")
 
-    for name, help_text in (("package", "Agent 6: make a folder to upload by hand"),
-                            ("publish", "Agent 6: post an approved video (G5)")):
-        c = sub.add_parser(name, help=help_text)
-        c.add_argument("video_id", type=int)
-        c.add_argument("platform", choices=["instagram", "youtube"])
-        if name == "publish":
-            c.add_argument("--yes", action="store_true", help="Confirm posting (gate G5)")
+    c = sub.add_parser("package", help="Agent 6: make a new post version (changes or scheduling)")
+    c.add_argument("workflow")
+    c.add_argument("platform", choices=["instagram", "youtube"])
+    c.add_argument("--caption")
+    c.add_argument("--title")
+    c.add_argument("--description")
+    c.add_argument("--hashtag", action="append", dest="hashtags")
+    c.add_argument("--schedule", help="When to post, like 2026-12-20T18:30:00+05:30")
+
+    c = sub.add_parser("manual", help="Make a folder to upload an approved post by hand")
+    c.add_argument("approval")
+    c = sub.add_parser("manual-done", help="Record the link of a post you uploaded by hand")
+    c.add_argument("operation")
+    c.add_argument("url")
+
+    sub.add_parser("publish-due", help="Post approved items whose time has come")
+    sub.add_parser("reconcile", help="Check posts whose result was unclear (never uploads twice)")
+    c = sub.add_parser("analytics", help="Read the numbers of posts older than a day")
+    c.add_argument("--min-age-hours", type=float, default=24)
+    c = sub.add_parser("recheck", help="Check the sources of a topic's approved fact sheet again")
+    c.add_argument("workflow")
+    sub.add_parser("backup", help="Copy the database to data/backups (keeps 30)")
+    sub.add_parser("restore-check", help="Test that the latest backup restores")
     return p
+
+
+def run(args: argparse.Namespace, orch: Orchestrator) -> None:
+    cmd, who = args.cmd, _actor()
+    if cmd == "status":
+        _status(orch, args.all)
+    elif cmd == "discover":
+        try:
+            wf = orch.discover()
+        finally:
+            orch.dispatch()
+        if args.export:
+            saved = orch.export_shortlist(wf, args.export)
+            if saved:
+                print(f"Saved: {saved}")
+        print(orch.next_step(wf))
+    elif cmd == "import":
+        print(orch.next_step(orch.import_shortlist(args.path)))
+    elif cmd == "show":
+        a = orch.find_approval(args.approval)
+        print(f"{a['gate']} {GATE_NAMES[a['gate']]} ({a['state'].lower()}), checksum {a['checksum'][:12]}\n")
+        print(orch.show(args.approval))
+    elif cmd == "decide":
+        gate = orch.find_approval(args.approval)["gate"]
+        table = VERBS[args.verb]
+        decision = table.get(gate) or table.get("*")
+        if gate == "G6" and decision not in ("APPROVED", "REJECTED"):
+            decision = None
+        if not decision:
+            raise OrchestratorError(f"'{args.verb}' doesn't apply to a {GATE_NAMES[gate]} ({gate}).")
+        print(orch.decide(args.approval, decision, actor_id=who, comments=args.message, topics=args.topic,
+                          expected_checksum=args.checksum, fmt=args.format, seconds=args.seconds,
+                          language=args.language))
+    elif cmd == "revoke":
+        print(orch.revoke(args.approval, actor_id=who, reason=args.message))
+    elif cmd == "pause":
+        print(orch.pause(args.workflow, actor_id=who, reason=args.message))
+    elif cmd == "resume":
+        print(orch.resume(args.workflow, actor_id=who, notes=args.notes))
+    elif cmd == "cancel":
+        print(orch.cancel(args.workflow, actor_id=who, reason=args.message))
+    elif cmd == "dispatch":
+        print(orch.dispatch())
+    elif cmd == "produce":
+        print(orch.produce(args.workflow, args.files, rights=args.rights, captions=not args.no_captions))
+    elif cmd == "package":
+        print(orch.repackage(args.workflow, args.platform, caption=args.caption, title=args.title,
+                             description=args.description, hashtags=args.hashtags, schedule=args.schedule))
+    elif cmd == "manual":
+        print(orch.manual(args.approval))
+    elif cmd == "manual-done":
+        print(orch.manual_done(args.operation, args.url))
+    elif cmd == "publish-due":
+        print("\n".join(orch.publish_due()) or "Nothing is due.")
+    elif cmd == "reconcile":
+        print("\n".join(orch.reconcile()) or "Nothing to check.")
+    elif cmd == "analytics":
+        print("\n".join(orch.analytics(args.min_age_hours)) or "No posts are old enough yet.")
+    elif cmd == "recheck":
+        print(orch.recheck(args.workflow))
+    elif cmd == "backup":
+        print(f"Saved: {orch.backup()}")
+    elif cmd == "restore-check":
+        report = orch.restore_check()
+        print("The latest backup restores fine." if report.get("ok") else f"Backup check failed: {report}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -93,47 +196,12 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(levelname)s %(name)s: %(message)s")
     try:
-        orch = Orchestrator(load_settings())
-        if args.cmd == "discover":
-            ids = orch.discover()
-            print(f"{len(ids)} new topic(s).")
-            if args.export and ids:
-                print(f"Saved: {orch.export_shortlist(ids, args.export)}")
-            _print_topics(orch, "proposed")
-        elif args.cmd == "import":
-            ids = orch.import_shortlist(args.path)
-            print(f"Imported {len(ids)} topic(s).")
-            _print_topics(orch, "proposed")
-        elif args.cmd == "topics":
-            _print_topics(orch, None if args.all else "proposed")
-        elif args.cmd == "pick":
-            orch.store.decide("topic", args.topic_id, True)
-            print(f"Picked topic {args.topic_id}. Next: python -m mira research {args.topic_id}")
-        elif args.cmd == "research":
-            d = orch.research(args.topic_id)
-            _show(orch, "dossier", d)
-            print(f"\nNext: check the facts, then python -m mira approve dossier {d}")
-        elif args.cmd in ("approve", "reject"):
-            entity = args.entity
-            orch.store.decide(entity, args.item_id, args.cmd == "approve", args.comment)
-            print(f"{args.cmd.title()}d {entity} {args.item_id}.")
-        elif args.cmd == "show":
-            _show(orch, args.entity, args.item_id)
-        elif args.cmd == "script":
-            s = orch.write_script(args.dossier_id, args.format, args.seconds)
-            _show(orch, "script", s)
-            print(f"\nNext: python -m mira approve script {s}, then record it.")
-        elif args.cmd == "edit":
-            v = orch.edit_video(args.script_id, args.recording, not args.no_captions)
-            print(f"Edited video {v}: {orch.store.get_video(v)['output_path']}")
-            print(f"Watch it, then: python -m mira approve video {v}")
-        elif args.cmd == "package":
-            print(f"Upload folder ready: {orch.package(args.video_id, args.platform)}")
-        elif args.cmd == "publish":
-            remote = orch.publish(args.video_id, args.platform, args.yes)
-            print(f"Posted to {args.platform}: {remote}")
-    except (ConfigError, LLMError, VideoError, PublishError, PermissionError,
-            KeyError, ValueError, RuntimeError) as exc:
+        run(args, Orchestrator(load_settings()))
+    except Blocked as exc:
+        print(f"Stopped: {exc}\nSee `mira status`; fix it, then `mira resume {exc.workflow_id[:8]}`.", file=sys.stderr)
+        return 2
+    except (ConfigError, ContractError, OrchestratorError, ClassifiedError, TransitionError, PermissionError,
+            KeyError, ValueError, OSError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
     return 0

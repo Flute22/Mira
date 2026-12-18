@@ -1,66 +1,74 @@
-"""Small HTTP helper with timeouts and retries (standard library only)."""
+"""Small HTTP helper: timeouts, size limits, classified errors and retries (standard library only)."""
 
 from __future__ import annotations
 
 import json
-import logging
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from email.utils import parsedate_to_datetime
 from typing import Any
 
-log = logging.getLogger(__name__)
+from . import __version__
+from .retry import HTTP_POLICY, ClassifiedError, FailureClass, RetryPolicy, call_with_retry, classify_status
+from .util import utc_now
 
-USER_AGENT = "mira-bot/0.1 (+https://github.com)"
-RETRY_STATUSES = {429, 500, 502, 503, 504}
+USER_AGENT = f"mira-bot/{__version__} (+https://github.com/Flute22/Mira)"
+MAX_RESPONSE_BYTES = 25_000_000
 
 
-class HttpError(RuntimeError):
-    def __init__(self, status: int | None, message: str):
-        super().__init__(f"HTTP {status}: {message}" if status else message)
+class HttpError(ClassifiedError):
+    def __init__(self, status: int | None, message: str, retry_after: float | None = None, body: str = ""):
+        super().__init__(classify_status(status, body), f"HTTP {status}: {message}" if status else message,
+                         retry_after)
         self.status = status
 
 
-def request(
-    url: str,
-    *,
-    method: str = "GET",
-    params: dict[str, Any] | None = None,
-    headers: dict[str, str] | None = None,
-    json_body: Any = None,
-    timeout: float = 30.0,
-    retries: int = 3,
-    backoff: float = 2.0,
-) -> bytes:
+def _retry_after(value: str | None) -> float | None:
+    if not value:
+        return None
+    try:
+        return max(float(value), 0.0)
+    except ValueError:
+        try:
+            return max((parsedate_to_datetime(value) - utc_now()).total_seconds(), 0.0)
+        except (TypeError, ValueError):
+            return None
+
+
+def _once(req: urllib.request.Request, timeout: float, limit: int) -> bytes:
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = resp.read(limit + 1)
+            if len(data) > limit:
+                raise ClassifiedError(FailureClass.VALIDATION, "Response too large")
+            return data
+    except urllib.error.HTTPError as exc:
+        body = exc.read(2000).decode("utf-8", "replace")
+        # Never put the URL in the message: a query string may carry a key.
+        raise HttpError(exc.code, body[:300], _retry_after(exc.headers.get("Retry-After")), body) from exc
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        raise HttpError(None, f"network error: {getattr(exc, 'reason', exc)}") from exc
+
+
+def request(url: str, *, method: str = "GET", params: dict[str, Any] | None = None,
+            headers: dict[str, str] | None = None, json_body: Any = None, data: bytes | None = None,
+            timeout: float = 30.0, policy: RetryPolicy = HTTP_POLICY, retries: int | None = None,
+            limit: int = MAX_RESPONSE_BYTES) -> bytes:
+    if not url.startswith("https://"):
+        raise ClassifiedError(FailureClass.POLICY, "Only https:// addresses are allowed.")
     if params:
         url = f"{url}{'&' if '?' in url else '?'}{urllib.parse.urlencode(params)}"
-    data = None
     hdrs = {"User-Agent": USER_AGENT, **(headers or {})}
     if json_body is not None:
         data = json.dumps(json_body).encode("utf-8")
         hdrs.setdefault("Content-Type", "application/json")
-
-    last_error: Exception | None = None
-    for attempt in range(1, retries + 1):
-        req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return resp.read()
-        except urllib.error.HTTPError as exc:
-            body = exc.read()[:500].decode("utf-8", "replace")
-            last_error = HttpError(exc.code, body)
-            if exc.code not in RETRY_STATUSES:
-                raise last_error from exc
-        except (urllib.error.URLError, TimeoutError) as exc:
-            last_error = HttpError(None, str(exc))
-        if attempt < retries:
-            wait = backoff ** attempt
-            # Never log the URL query: it may carry an API key.
-            log.warning("Request failed (attempt %d/%d), retrying in %.0fs", attempt, retries, wait)
-            time.sleep(wait)
-    assert last_error is not None
-    raise last_error
+    if retries is not None:
+        policy = RetryPolicy(max_attempts=retries, base_seconds=policy.base_seconds, cap_seconds=policy.cap_seconds)
+    host = urllib.parse.urlparse(url).netloc
+    return call_with_retry(
+        lambda: _once(urllib.request.Request(url, data=data, headers=hdrs, method=method), timeout, limit),
+        policy, what=f"{method} {host}")
 
 
 def get_json(url: str, **kwargs: Any) -> Any:

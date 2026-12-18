@@ -25,9 +25,12 @@ jobs:
       # Keeps the list of already-seen news between runs, so topics don't repeat.
       - uses: actions/cache@v4
         with:
-          path: data/mira.db
-          key: mira-db-${{ github.run_id }}
-          restore-keys: mira-db-
+          path: data/mira.sqlite3
+          key: mira-sqlite-${{ github.run_id }}
+          restore-keys: mira-sqlite-
+
+      - name: Install
+        run: pip install -r requirements.txt
 
       - name: Find topics
         env:
