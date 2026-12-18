@@ -1,0 +1,3 @@
+# Mira's first version uses only the Python standard library.
+# Test tools:
+pytest>=8

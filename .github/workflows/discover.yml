@@ -1,0 +1,51 @@
+name: daily topics
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 02:30 UTC = 8:00 AM IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discover
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Keeps the list of already-seen news between runs, so topics don't repeat.
+      - uses: actions/cache@v4
+        with:
+          path: data/mira.db
+          key: mira-db-${{ github.run_id }}
+          restore-keys: mira-db-
+
+      - name: Find topics
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::warning::Add GEMINI_API_KEY in Settings > Secrets and variables > Actions."
+            exit 0
+          fi
+          python -m mira discover --export shortlists
+
+      - name: Save the shortlist
+        run: |
+          if [ -n "$(git status --porcelain shortlists)" ]; then
+            git config user.name "mira-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add shortlists
+            git commit -m "Daily topics $(date -u +%F)"
+            git push
+          fi

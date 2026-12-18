@@ -1,0 +1,13 @@
+{
+  "niche": "AI and technology",
+  "region": "IN",
+  "language": "en",
+  "topics_per_day": 5,
+  "reel_seconds": 45,
+  "youtube_seconds": 480,
+  "script_style": "friendly, clear and simple, like explaining to a friend",
+  "default_hashtags": ["AI", "tech"],
+  "youtube_privacy": "private",
+  "platforms": ["instagram", "youtube"],
+  "daily_limits": {"gemini": 50}
+}

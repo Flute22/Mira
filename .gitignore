@@ -1,0 +1,19 @@
+# secrets
+.env
+*.pem
+client_secret*.json
+token*.json
+
+# local state and media
+data/*.db
+data/media/
+output/
+*.mp4
+*.wav
+*.mp3
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
