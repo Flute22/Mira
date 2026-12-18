@@ -1,11 +1,21 @@
 # Mira
 
-Mira is a free, six-agent helper for making short AI and tech videos.
-It follows the Project Atlas engineering blueprint: six agents, a central
-orchestrator, SQLite on your laptop, and a human approval step (G1 to G5)
-before every important move. Mira never posts anything without your yes.
+**Your free AI helper for posting reels and YouTube videos regularly.**
 
-It costs ₹0 a month. It uses only free tools and free tiers.
+Mira finds fresh AI and tech news, checks the facts, writes your script, and
+edits the video you record. Then it gets everything ready to post on Instagram
+and YouTube. You stay in charge: Mira asks for your approval at every step and
+never posts anything without your yes.
+
+- **Six agents, one job each:** trends, topic picking, fact-checking, script, video editing, posting
+- **Your face, your voice:** you record, Mira cuts the pauses, evens the sound and adds captions
+- **Facts you can trust:** every line in a script is tied to a real source
+- **₹0 a month:** only free tools and free tiers
+- **Safe by design:** no keys in the code, your original video is never changed
+
+Mira follows the Project Atlas engineering blueprint: six agents, a central
+orchestrator, SQLite on your laptop, and a human approval step (G1 to G5)
+before every important move.
 
 ## How it works
 
@@ -46,7 +56,7 @@ and never retries by itself.
 2. Install **FFmpeg** from https://ffmpeg.org/download.html and make sure `ffmpeg -version` works in a new terminal.
 3. Get the code:
    ```powershell
-   git clone https://github.com/Flute22/mira.git
+   git clone https://github.com/Flute22/Mira.git
    cd mira
    ```
 4. Get a free Gemini API key at https://aistudio.google.com/apikey.
