@@ -63,6 +63,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     c = sub.add_parser("discover", help="Agents 1 and 2: find and rank fresh topics")
     c.add_argument("--export", type=Path, help="Also save the shortlist JSON to this folder")
+    c.add_argument("--research", choices=["default", "apify"], type=str.lower,
+                   help="default: free sources, Apify only as backup. apify: Reddit and YouTube through Apify. "
+                        "Overrides research_mode in mira.settings.json (or MIRA_RESEARCH_MODE).")
     c = sub.add_parser("import", help="Load a shortlist file made by the daily GitHub run")
     c.add_argument("path", type=Path)
 
@@ -132,7 +135,7 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
         _status(orch, args.all)
     elif cmd == "discover":
         try:
-            wf = orch.discover()
+            wf = orch.discover(research_mode=args.research or os.environ.get("MIRA_RESEARCH_MODE") or None)
         finally:
             orch.dispatch()
         if args.export:

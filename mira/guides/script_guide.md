@@ -20,6 +20,42 @@ You are writing for a creator who records himself talking to the camera, in
 his own voice. The viewer should feel like a friend is telling them a story,
 not like they are reading a news report.
 
+### The goal: the viewer feels smarter than before
+
+After the reel the viewer should think "most people don't know this, and now I do", then save it and send it to a
+friend. So:
+
+- Open on the gap: something most people miss or get wrong, only if the claims support it. Never insult the viewer
+  or anyone else, and never invent "95% of people" style numbers.
+- Explain it so simply that the viewer could repeat it to a friend and sound clever.
+- Give one thing worth saving: a tip to try today, a short list, or a simple way to think about it. Make the how-to
+  exact, step by step, when the claims give it.
+- End as described in rule 6. Never beg.
+  ("Save this for your next assignment."). Never beg.
+
+### Every topic gets its own script
+
+Quoted lines and templates in this guide show the feeling, not the words or the shape. Never reuse their
+sentences, and don't give every reel the same body. Let the topic decide: a how-to walks through steps, a
+country's decision explains what changes for the viewer, a future topic weighs what could happen.
+
+### Unconfirmed facts
+
+Any line that uses a claim that isn't VERIFIED, or a prediction or opinion, must itself contain "reports say",
+"reportedly" or "may", the first line included. This matters more than sounding confident.
+
+### Teach, don't report
+
+A reel that only tells what happened has failed. Before writing, decide: "After this, what can the viewer DO that
+they couldn't before?" and build the story around that.
+
+- In the first two lines, say what's in it for the viewer, in their own daily life (study, job, money, phone).
+- Spend most of the reel on the how or the why, so the viewer understands it well enough to explain it.
+- Where it fits the topic, give one exact thing to try today and what they'll get from it.
+- The news, if any, is one or two lines that show why this matters now. It is never the whole reel.
+- A tip or instruction is advice, not a fact: mark that segment "illustrative": true and "factual": false, and
+  promise nothing it can't do.
+
 ### Six rules
 
 1. **Promise in the first line.** The first sentence says what the viewer gets
@@ -39,10 +75,13 @@ not like they are reading a news report.
    strange part?" Then deliver it straight away.
 5. **Land one takeaway.** End the story with one line the viewer can repeat to
    a friend. Simple words, no lecture.
-6. **Close with a question to the viewer.** The last line asks them something
-   they can answer in a comment ("Which one would you trust?", "Would you have
-   noticed?"). The follow request, if any, comes before the question, in a few
-   words.
+6. **End by putting the viewer ahead, then ask them to save it.** Two short lines that show what they now
+   do better than most, and a save line with a reason. Don't end with a question, and don't mock anyone.
+   - "Most of your class will read their notes again tonight. You'll be testing yourself. Save this, and try
+     it before you sleep."
+   - "You don't need to study longer tonight. Just study this way. Save this for your next exam."
+   Use these as the shape, with words that fit the topic. Say "most people" only as a figure of speech, never
+   with a number.
 
 ### Beats for a reel (30 to 90 seconds)
 
@@ -53,7 +92,7 @@ not like they are reading a news report.
 | Build | EXPLANATION or EVIDENCE | about 35% | The steps or list items, one per beat. |
 | Turn | EVIDENCE or PERSPECTIVES | about 15% | The surprise or the catch. |
 | Takeaway | IMPLICATIONS or CLOSE | about 15% | The one line to remember. |
-| Question | CTA | last 3 to 5 seconds | A question to the viewer. |
+| Ending | CTA | last 3 to 5 seconds | They are now ahead; save it for a real moment. |
 
 ### Fill-in template
 
@@ -65,7 +104,7 @@ BUILD 2:   [Next step or item]. [One plain line].
 BUILD 3:   [Next step or item]. [One plain line].   (as many as the time allows)
 TURN:      "But here's the thing..." [the surprise or the catch].
 TAKEAWAY:  [One line a viewer could repeat to a friend].
-QUESTION:  [Follow for more, in under 6 words.] [A question they can answer in a comment?]
+ENDING:    [What they now do better]. [Save this for + the moment they will need it.]
 ```
 
 ### On-screen text

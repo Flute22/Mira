@@ -82,7 +82,7 @@ class FakeModel:
         self.script_mode = "good"
         self.fail_next: Exception | None = None
 
-    def generate_json(self, prompt: str, *, temperature: float = 0.4) -> tuple[Any, dict[str, int]]:
+    def generate_json(self, prompt: str, *, temperature: float = 0.4, schema: dict | None = None) -> tuple[Any, dict[str, int]]:
         if self.fail_next:
             exc, self.fail_next = self.fail_next, None
             raise exc
@@ -250,7 +250,7 @@ class World:
                     raise ConnectionError(f"{key} is down")
                 return [o for o in self.obs_fn() if o.provider == key]
             return run
-        return {k: make(k) for k in ("google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube")}
+        return {k: make(k) for k in [s.key for s in a1.REGISTRY]}
 
     def new_orchestrator(self, db=None) -> Orchestrator:
         return Orchestrator(self.settings, db=db, model=self.model, env={}, collectors=self.collectors(),

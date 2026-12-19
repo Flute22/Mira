@@ -1,6 +1,0 @@
-Metadata-Version: 2.4
-Name: mira
-Version: 0.2.0
-Summary: Free six-agent helper for short AI and tech videos
-Requires-Python: >=3.10
-Requires-Dist: jsonschema<5,>=4.20

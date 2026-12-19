@@ -14,11 +14,14 @@ class ConfigError(RuntimeError):
     """A required setting is missing or invalid."""
 
 
-SOURCES = ("google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube")
+SOURCES = ("google_news", "official_blogs", "india_tech", "hackernews", "producthunt", "arxiv", "gdelt", "youtube", "reddit")
+RETIRED_SOURCES = {"openalex", "crossref"}     # old settings files may still list them: ignored
+RESEARCH_MODES = ("default", "apify")
+APIFY_FREE_MONTHLY_USD = 4.5    # stay under Apify's free monthly credit, with room to spare
 PLATFORMS = ("instagram", "youtube")
 
 DEFAULT_PROFILE: dict[str, Any] = {
-    "niche": "AI and technology",
+    "niche": "AI: new tools and launches, big AI news, and practical AI how-tos people can use",
     "region": "IN",
     "language": "en",
     "timezone": "Asia/Kolkata",
@@ -27,6 +30,7 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "script_language": "EN",             # EN or HI
     "reel_seconds": 45,
     "youtube_seconds": 480,
+    "video_style": "black",            # black (you on black) or visual (photos and proof cards on top, you below)
     "script_style": "friendly, clear and simple",
     "script_guide": "",                  # empty: Mira's own guide (mira/guides/script_guide.md); or a path to yours
     "default_hashtags": [],
@@ -35,10 +39,39 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "accounts": {"instagram": "personal AI account", "youtube": "main channel"},
     "publish_mode": "api",               # api: Mira posts after your yes; manual: Mira gives you a folder to upload
     "sources": list(SOURCES),
+    # What Google News is asked for: one search per line.
+    "search_queries": [
+        '"AI tool" (launch OR launches OR launched OR "new feature")',
+        '(OpenAI OR Anthropic OR "Google Gemini" OR "Meta AI" OR "Microsoft Copilot") AI',
+        '"how to use" (ChatGPT OR Gemini OR Claude OR Copilot OR "AI tools")',
+    ],
+    "gdelt_query": '(ChatGPT OR OpenAI OR Anthropic OR "artificial intelligence") sourcelang:english',
+    "hackernews_queries": ["AI", "LLM"],
+    # A story is kept only if its headline has one of these words (or its summary has two).
+    # Posts from the AI companies' own feeds are always kept.
+    "ai_terms": ["AI", "artificial intelligence", "genai", "LLM", "LLMs", "language model", "language models",
+                 "ChatGPT", "GPT", "OpenAI", "Anthropic", "Claude", "Gemini", "DeepMind", "Copilot", "Llama",
+                 "Mistral", "DeepSeek", "chatbot", "chatbots", "machine learning", "deep learning", "agentic"],
+    "feeds": {
+        "official_blogs": ["https://openai.com/news/rss.xml", "https://blog.google/technology/ai/rss/",
+                           "https://deepmind.google/blog/rss.xml", "https://about.fb.com/news/tag/ai/feed/",
+                           "https://engineering.fb.com/category/ai-research/feed/",
+                           "https://news.microsoft.com/source/topics/ai/feed/", "https://huggingface.co/blog/feed.xml"],
+        "india_tech": ["https://indianexpress.com/section/technology/artificial-intelligence/feed/",
+                       "https://economictimes.indiatimes.com/tech/artificial-intelligence/rssfeeds/119215726.cms",
+                       "https://analyticsindiamag.com/feed/", "https://inc42.com/feed/",
+                       "https://www.medianama.com/feed/", "https://yourstory.com/feed"],
+        "producthunt": ["https://www.producthunt.com/feed?category=artificial-intelligence"],
+    },
+    # default: free sources, Apify only as a backup for Reddit/YouTube. apify: Reddit/YouTube through Apify.
+    "research_mode": "default",
+    "apify": {"max_items": 8, "max_usd_per_run": 0.04},
     "approval_hours": {"G1": 72, "G5": 24},
     # Free-tier call limits per day. The money ceiling is always 0: Mira never spends.
-    "daily_limits": {"gemini": 50, "google_news": 20, "arxiv": 10, "gdelt": 10, "openalex": 10, "crossref": 10,
-                     "youtube": 20},
+    # Per day. Gemini counts calls; each news source counts discovery runs.
+    "daily_limits": {"gemini": 50, "google_news": 10, "official_blogs": 10, "india_tech": 10, "hackernews": 10,
+                     "producthunt": 10, "arxiv": 10, "gdelt": 10, "youtube": 20,
+                     "reddit": 10, "apify": 3},
 }
 
 
@@ -60,6 +93,26 @@ def _positive_int(profile: dict[str, Any], key: str) -> None:
     value = profile[key]
     if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
         raise ConfigError(f"{key} must be a positive whole number.")
+
+
+def save_search_settings(path: Path, changes: dict[str, Any]) -> dict[str, Any]:
+    """Change only the search words and sources in the settings file; refuse anything load_profile rejects."""
+    current = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    for key in ("search_queries", "ai_terms", "sources"):
+        if key in changes:
+            if not isinstance(changes[key], list):
+                raise ConfigError(f"{key} must be a list.")
+            current[key] = changes[key]
+    if not current.get("sources", True):
+        raise ConfigError("Turn on at least one source.")
+    trial = path.with_name(path.name + ".new")
+    trial.write_text(json.dumps(current, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    try:
+        profile = load_profile(trial)
+        trial.replace(path)
+    finally:
+        trial.unlink(missing_ok=True)
+    return profile
 
 
 def load_profile(path: Path) -> dict[str, Any]:
@@ -99,9 +152,22 @@ def load_profile(path: Path) -> dict[str, Any]:
         raise ConfigError(f"Unknown platforms: {sorted(bad)}. Mira supports instagram and youtube.")
     if not profile["platforms"]:
         raise ConfigError("platforms needs at least one platform, like [\"instagram\"].")
+    profile["sources"] = [s for s in profile["sources"] if s not in RETIRED_SOURCES]
     bad = set(profile["sources"]) - set(SOURCES)
     if bad:
         raise ConfigError(f"Unknown sources: {sorted(bad)}. Choose from {', '.join(SOURCES)}.")
+    for key in ("search_queries", "hackernews_queries", "ai_terms"):
+        value = profile[key]
+        if not isinstance(value, list) or not value or len(value) > 60 or not all(
+                isinstance(v, str) and v.strip() and len(v) <= 300 for v in value):
+            raise ConfigError(f"{key} must be a list of 1 to 60 short texts.")
+    if not isinstance(profile["gdelt_query"], str) or not profile["gdelt_query"].strip():
+        raise ConfigError("gdelt_query must be a search text.")
+    feeds = profile["feeds"]
+    if not isinstance(feeds, dict) or not all(
+            isinstance(urls, list) and all(isinstance(u, str) and u.startswith("https://") for u in urls)
+            for urls in feeds.values()):
+        raise ConfigError("feeds must map a source name to a list of https:// addresses.")
     guide = profile["script_guide"]
     if not isinstance(guide, str):
         raise ConfigError("script_guide must be a file path in quotes, or \"\" for Mira's own guide.")
@@ -116,12 +182,28 @@ def load_profile(path: Path) -> dict[str, Any]:
         raise ConfigError("default_hashtags must be a list, like [\"AI\", \"tech\"].")
     for key in ("reel_seconds", "youtube_seconds", "topics_per_day"):
         _positive_int(profile, key)
+    if profile["video_style"] not in ("black", "visual"):
+        raise ConfigError("video_style must be \"black\" or \"visual\".")
     for gate, hours in profile["approval_hours"].items():
         if gate not in ("G1", "G5") or not isinstance(hours, (int, float)) or hours <= 0:
             raise ConfigError("approval_hours takes G1 and G5 with a positive number of hours.")
+    profile["research_mode"] = str(profile["research_mode"]).lower()
+    if profile["research_mode"] not in RESEARCH_MODES:
+        raise ConfigError("research_mode must be 'default' or 'apify'.")
+    ap = profile["apify"]
+    items, usd = ap.get("max_items"), ap.get("max_usd_per_run")
+    if not isinstance(items, int) or isinstance(items, bool) or not 1 <= items <= 25:
+        raise ConfigError("apify.max_items must be a whole number from 1 to 25.")
+    if not isinstance(usd, (int, float)) or isinstance(usd, bool) or not 0 < usd <= 0.1:
+        raise ConfigError("apify.max_usd_per_run must be more than 0 and at most 0.1 (US dollars).")
     for name, limit in profile["daily_limits"].items():
         if not isinstance(limit, int) or isinstance(limit, bool) or limit < 0:
             raise ConfigError(f"daily_limits.{name} must be a whole number of calls (0 or more).")
+    worst_month = profile["daily_limits"].get("apify", 0) * usd * 31
+    if worst_month > APIFY_FREE_MONTHLY_USD:
+        raise ConfigError(f"Apify settings could spend up to ${worst_month:.2f} a month (daily_limits.apify x "
+                          f"apify.max_usd_per_run x 31), more than the ${APIFY_FREE_MONTHLY_USD} kept inside "
+                          "Apify's free credit. Lower one of them.")
     return profile
 
 
@@ -133,6 +215,9 @@ class Settings:
     data_dir: Path
     output_dir: Path
     profile: dict[str, Any] = field(default_factory=dict)
+    gemini_fallback_model: str = "gemini-3.1-flash-lite"    # used when the main model is busy
+
+    pixabay_api_key: str | None = None                      # free photos for the "With visuals" videos
 
     @property
     def niche(self) -> str: return self.profile["niche"]
@@ -162,8 +247,10 @@ def load_settings(root: Path | None = None) -> Settings:
 
     return Settings(
         gemini_api_key=opt("GEMINI_API_KEY"),
-        gemini_model=opt("MIRA_GEMINI_MODEL") or "gemini-2.5-flash-lite",
+        gemini_model=opt("MIRA_GEMINI_MODEL") or "gemini-3.5-flash-lite",
+        gemini_fallback_model=opt("MIRA_GEMINI_FALLBACK_MODEL") or "gemini-3.1-flash-lite",
         youtube_api_key=opt("YOUTUBE_API_KEY"),
+        pixabay_api_key=opt("PIXABAY_API_KEY"),
         data_dir=data_dir,
         output_dir=output_dir,
         profile=load_profile(root / "mira.settings.json"),

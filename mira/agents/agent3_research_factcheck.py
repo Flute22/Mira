@@ -100,9 +100,41 @@ def source_type(url: str) -> tuple[str, bool]:
 
 # ---------------------------------------------------------------- fetching -------------------
 
+# Aggregator links that only redirect with JavaScript: fetching them gives a stub page, never the article.
+REDIRECT_HOSTS = ("news.google.com",)
+STOPWORDS = {"the", "and", "for", "with", "that", "this", "from", "its", "has", "have", "are", "was", "were", "will",
+             "into", "over", "about", "after", "says", "said", "new", "how", "what", "why", "who", "you", "your",
+             "their", "they", "than", "more", "now", "can", "not", "but", "out", "all", "per"}
+
+
+def is_redirect_link(url: str) -> bool:
+    host = (urllib.parse.urlsplit(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in REDIRECT_HOSTS)
+
+
+def clean_headline(title: str, publisher: str | None = None) -> str:
+    """The headline as published, without Google News' ' - Publisher' tail or a cut-off last word."""
+    t = (title or "").strip()
+    if publisher and t.lower().endswith(" - " + publisher.lower()):
+        t = t[: -len(publisher) - 3]
+    elif " - " in t:
+        t = t.rsplit(" - ", 1)[0]
+    return t.rstrip(" .…")
+
+
+def keywords(text: str, limit: int = 6) -> list[str]:
+    """Most telling words of a headline for keyword search (GDELT rejects words shorter than 3 letters)."""
+    words = re.findall(r"[A-Za-z0-9][A-Za-z0-9'+.-]*[A-Za-z0-9]", text)
+    out: list[str] = []
+    for w in words[:-1] if len(words) > 4 else words:      # the last word of a cut-off headline may be partial
+        if len(w) >= 3 and w.lower() not in STOPWORDS and w.lower() not in (x.lower() for x in out):
+            out.append(w)
+    return out[:limit]
+
+
 def fetch_page(url: str) -> str:
     """Plain text of a public https page; '' when it can't be read."""
-    if not url.startswith("https://"):
+    if not url.startswith("https://") or is_redirect_link(url):
         return ""
     try:
         raw = request(url, timeout=20, retries=2, limit=MAX_PAGE_BYTES)
@@ -115,19 +147,68 @@ def fetch_page(url: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()[:MAX_TEXT_CHARS]
 
 
-def default_search(title: str, level: int) -> list[dict[str, Any]]:
-    """Extra sources for deeper research (free): GDELT gives publisher URLs, OpenAlex adds research at level 3."""
+def search_hackernews(query: str, limit: int = 10) -> list[dict[str, Any]]:
+    """Hacker News search (free, no key): stories from the last week that link to the publisher's own page."""
+    from ..http import get_json
+    since = int(__import__("time").time()) - 7 * 24 * 3600
+    data = get_json("https://hn.algolia.com/api/v1/search", retries=2,
+                    params={"query": query, "tags": "story", "hitsPerPage": str(limit),
+                            "numericFilters": f"created_at_i>{since}"})
+    out = []
+    for hit in data.get("hits", []) if isinstance(data, dict) else []:
+        url = str(hit.get("url") or "").replace("http://", "https://", 1)
+        if url.startswith("https://") and hit.get("title"):
+            out.append({"url": url, "title": str(hit["title"]), "publisher": publisher_domain(url),
+                        "published_at": hit.get("created_at")})
+    return out
+
+
+def search_bing_news(query: str, limit: int = 10) -> list[dict[str, Any]]:
+    """Bing News RSS (free, no key). Unlike Google News, each item carries the publisher's own URL."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(request("https://www.bing.com/news/search", params={"q": query, "format": "rss"},
+                                 retries=2))
+    out = []
+    for node in root.iter("item"):
+        link = (node.findtext("link") or "").strip()
+        url = (urllib.parse.parse_qs(urllib.parse.urlsplit(link).query).get("url") or [link])[0]
+        url = url.replace("http://", "https://", 1)
+        title = html.unescape(node.findtext("title") or "").strip()
+        if url.startswith("https://") and title and not is_redirect_link(url):
+            out.append({"url": url, "title": title, "publisher": publisher_domain(url), "published_at": None})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def relevant(title: str, words: list[str]) -> bool:
+    """A search hit counts only if its title shares enough key words with the story (no off-topic sources)."""
+    have = {re.sub(r"['’]s$", "", w.lower()) for w in re.findall(r"[A-Za-z0-9][A-Za-z0-9'’+.-]*", title or "")}
+    hits = sum(1 for w in words if w.lower() in have or w.lower().rstrip("s") in have)
+    return hits >= min(2, len(words))
+
+
+def default_search(query: str, level: int) -> list[dict[str, Any]]:
+    """Extra readable sources (all free, no keys): GDELT, Hacker News and Bing News RSS give publisher URLs;
+    OpenAlex adds research at level 3. `query` is a headline, searched by its key words, not as an exact phrase.
+    Only hits whose title matches the story are kept."""
     from .agent1_trend_research import fetch_gdelt, fetch_openalex
-    found: list[dict[str, Any]] = []
-    try:
-        found += [o.__dict__ for o in fetch_gdelt(f'"{title[:80]}"', limit=10)]
-    except ClassifiedError as exc:
-        log.info("GDELT search failed: %s", exc)
+    words = keywords(query)
+    if not words:
+        return []
+    searches: list[tuple[str, Callable[[], list[dict[str, Any]]]]] = [
+        ("GDELT", lambda: [o.__dict__ for o in fetch_gdelt(" ".join(words[:4]) + " sourcelang:english", limit=10)]),
+        ("Hacker News", lambda: search_hackernews(" ".join(words[:4]))),
+        ("Bing News", lambda: search_bing_news(" ".join(words))),
+    ]
     if level >= 3:
+        searches.append(("OpenAlex", lambda: [o.__dict__ for o in fetch_openalex(" ".join(words), limit=5)]))
+    found: list[dict[str, Any]] = []
+    for name, run_search in searches:
         try:
-            found += [o.__dict__ for o in fetch_openalex(title[:120], limit=5)]
-        except ClassifiedError as exc:
-            log.info("OpenAlex search failed: %s", exc)
+            found += [r for r in run_search() if relevant(str(r.get("title", "")), words)]
+        except (ClassifiedError, ValueError, SyntaxError) as exc:      # ET.ParseError is a SyntaxError
+            log.info("%s search failed: %s", name, exc)
     return found
 
 
@@ -181,6 +262,15 @@ def choose_depth(topic: dict[str, Any], requested: int | None = None) -> tuple[i
 
 # ---------------------------------------------------------------- prompts --------------------
 
+_S = {"type": "STRING"}
+_CRITERIA = list(dict.fromkeys(c for model in CREDIBILITY_MODELS.values() for c in model))
+ASSESS_SCHEMA = {"type": "OBJECT", "required": ["assessments"], "properties": {"assessments": {
+    "type": "ARRAY", "items": {"type": "OBJECT", "required": ["source", "model", "is_primary", "ratings"],
+    "properties": {"source": _S, "model": _S, "is_primary": {"type": "BOOLEAN"}, "notes": _S,
+                   "warning_flags": {"type": "ARRAY", "items": _S},
+                   "ratings": {"type": "OBJECT", "properties": {c: {"type": "NUMBER", "nullable": True}
+                                                                for c in _CRITERIA}}}}}}}
+
 ASSESS = Prompt("agent3.assess_sources", "1.0", "Rate sources with the blueprint credibility models", """\
 You are a careful research assistant. {data_rule}
 Rate each source below with the criteria of its model, 0 to 10, or null if you cannot tell from the text.
@@ -191,9 +281,9 @@ Sources:
 Return JSON only: {{"assessments": [{{"source": "S1", "model": one of {model_names}, "is_primary": true or false,
 "ratings": {{criterion: number or null}}, "warning_flags": [only from {flags}], "notes": "one sentence"}}]}}
 A warning is a suspicion, not proof. A person's own post can show their experience, not a general conclusion.
-""")
+""", ASSESS_SCHEMA)
 
-CLAIMS = Prompt("agent3.claims", "1.0", "Extract claims with exact quotes and draft dossier sections", """\
+CLAIMS = Prompt("agent3.claims", "1.1", "Extract claims with exact quotes and draft dossier sections", """\
 You are a fact-checker for a video about: {title}
 Angle proposed: {angle}
 Research questions:
@@ -202,7 +292,13 @@ Research questions:
 Passages (each has an ID):
 {passages}
 
-Use ONLY these passages, never your own knowledge. Return JSON only with keys:
+Use ONLY these passages, never your own knowledge.
+The first part of a passage ID names its source (S2P1 is source S2). For every claim, look through EVERY source and
+give one evidence entry, with that source's own words, for each one that supports or contradicts it: a claim that four
+sources report needs four entries. Never stop at the first source you find.
+Do not stop at the announcement itself: also make claims about how it works, the wider trend it belongs to and what it
+means for India, wherever the passages say so.
+Return JSON only with keys:
 "claims": list of {{"statement": one plain sentence, "claim_type": "FACT"|"PREDICTION"|"OPINION"|"INTERPRETATION",
   "importance": "CRITICAL"|"IMPORTANT"|"SUPPORTING", "is_statistic": true or false,
   "evidence": [{{"passage": passage ID, "direction": "SUPPORTS"|"CONTRADICTS"|"CONTEXT",
@@ -221,11 +317,27 @@ Use ONLY these passages, never your own knowledge. Return JSON only with keys:
 """)
 
 
-def _validate_assess(raw: Any) -> list[dict[str, Any]]:
-    items = raw.get("assessments") if isinstance(raw, dict) else None
+def _label(text: str, urls: dict[str, str]) -> str | None:
+    """Which source a rating is about. Models add words around the label ("S1 (JOURNALISM ...)") or use the URL."""
+    by_url = next((label for label, url in urls.items() if url == text.strip()), None)
+    if by_url:                           # before the label search: an address may itself contain "s2"
+        return by_url
+    m = re.search(r"\bS(\d+)\b", text, re.I) or re.fullmatch(r"\s*(?:source\s*)?(\d+)\s*", text, re.I)
+    if m and f"S{int(m[1])}" in urls:
+        return f"S{int(m[1])}"
+    return None
+
+
+def _validate_assess(raw: Any, urls: dict[str, str] | None = None) -> list[dict[str, Any]]:
+    items = raw.get("assessments") if isinstance(raw, dict) else raw      # some answers are a bare list
     if not isinstance(items, list):
         raise LLMError("Expected an 'assessments' list.")
-    return [a for a in items if isinstance(a, dict) and isinstance(a.get("source"), str)]
+    rows = [a for a in items if isinstance(a, dict) and isinstance(a.get("source"), str)]
+    if urls:
+        rows = [{**a, "source": label} for a in rows if (label := _label(a["source"], urls))]
+        if not rows:                     # nothing to score: ask again rather than leave every source unassessed
+            raise LLMError("The ratings did not name any of the sources.")
+    return rows
 
 
 def _validate_claims(raw: Any) -> dict[str, Any]:
@@ -338,30 +450,51 @@ def run(db: Database, gateway: ModelGateway, request_id: str, *, workflow_id: st
 def _research(db: Database, gateway: ModelGateway, job_id: str, topic: dict[str, Any], questions: list[dict],
               level: int, workflow_id: str, correlation_id: str, revision_notes: str | None,
               fetch: Callable[[str], str], search: Callable[[str, int], list[dict[str, Any]]]) -> str:
-    # 1. Discover sources: Agent 1's sources first, then extra ones for deeper levels.
-    seeds = [{"url": r["url"], "title": topic["title_en"]} for r in topic["source_references"]]
-    if level >= 2:
-        seeds += [{"url": s.get("url", ""), "title": s.get("title", ""), "publisher": s.get("publisher"),
-                   "published_at": s.get("published_at")} for s in search(topic["title_en"], level)]
+    # 1. Discover sources: Agent 1's sources first, then a search for more. The search uses the headlines as
+    #    published (Agent 1 stored them), not the rewritten topic title, and also runs when too few pages could be
+    #    read, e.g. when Agent 1 only had Google News links, which redirect and can't be read.
+    seeds, headlines = [], []
+    for r in topic["source_references"]:
+        ob = db.one("SELECT title, publisher, published_at FROM a1_source_observations WHERE observation_id = ?",
+                    (r.get("source_id"),)) if r.get("source_id") else None
+        title = clean_headline(ob["title"], ob["publisher"]) if ob else topic["title_en"]
+        if ob and title not in headlines:
+            headlines.append(title)
+        seeds.append({"url": r["url"], "title": title, "publisher": ob["publisher"] if ob else None,
+                      "published_at": ob["published_at"] if ob else None})
     seen, sources, inaccessible = set(), [], []
-    for s in seeds:
-        key = str(s.get("url", "")).split("#")[0]
-        if key in seen or not key.startswith("https://"):
-            continue
-        seen.add(key)
-        text = fetch(key)
-        if len(text) < 200:
-            inaccessible.append(key)
-            continue
-        model, primary = source_type(key)
-        src = Source(new_id(), key, s.get("title") or key, s.get("publisher") or publisher_domain(key),
-                     s.get("published_at"), text, model, primary)
-        src.flags = injection_flags(text)
-        sources.append(src)
-        if len(sources) >= SOURCES_PER_LEVEL[level]:
-            break
+
+    def take(batch: list[dict[str, Any]]) -> None:
+        for s in batch:
+            if len(sources) >= SOURCES_PER_LEVEL[level]:
+                return
+            key = str(s.get("url", "")).split("#")[0]
+            if key in seen or not key.startswith("https://"):
+                continue
+            seen.add(key)
+            text = fetch(key)
+            if len(text) < 200:
+                inaccessible.append(key)
+                continue
+            model, primary = source_type(key)
+            src = Source(new_id(), key, s.get("title") or key, s.get("publisher") or publisher_domain(key),
+                         s.get("published_at"), text, model, primary)
+            src.flags = injection_flags(text)
+            sources.append(src)
+
+    take(seeds)
+    if level >= 2 or len(sources) < 2:
+        for query in dict.fromkeys([*headlines[:2], topic["title_en"]]):
+            if len(sources) >= SOURCES_PER_LEVEL[level]:
+                break
+            try:
+                take([{"url": s.get("url", ""), "title": s.get("title", ""), "publisher": s.get("publisher"),
+                       "published_at": s.get("published_at")} for s in search(query, level)])
+            except ClassifiedError as exc:
+                log.info("Source search failed: %s", exc)
     if not sources:
-        raise LLMError("No source page could be read. Try again later or pick another topic.")
+        raise LLMError("No source page could be read: the topic's links could not be opened and a search "
+                       f"found no readable copy ({len(inaccessible)} tried). Try again later or pick another topic.")
     # Independence: one group per publisher; near-identical text from different publishers is syndication.
     for i, src in enumerate(sources):
         src.group = publisher_domain(src.url)
@@ -375,7 +508,9 @@ def _research(db: Database, gateway: ModelGateway, job_id: str, topic: dict[str,
     labels = {f"S{i + 1}": s for i, s in enumerate(sources)}
     models = "\n".join(f"{m}: {', '.join(c)}" for m, c in CREDIBILITY_MODELS.items())
     listing = "\n\n".join(f"{k} ({s.model} by default) {s.url}\n" + fence(k, s.text[:1500]) for k, s in labels.items())
-    assessed = gateway.run(ASSESS, workflow_id=workflow_id, temperature=0.1, validate=_validate_assess,
+    urls = {k: s.url for k, s in labels.items()}
+    assessed = gateway.run(ASSESS, workflow_id=workflow_id, temperature=0.1,
+                           validate=lambda raw: _validate_assess(raw, urls),
                            data_rule=DATA_RULE, models=models, sources=listing,
                            model_names=", ".join(CREDIBILITY_MODELS), flags=", ".join(sorted(WARNING_FLAGS)))
     for a in assessed:
@@ -425,14 +560,19 @@ def build_claims(raw: list[Any], plabels: dict[str, tuple[Source, str, str]], n_
         imp = c.get("importance") if c.get("importance") in ("CRITICAL", "IMPORTANT", "SUPPORTING") else "IMPORTANT"
         evidence, dropped = [], 0
         for e in c.get("evidence") or []:
-            if not isinstance(e, dict) or e.get("passage") not in plabels:
+            if not isinstance(e, dict):
                 dropped += 1
                 continue
-            src, pid, text = plabels[e["passage"]]
             quote = str(e.get("quote", "")).strip()
-            if len(_norm(quote)) < 8 or _norm(quote) not in _norm(text):
-                dropped += 1                                # the quote is not in the source: not evidence
+            label = e.get("passage")
+            if label not in plabels or _norm(quote) not in _norm(plabels[label][2]):
+                # The model often copies a real quote but names the wrong passage: use the one that has it.
+                label = next((k for k, v in plabels.items() if len(_norm(quote)) >= 25 and _norm(quote) in _norm(v[2])),
+                             None)
+            if label is None or len(_norm(quote)) < 8:
+                dropped += 1                                # the quote is not in any source: not evidence
                 continue
+            src, pid, _ = plabels[label]
             direction = e.get("direction") if e.get("direction") in ("SUPPORTS", "CONTRADICTS", "CONTEXT") \
                 else "CONTEXT"
             evidence.append({"source": src, "passage_id": pid, "direction": direction, "quote": quote})

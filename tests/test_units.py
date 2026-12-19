@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import random
 import sqlite3
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
 from conftest import needs_ffmpeg
 from mira import contracts, states
+from mira.agents import agent2_topic_intelligence as a2
 from mira.agents import agent3_research_factcheck as a3
 from mira.agents import agent4_scriptwriting as a4
 from mira.agents import agent5_video_production as a5
@@ -270,14 +272,11 @@ def test_style_check_finds_flat_patterns() -> None:
     fix, _ = a4.style_check(_story("Hey guys, in today's video we look at a game-changer.", "Thanks."), "SHORT")
     assert any("greeting" in f for f in fix)
     assert any("game-changer" in f and "in today's video" in f for f in fix)
-    assert any("question" in f for f in fix)
     fix, _ = a4.style_check(_story("Did you know chatbots are old?", "Would you trust one?"), "SHORT")
     assert any("weak question" in f for f in fix)
     long_hook = " ".join(["word"] * (a4.HOOK_MAX_WORDS + 1)) + "."
     fix, warn = a4.style_check(_story(long_hook, "Would you?"), "SHORT")
     assert any("first line has" in f for f in fix) and any("beats" in w for w in warn)
-    fix, _ = a4.style_check(_story("A story about chatbots.", "It ends here."), "DOCUMENTARY")
-    assert not any("question" in f for f in fix)      # the closing question is a reel rule
 
 
 def test_settings_script_guide_path(tmp_path: Path) -> None:
@@ -345,3 +344,95 @@ def test_publishing_package_rules(tmp_path: Path) -> None:
     bait["metadata"]["caption"] = "You won't believe this AI"
     assert any("clickbait" in p for p in a6.validate_package("INSTAGRAM", caps, master, bait)[0])
     assert not a6.capabilities()["platforms"]["X"]["enabled"]   # X stays off
+
+
+@pytest.mark.parametrize("hours_ahead, expected", [(347 * 24, None), (25, None), (23, 10.0), (1, 10.0)])
+def test_future_publish_dates_never_score_above_ten(hours_ahead: int, expected: float | None) -> None:
+    published = (datetime.now(timezone.utc) + timedelta(hours=hours_ahead)).isoformat()
+    cand = {"india_relevance_signal": "LOW", "india_relevance_explanation": "-", "trend_status": "RISING",
+            "published_at": published}
+    assert a2._computed(cand, 50.0)["timeliness"]["score"] == expected
+
+
+def test_google_news_links_are_skipped_and_searched_by_their_real_headline() -> None:
+    assert a3.is_redirect_link("https://news.google.com/rss/articles/CBMi123?oc=5")
+    assert not a3.is_redirect_link("https://indianexpress.com/article/x")
+    assert a3.fetch_page("https://news.google.com/rss/articles/CBMi123?oc=5") == ""     # no network call
+    head = a3.clean_headline("Anthropic says its Claude AI agents produced thousands of discoveries on bacteria, viru"
+                             " - The Times of India", "The Times of India")
+    assert head.endswith("bacteria, viru") and "Times of India" not in head
+    words = a3.keywords(head)
+    assert "viru" not in words and "says" not in words and words[:2] == ["Anthropic", "Claude"]
+    assert a3.relevant("Can AI become a scientist? Anthropic's Claude finds 270 biology ideas", words)
+    assert not a3.relevant("Apple launches a new iPhone", words)
+
+
+def test_source_ratings_are_accepted_as_a_bare_list() -> None:
+    rows = [{"source": "S1"}]
+    assert a3._validate_assess(rows) == a3._validate_assess({"assessments": rows}) == rows
+    with pytest.raises(LLMError):
+        a3._validate_assess({"S1": {}})
+
+
+def test_source_ratings_are_matched_even_with_extra_words_around_the_label() -> None:
+    urls = {"S1": "https://a.example.com/x", "S2": "https://b.example.com/y"}
+    said = ["S1 (JOURNALISM by default)", "https://b.example.com/y", "source 2", "s1", "S9"]
+    got = a3._validate_assess([{"source": s} for s in said], urls)
+    assert [r["source"] for r in got] == ["S1", "S2", "S2", "S1"]
+    with pytest.raises(LLMError):                       # no match at all: the model is asked again
+        a3._validate_assess([{"source": "the first article"}], urls)
+
+
+def test_a_real_quote_with_the_wrong_passage_label_is_still_evidence() -> None:
+    one, two = _src("one"), _src("two")
+    labels = {"S1P1": (one, "p1", "Nothing about that here at all."),
+              "S2P1": (two, "p2", "Researchers often could not tell what their own tools had decided.")}
+    def claim(quote: str) -> a3.Claim:
+        return a3.build_claims([{"statement": "x", "evidence": [
+            {"passage": "S1P1", "direction": "SUPPORTS", "quote": quote}]}], labels, 1)[0]
+    assert claim("could not tell what their own tools had decided").evidence[0]["passage_id"] == "p2"
+    assert claim("a quote that nobody ever actually wrote down").evidence == []
+
+
+def test_claim_labels_and_numbering_are_not_read_out() -> None:
+    from mira.agents.agent4_scriptwriting import _spoken
+    assert _spoken("1. States are suing (C1). They want limits [C2, C3].") == "States are suing. They want limits."
+    assert _spoken("Segment 2: It costs 100 crore. C4") == "It costs 100 crore."
+    assert _spoken("2026 changed things.") == "2026 changed things."
+
+
+def test_uncertain_lines_are_made_careful_instead_of_stopping_the_script() -> None:
+    labels = {"C1": {"status": "PARTIALLY_VERIFIED", "claim_type": "FACT"}}
+    script = {"segments": [{"narration": "Four states sued.", "claims": ["C1"]},
+                           {"narration": "Reportedly, more may follow.", "claims": ["C1"]},
+                           {"narration": "Save this.", "claims": []}]}
+    assert a4.add_care(script, labels) == 1
+    assert script["segments"][0]["narration"] == "News reports say four states sued."
+    assert script["segments"][2]["narration"] == "Save this."
+
+
+def test_pictures_and_proof_cards_follow_the_script() -> None:
+    from mira import framing, pictures
+    body = {"segments": [{"narration": "Four states reportedly just sued major AI companies.", "claim_ids": ["c1"]},
+                         {"narration": " ".join(["court"] * 22), "claim_ids": []}]}
+    shots = pictures.shot_plan(body, 30.0)
+    assert [len(s["words"].split()) for s in shots] == [8, 11, 11]
+    assert shots[0]["start"] == 0 and shots[-1]["end"] == 30.0 and shots[1]["claim_ids"] == []
+
+    class Down:
+        def generate_json(self, *a, **k):
+            raise RuntimeError("no model")
+
+    assert pictures.searches(Down(), shots)[0] == ["companies"]          # the script's own words still work
+    hits = [{"id": 1, "tags": "flower, garden"}, {"id": 2, "tags": "court, judge"}]
+    assert pictures.best_hit(hits, "judge court", set())["id"] == 2
+    assert pictures.best_hit(hits, "judge court", {2}) is None           # nothing matching: no random photo
+
+    card = {"publisher": "news.example", "date": "2026-12-16", "title": "States sue", "stamp": "VERIFIED"}
+    shots[0]["proof"] = card
+    stills = framing.plan_text("visual", [(0.0, 2.0, "Four states sued.")], shots)
+    assert [s["id"] for s in stills] == ["Proof", "Label", "Label", "Label"]
+    assert stills[0]["props"] == card
+    captions = framing.plan_text("black", [(0.0, 2.0, "Four states sued.")], [])
+    assert [s["props"]["now"] for s in captions] == [0, 1, 2]
+

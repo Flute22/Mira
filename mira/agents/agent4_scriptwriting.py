@@ -56,6 +56,15 @@ def _num(text: str) -> str:
     return text.replace(",", "")
 
 
+# Labels the model leaves in the spoken words: "(C1)", "[C1, C2]", a trailing "C3", or "2." in front of a line.
+LABELS = re.compile(r"\s*[\[(]\s*(?:claims?\s*)?C\d{1,2}(?:\s*(?:,|and|&)\s*C?\d{1,2})*\s*[\])]|(?<=[.!?])\s+C\d{1,2}\b\.?")
+NUMBERING = re.compile(r"^\s*(?:segment\s*)?\d{1,2}\s*[.):]\s+", re.I)
+
+
+def _spoken(text: str) -> str:
+    return LABELS.sub("", NUMBERING.sub("", text)).strip()
+
+
 class NeedsMoreResearch(LLMError):
     """The dossier can't support what the script needs: go back to Agent 3."""
 
@@ -109,14 +118,15 @@ Return JSON only:
 """)
 
 FORMAT_RULES = {
-    "SHORT": "Format SHORT: one central idea told as a story. Use the guide's reel beats in order, one segment "
-             "per beat: HOOK (the promise, first 3 seconds), CONTEXT (setup), EXPLANATION or EVIDENCE (build, one "
-             "item per segment), a turn, IMPLICATIONS or CLOSE (the one takeaway), CTA (ends with a question to "
-             "the viewer). Don't squeeze a documentary into a short.",
+    "SHORT": "Format SHORT: one central idea told as a story that explains, not a news bulletin. Use the guide's reel "
+             "beats in order, one segment per beat: HOOK (the promise, first 3 seconds), CONTEXT (setup), EXPLANATION "
+             "or EVIDENCE (build: what happened and how it works, in everyday words), a turn, IMPLICATIONS (what it "
+             "could mean for people in India, said as your view unless a claim states it), CTA (what the viewer "
+             "now does better, and a save-this line; no question). Don't squeeze a documentary into a short.",
     "DOCUMENTARY": "Format DOCUMENTARY: tell it as a story in chapters. Opening premise and stakes (open a question "
                    "the ending answers), context and definitions, evidence-backed explanation, different "
                    "perspectives or contradictions, India and global impact only when the claims support it, "
-                   "limitations and open questions, conclusion with a sources note and a question to the viewer. "
+                   "limitations and open questions, conclusion with a sources note. "
                    "Give each segment a chapter title.",
 }
 
@@ -125,8 +135,9 @@ def _validate(raw: Any) -> dict[str, Any]:
     if not isinstance(raw, dict) or not isinstance(raw.get("segments"), list) or not raw["segments"]:
         raise LLMError("Script must have a non-empty 'segments' list.")
     for seg in raw["segments"]:
-        if not isinstance(seg, dict) or not str(seg.get("narration", "")).strip():
+        if not isinstance(seg, dict) or not _spoken(str(seg.get("narration", ""))):
             raise LLMError("A script segment has no narration.")
+        seg["narration"] = _spoken(str(seg["narration"]))
     return raw
 
 
@@ -167,16 +178,32 @@ def style_check(script: dict[str, Any], fmt: str) -> tuple[list[str], list[str]]
     found = sorted({m.group(0).lower() for t in texts for m in FILLER.finditer(t)})
     if found:
         fix.append("flat filler or buzzwords the guide bans: " + ", ".join(found))
-    if fmt == "SHORT" and "?" not in segs[-1]["narration"]:
-        fix.append("the reel doesn't end with a question to the viewer")
     long_ones = [s for seg in segs for s in _sentences(seg["narration"]) if len(s.split()) > SENTENCE_MAX_WORDS]
     if long_ones:
         warn.append(f"{len(long_ones)} sentence(s) over {SENTENCE_MAX_WORDS} words; split them so each fits one "
                     f"breath, for example: \"{long_ones[0][:60]}...\"")
     if fmt == "SHORT" and len(segs) < 4:
         warn.append(f"the reel has {len(segs)} beats; the guide's story shape is hook, setup, build, turn, "
-                    "takeaway and question")
+                    "takeaway and ending")
     return fix, warn
+
+
+def add_care(script: dict[str, Any], labels: dict[str, dict]) -> int:
+    """Say "News reports say" before any line that states a not-fully-verified claim, prediction or opinion as
+    certain. It only makes a line more careful, so it is safer than stopping the whole script. Returns lines changed."""
+    changed = 0
+    for seg in script["segments"]:
+        text = seg["narration"]
+        weak = any(labels[r]["status"] in ("UNVERIFIED", "DISPUTED", "PARTIALLY_VERIFIED")
+                   or labels[r]["claim_type"] in ("PREDICTION", "OPINION")
+                   for r in seg.get("claims") or [] if r in labels)
+        if weak and not HEDGES.search(text):
+            first = text.split(" ", 1)[0]
+            if first in ("The", "A", "An", "This", "These", "Some", "Four", "It", "There", "Now", "So", "But", "And"):
+                text = text[0].lower() + text[1:]
+            seg["narration"] = f"News reports say {text}"
+            changed += 1
+    return changed
 
 
 def intake(db: Database, dossier_version_id: str, expected_checksum: str | None = None) -> dict[str, Any]:
@@ -301,6 +328,9 @@ def run(db: Database, gateway: ModelGateway, dossier_version_id: str, *, workflo
         script = gateway.run(PROMPT, workflow_id=workflow_id, temperature=0.4, validate=_validate, **values)
         hard, warn, checks = qa(script, labels, quotes, fmt, language, target_seconds)
         style_fix, style_warn = style_check(script, fmt)
+    if hard and language == "EN" and (added := add_care(script, labels)):
+        hard, warn, checks = qa(script, labels, quotes, fmt, language, target_seconds)
+        warn.append(f'Mira added "News reports say" to {added} line(s) whose facts are not fully verified.')
     warn += [f"style: {p}" for p in style_fix + style_warn]   # style never blocks; you see it before approving
     checks.append({"check": "story_style", "passed": not style_fix, "problems": style_fix + style_warn})
     gaps = [str(q) for q in script.get("needs_research") or [] if str(q).strip()]

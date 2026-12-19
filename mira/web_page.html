@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Mira</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --side:#fafaf9; --line:#e7e5e4; --text:#171717; --muted:#6f6f6f;
+          --hover:#f2f1ef; --btn:#171717; --btnt:#fff; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0e0e0e; --side:#131313; --line:#272727; --text:#ededed; --muted:#919191; --hover:#1d1d1d;
+            --btn:#ededed; --btnt:#111; --ok:#4ade80; --warn:#f59e0b; --bad:#f87171; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg);
+         color: var(--text); -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  p, li, h1, h3 { overflow-wrap: anywhere; }
+  h1 { font-size: 28px; line-height: 1.25; letter-spacing: -.022em; font-weight: 650; }
+  h3 { font-size: 17px; line-height: 1.4; font-weight: 600; }
+  h4 { font-size: 13px; font-weight: 650; margin: 36px 0 6px; }
+  a { color: inherit; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  ul, ol { padding-left: 20px; }
+  li { margin: 6px 0; }
+  .muted, .lead, .cue { color: var(--muted); }
+  .small, .cue { font-size: 13px; }
+  .lead { margin-top: 8px; }
+
+  button, input, textarea, select { font: inherit; color: inherit; border-radius: 7px; }
+  button { min-height: 40px; padding: 6px 16px; border: 1px solid var(--line); background: var(--bg);
+           font-weight: 550; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--hover); }
+  button.main { background: var(--btn); border-color: var(--btn); color: var(--btnt); }
+  button.main:hover:not(:disabled) { background: var(--btn); opacity: .85; }
+  a.btn { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border: 1px solid var(--line);
+          border-radius: 7px; color: inherit; text-decoration: none; }
+  a.btn:hover { background: var(--hover); }
+  .doc video { width: 100%; max-width: 320px; max-height: 60vh; border-radius: 8px; background: #000; display: block; }
+  button.quiet { border-color: transparent; color: var(--muted); background: transparent; }
+  button.risky:hover:not(:disabled) { color: var(--bad); }
+  button:disabled { opacity: .4; cursor: default; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  input, textarea, select { width: 100%; padding: 9px 12px; border: 1px solid var(--line); background: var(--bg);
+                            margin-top: 6px; }
+  textarea { resize: vertical; }
+  label { font-weight: 550; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; align-items: center; }
+
+  #login { max-width: 340px; margin: 16vh auto; padding: 0 20px; }
+  #login h1 { font-size: 22px; margin-bottom: 20px; }
+  #login button { width: 100%; margin-top: 16px; }
+  #loginError { color: var(--bad); margin-top: 8px; }
+
+  #app { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+  aside { background: var(--side); border-right: 1px solid var(--line); padding: 16px 12px; display: flex;
+          flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .brand { font-weight: 650; font-size: 16px; letter-spacing: -.01em; border: 0; background: transparent;
+           text-align: left; padding: 4px 8px; }
+  #list { flex: 1; overflow: auto; }
+  .label { font-size: 12px; color: var(--muted); padding: 16px 8px 4px; }
+  .nav { display: flex; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent;
+         font-weight: 400; padding: 7px 8px; line-height: 1.45; }
+  .nav[aria-current="true"] { background: var(--hover); }
+  .nav small { display: block; color: var(--muted); font-size: 12.5px; }
+  .dot { width: 7px; height: 7px; border-radius: 9px; background: var(--line); flex: none; margin-top: 7px; }
+  .dot.you { background: var(--warn); } .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  .foot { border-top: 1px solid var(--line); padding-top: 8px; }
+  .foot .nav { color: var(--muted); }
+  #switch { display: none; }
+
+  main { min-width: 0; }
+  #job { display: flex; gap: 12px; align-items: flex-start; padding: 12px 56px; border-bottom: 1px solid var(--line);
+         background: var(--side); }
+  #job.busy { position: sticky; top: 0; z-index: 5; }
+  #job.bad strong { color: var(--bad); }
+  #job.good strong { font-weight: 550; }
+  #job .body { flex: 1; min-width: 0; }
+  #job button { min-height: 28px; padding: 0 8px; flex: none; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--text);
+          animation: spin .9s linear infinite; flex: none; margin-top: 4px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+
+  .steps { display: flex; gap: 28px; border-bottom: 1px solid var(--line); padding: 0 56px; font-size: 13px;
+           color: var(--muted); white-space: nowrap; overflow-x: auto; list-style: none; }
+  .steps li { margin: 0; padding: 16px 0 12px; border-bottom: 2px solid transparent; }
+  .steps .done { color: var(--text); }
+  .steps .now { color: var(--text); font-weight: 650; border-color: var(--text); }
+  .steps .back { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .steps .back:hover, .steps .back:focus-visible { color: var(--text); text-decoration-style: solid; }
+  .page, #settings { max-width: 792px; padding: 44px 56px 64px; }
+
+  .topic { padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .topic .head { display: flex; gap: 16px; justify-content: space-between; align-items: baseline; }
+  .score { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .score b { font-size: 17px; color: var(--text); }
+  dl { margin-top: 4px; } dt { font-size: 13px; color: var(--muted); margin-top: 10px; } dd { overflow-wrap: anywhere; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); min-height: 32px; }
+
+  .doc { overflow-wrap: anywhere; margin-top: 8px; }
+  .doc p { margin: 6px 0; }
+  .item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .item p:first-of-type { margin-top: 0; }
+  .chip { font-size: 12.5px; font-weight: 550; color: var(--muted); margin-right: 10px; white-space: nowrap; }
+  .chip.ok { color: var(--ok); } .chip.warn, .chip.you { color: var(--warn); } .chip.bad { color: var(--bad); }
+  .item .chip.you { color: var(--text); }
+  .say { font-size: 18px; line-height: 1.65; white-space: pre-wrap; }
+  .pre { white-space: pre-wrap; }
+  video { display: block; width: 100%; max-height: 70vh; border-radius: 8px; background: #000; margin-top: 24px; }
+  .drop { display: block; border: 1px dashed var(--line); border-radius: 8px; padding: 20px; margin-top: 24px;
+          cursor: pointer; }
+  .drop input { border: 0; padding: 8px 0 0; font-weight: 400; }
+  .looks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .look { text-align: left; padding: 14px; border-radius: 8px; line-height: 1.35; }
+  .look b { display: block; margin-bottom: 4px; }
+  .look span { font-weight: 400; font-size: 13px; opacity: .8; }
+  .look[aria-pressed="true"] { background: var(--btn); border-color: var(--btn); color: var(--btnt); }
+  .problem { border-left: 2px solid var(--bad); padding: 2px 0 2px 14px; margin-top: 20px; }
+  .bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 0;
+         margin-top: 32px; }
+  .bar .quiet { margin-left: auto; }
+
+  dialog { margin: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+           width: min(440px, calc(100vw - 32px)); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog p { white-space: pre-wrap; }
+  dialog .row { flex-direction: row-reverse; }
+
+  #settings label { display: block; margin-top: 24px; }
+  #sources label { display: flex; gap: 10px; align-items: center; min-height: 36px; font-weight: 400; margin: 0;
+                   text-transform: capitalize; }
+  #sources input { width: 18px; height: 18px; margin: 0; accent-color: var(--btn); }
+  #settingsNote { margin-top: 12px; }
+
+  @media (max-width: 760px) {
+    #app { display: block; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 16px 12px;
+            flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .brand { padding: 4px 0; margin-right: auto; }
+    #list { display: none; }
+    #switch { display: block; order: 3; flex-basis: 100%; }
+    .foot { border: 0; padding: 0; display: flex; }
+    .foot .nav { width: auto; font-size: 13px; }
+    #job, .steps { padding-left: 20px; padding-right: 20px; }
+    .steps { gap: 18px; }
+    .page, #settings { padding: 28px 20px 40px; }
+    h1 { font-size: 23px; }
+    button { min-height: 44px; }
+    .bar .main { flex: 1; }
+    .bar button { padding: 6px 12px; }
+    .bar .quiet { padding: 6px 4px; }
+  }
+</style>
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Mira</h1>
+  <label for="code">Access code</label>
+  <input id="code" type="password" autocomplete="current-password" required>
+  <p class="small muted">The code you set as MIRA_APP_CODE in your .env file.</p>
+  <button class="main">Open Mira</button>
+  <p id="loginError" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+  <aside>
+    <button id="home" type="button" class="brand">Mira</button>
+    <nav id="list" aria-label="Your topics"></nav>
+    <select id="switch" aria-label="Choose a topic"></select>
+    <div class="foot">
+      <button id="discover" type="button" class="nav">Find new topics</button>
+      <button id="own" type="button" class="nav">Make my own topic</button>
+      <button id="openSettings" type="button" class="nav" aria-controls="settings">Search settings</button>
+    </div>
+  </aside>
+  <main>
+    <div id="job" role="status" hidden></div>
+    <div id="view"></div>
+    <form id="settings" hidden>
+      <h1>Search settings</h1>
+      <p class="lead">What Mira looks for the next time you find topics.</p>
+      <label for="queries">News searches</label>
+      <span class="small muted">One per line</span>
+      <textarea id="queries" rows="6"></textarea>
+      <label for="terms">A story must mention one of these</label>
+      <span class="small muted">One word or phrase per line</span>
+      <textarea id="terms" rows="8"></textarea>
+      <label>Where to look</label>
+      <div id="sources"></div>
+      <div class="row"><button class="main">Save</button><button type="button" id="closeSettings">Back</button></div>
+      <p id="settingsNote" role="status"></p>
+    </form>
+  </main>
+</div>
+
+<dialog id="dialog">
+  <form method="dialog">
+    <p id="dialogText"></p>
+    <textarea id="dialogInput" rows="3" aria-labelledby="dialogText"></textarea>
+    <div class="row">
+      <button value="ok" id="dialogOk" class="main">OK</button>
+      <button value="cancel" id="dialogCancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let busy = false, last = "", timer = 0, dismissed = "", uploading = false;
+let data = null, items = [], selected = "", settingsOpen = false, wasBusy = false;
+
+// Everything from Mira is added as text, never as HTML.
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function add(parent, ...nodes) { parent.append(...nodes.filter(Boolean)); return parent; }
+const isLink = url => /^https?:\/\//i.test(url);
+function link(url, label) {
+  if (!isLink(url)) return el("span", label || url);
+  const a = el("a", label || url);
+  a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+  return a;
+}
+function host(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } }
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const words = s => cap(String(s).toLowerCase().replace(/_/g, " "));
+
+async function call(path, options = {}) {
+  let res;
+  try { res = await fetch(path, { ...options, headers: { "X-Mira": "1", ...(options.headers || {}) } }); }
+  catch { throw new Error("Mira isn't answering. Check that the Mira window on your laptop is still open."); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const err = new Error(data.error || "Something went wrong."); err.status = res.status; throw err; }
+  return data;
+}
+
+// One dialog for questions, confirmations and notices. Resolves to null when cancelled.
+function dialog(text, { ok = "OK", input = false, value = "", cancel = true, type = "" } = {}) {
+  const box = $("dialog"), field = $("dialogInput");
+  $("dialogText").textContent = text;
+  $("dialogOk").textContent = ok;
+  $("dialogCancel").hidden = !cancel;
+  field.hidden = !input; field.required = input; field.value = value; field.rows = type === "long" ? 6 : 3;
+  box.returnValue = "cancel";
+  box.showModal();
+  (input ? field : $("dialogOk")).focus();
+  return new Promise(resolve => box.addEventListener("close",
+    () => resolve(box.returnValue === "ok" ? (input ? field.value.trim() || null : true) : null), { once: true }));
+}
+const sure = (text, ok) => dialog(text, { ok });
+const askText = (text, ok, type) => dialog(text, { ok, input: true, type });
+const tell = text => dialog(text, { cancel: false });
+
+async function act(body) {
+  try {
+    await call("/api/action", { method: "POST", body: JSON.stringify(body) });
+    dismissed = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (err) { await tell(err.message); }
+  last = "";
+  load();
+}
+
+function button(label, onClick, cls) {
+  const b = el("button", label, cls);
+  b.type = "button";
+  b.disabled = busy;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+/* ---------- reading views. They only rearrange the text; anything unrecognised is shown as it is. ---------- */
+
+const STATUS = { VERIFIED: "ok", SUPPORTED: "ok", PARTIALLY_SUPPORTED: "warn", UNVERIFIED: "warn",
+                 DISPUTED: "bad", CONTRADICTED: "bad", FALSE: "bad", REJECTED: "bad" };
+
+// A line of "- ..." text, with any web address made tappable.
+function rich(tag, text, cls) {
+  const node = el(tag, null, cls);
+  text.split(/(https?:\/\/[^\s"]+)/).forEach((part, i) => part && node.append(i % 2 ? link(part, host(part)) : part));
+  return node;
+}
+
+function factSheet(text) {
+  const doc = el("div", null, "doc");
+  let list = null, claim = null, section = "";
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    let m;
+    if (!line || /^# /.test(line) || /^Depth level/.test(line)) { list = claim = null; continue; }
+    if ((m = line.match(/^## (?:\d+\. )?(.*)$/))) {
+      list = claim = null; section = m[1];
+      doc.append(el("h4", section));
+    } else if (/^Key facts/.test(section) &&
+               (m = line.match(/^- \[[0-9a-f]+\] (\S+) (\w+) \((\w+)\): (.*)$/i))) {
+      claim = el("div", null, "item");
+      const statement = el("p");
+      add(statement, el("span", words(m[1]), "chip " + (STATUS[m[1]] || "")), m[4]);
+      add(claim, statement, el("p", cap(m[2]) + " · " + m[3], "cue"));
+      doc.append(claim);
+    } else if (claim && !line.startsWith("- ")) {
+      claim.append(el("p", line, "small muted"));
+    } else if (/^Evidence/.test(section) && (m = line.match(/^- \[[0-9a-f]+\] (.*) \| (\w+) \((\d+(?:\.\d+)?)\) \| (\w+) \| (.*)$/))) {
+      const item = el("div", null, "item");
+      add(item, add(el("p"), link(m[5], m[1])), el("p", "Trust " + Math.round(m[3]) + "/100 · " + words(m[2]) + " · " + m[4] + " source", "cue"));
+      doc.append(item);
+    } else if ((m = line.match(/^(What happened|Why it matters|Known|Uncertain): (.*)$/))) {
+      doc.append(add(el("p"), el("strong", m[1] + ": "), m[2]));
+    } else if (line.startsWith("- ")) {
+      if (!list) { list = el("ul"); doc.append(list); }
+      list.append(rich("li", tidy(line.slice(2))));
+    } else doc.append(rich("p", line));
+  }
+  return doc;
+}
+// "hooks: a; b" reads better as "Hooks: a; b", and a JSON entry as "Name: value · Name: value".
+function tidy(line) {
+  if (line.startsWith("{")) {
+    try {
+      const flat = v => Array.isArray(v) ? v.map(flat).join(", ")
+        : v && typeof v === "object" ? Object.entries(v).filter(([k, x]) => !/(^|_)ids?$/.test(k) && x !== null && x !== "")
+          .map(([k, x]) => words(k) + ": " + flat(x)).join(" · ") : String(v);
+      return flat(JSON.parse(line));
+    } catch { return line; }
+  }
+  return line.replace(/^[a-z_]+:/, m => words(m));
+}
+
+// Just what you say, as Hook, Body and End. Notes, other openings and caption are folded away underneath.
+function scriptView(text) {
+  const doc = el("div", null, "doc"), say = el("div"), more = el("details"), checks = el("div");
+  more.append(el("summary", "Notes, screen ideas and caption"));
+  let box = more, list = null, part = "", speaking = false;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    let m;
+    if (!line) { list = null; continue; }
+    if ((m = line.match(/^\[\s*\d+s\] (\w+): (.*?)(?:\s+\[\d+ claim\(s\)\])?$/))) {
+      const name = m[1] === "HOOK" ? "Hook" : m[1] === "CLOSE" || m[1] === "CTA" ? "End" : "Body";
+      if (name !== part) say.append(el("h4", part = name));
+      say.append(el("p", m[2], "say"));
+      speaking = true; box = more; list = null;
+    } else if (speaking && (m = line.match(/^(screen|visual): (.*)$/))) {
+      more.append(el("p", (m[1] === "screen" ? "On screen: " : "Show: ") + m[2], "cue"));
+    } else if ((m = line.match(/^== (.*) ==$/)) || (m = line.match(/^(Hook options|Say these with care|Check before you approve|Sources):$/))) {
+      speaking = false; list = null;
+      box = /^Check before/.test(m[1]) ? checks : more;
+      if (!line.startsWith("==")) box.append(el("h4", m[1] === "Hook options" ? "Other opening lines" : m[1]));
+    } else if ((m = line.match(/^(?:- |\d+\. )(.*)$/))) {
+      if (!list) { list = el("ul"); box.append(list); }
+      list.append(rich("li", m[1]));
+    } else if ((m = line.match(/^(CAPTION|YOUTUBE TITLE): (.*)$/))) {
+      speaking = false; list = null;
+      add(more, el("h4", m[1] === "CAPTION" ? "Caption" : "YouTube title"), el("p", m[2]));
+    } else more.append(rich("p", line, "cue"));
+  }
+  add(doc, say, checks, more);
+  return doc;
+}
+
+function briefView(text) {
+  const doc = el("div", null, "doc");
+  let list = null, shot = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    let m;
+    if (!line || /^# /.test(line)) { list = null; continue; }
+    if ((m = line.match(/^## (.*)$/))) {
+      list = null;
+      shot = /^Shot /.test(m[1]) ? el("div", null, "item") : null;
+      const head = el(shot ? "div" : "h4", m[1].replace(/^Shot \d+ \((\w+),\s*(.*)\)$/, (_, k, t) => (k === "HOOK" ? "Hook" : k === "CLOSE" || k === "CTA" ? "End" : "Body") + " · " + t),
+                      shot ? "cue" : "");
+      if (shot) { shot.append(head); doc.append(shot); } else doc.append(head);
+    } else if (line.startsWith("- ")) {
+      if (!list) { list = el("ul"); doc.append(list); }
+      list.append(rich("li", line.slice(2)));
+    } else if (shot) {
+      shot.append(el("p", line, /^(On screen|Visual|Frame):/.test(line) ? "cue" : "say"));
+    } else doc.append(rich("p", line, "cue"));
+  }
+  return doc;
+}
+
+/* ---------- approvals ---------- */
+
+const GATES = {                        // title, what to do, the topic state that waits on it
+  G1: { title: "Pick a topic", hint: "Read the ideas and pick the one you want to make. Scores are out of 100.", state: "TOPIC_REVIEW" },
+  G2: { title: "Check the facts", hint: "Read the facts below. If they look right, Mira writes your script.", state: "RESEARCH_REVIEW" },
+  G3: { title: "Approve the script", hint: "This is what you will say on camera. Read it aloud once.", state: "SCRIPT_REVIEW" },
+  G4: { title: "Watch your video", hint: "Play it all the way through before you approve.", state: "VIDEO_REVIEW" },
+  G5: { title: "Approve the post", hint: "Check the caption and time. Approving may publish it straight away.", state: "PUBLISH_REVIEW" },
+  G6: { title: "Review a lesson", hint: "Mira suggests a change based on how your posts did. Approve to keep it.", state: "ANALYTICS_REVIEW" },
+};
+
+function approvalView(a) {
+  const meta = GATES[a.gate] || { title: cap(a.name), hint: "" };
+  const view = el("div");
+  add(view, el("p", meta.hint, "lead"));
+  if (a.expires) {
+    const when = new Date(a.expires);
+    if (!isNaN(when)) view.append(el("p", "Answer by " + when.toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), "cue"));
+  }
+  const base = { kind: "decide", id: a.id, checksum: a.checksum };
+
+  async function reject() {
+    const note = await askText("Why are you rejecting it? This may close the topic.", "Reject");
+    if (note) act({ ...base, verb: "reject", message: note });
+  }
+
+  if (a.gate === "G1") {
+    for (const t of a.topics) view.append(topicBlock(t, base));
+    add(view, add(el("div", null, "row"), button("None of these: reject all", reject, "quiet risky")));
+    return view;
+  }
+  if (a.has_video) {
+    const video = el("video");
+    video.controls = true; video.playsInline = true; video.preload = "metadata";
+    video.src = "/video?id=" + encodeURIComponent(a.id);
+    view.append(video);
+  }
+  if (a.gate === "G2") view.append(factSheet(a.text));
+  else if (a.gate === "G3") view.append(scriptView(a.text));
+  else if (a.gate === "G4") view.append(el("div", a.text.replace(/^Video: .*\n/, ""), "doc pre muted"));
+  else view.append(add(el("div", null, "doc"), rich("p", a.text, "pre")));
+
+  const approveLabel = { G2: "Facts look right", G3: "Approve script", G4: "Approve video",
+                         G5: "Approve post", G6: "Keep this lesson" }[a.gate] || "Approve";
+  const row = el("div", null, "row bar");
+  row.append(button(approveLabel, async () => {
+    const warn = a.gate === "G5" ? "Approve this post? Mira may publish it now." : "Approve this " + a.name + "?";
+    if (await sure(warn, approveLabel)) act({ ...base, verb: "approve" });
+  }, "main"));
+  if (a.gate !== "G6") row.append(button("Ask for changes", async () => {
+    const note = await askText("What should change?", "Send", "long");
+    if (note) act({ ...base, verb: "revise", message: note });
+  }));
+  row.append(button("Reject", reject, "quiet risky"));
+  view.append(row);
+  return view;
+}
+
+function topicBlock(t, base) {
+  const box = el("section", null, "topic");
+  const head = el("div", null, "head");
+  const score = el("span", null, "score");
+  add(score, el("b", String(Math.round(t.score_total))), " / 100");
+  add(head, el("h3", t.rank + ". " + t.title_en), score);
+  const facts = el("dl");
+  add(facts, el("dt", "Why now"), el("dd", t.why_now), el("dt", "Angle"), el("dd", t.recommended_angle),
+      el("dt", "Watch out for"), el("dd", t.risks_and_unknowns.join("; ") || "Nothing noted"));
+  add(box, head, el("p", words(t.format_recommendation) + " video", "cue"), facts);
+  const urls = t.sources.filter(isLink);
+  if (urls.length) {
+    const more = el("details"), list = el("ul");
+    for (const url of urls) list.append(add(el("li"), link(url, host(url))));
+    add(more, el("summary", urls.length === 1 ? "1 source" : urls.length + " sources"), list);
+    box.append(more);
+  }
+  add(box, add(el("div", null, "row"), button("Pick this topic", async () => {
+    if (await sure("Pick \"" + t.title_en + "\"? Mira starts researching it.", "Pick it"))
+      act({ ...base, verb: "approve", topics: [t.rank] });
+  }, "main")));
+  return box;
+}
+
+/* ---------- topics ---------- */
+
+const STEPS = ["Topic", "Facts", "Script", "Record", "Video", "Post"];
+const STATES = {                       // state: [step, label]
+  CREATED: [0, "Starting"], DISCOVERING: [0, "Searching for ideas"], TOPIC_REVIEW: [0, "Pick a topic"],
+  RESEARCHING: [1, "Researching"], RESEARCH_REVIEW: [1, "Check the facts"],
+  SCRIPTING: [2, "Writing the script"], SCRIPT_REVIEW: [2, "Approve the script"],
+  RECORDING_PRODUCTION: [3, "Your turn to record"], VIDEO_REVIEW: [4, "Watch the video"],
+  PLATFORM_PACKAGING: [5, "Preparing the post"], PUBLISH_REVIEW: [5, "Approve the post"],
+  PUBLISHING: [5, "Posting"], PUBLISHED: [6, "Posted"], ANALYTICS_REVIEW: [6, "Review the lesson"],
+  BLOCKED: [-1, "Stopped"], PAUSED: [-1, "Paused"],
+};
+
+// One entry per topic, with its open question. A question with no topic in the list (a lesson) stands alone.
+function buildItems() {
+  const open = [...data.approvals];
+  const list = data.workflows.map(wf => {
+    const i = open.findIndex(a => a.subject === wf.subject && (GATES[a.gate] || {}).state === wf.state);
+    return { key: wf.id, subject: wf.subject, wf, approval: i < 0 ? null : open.splice(i, 1)[0] };
+  });
+  for (const a of open) list.push({ key: "a:" + a.id, subject: a.subject, wf: null, approval: a });
+  for (const c of data.closed || [])
+    list.push({ key: c.id, subject: c.subject, wf: null, approval: null, closed: true, needs: false,
+                group: "Closed", label: "Closed by you", dot: "" });
+  for (const item of list) {
+    if (item.closed) continue;
+    const { wf, approval } = item;
+    const stuck = wf && (wf.state === "BLOCKED" || wf.state === "PAUSED");
+    item.needs = !!(approval || stuck || (wf && (wf.state === "RECORDING_PRODUCTION" || wf.manual_operation)));
+    item.group = item.needs ? "Needs you" : wf && wf.state === "PUBLISHED" ? "Done" : "In progress";
+    item.label = stuck ? STATES[wf.state][1] : approval ? (GATES[approval.gate] || {}).title || cap(approval.name)
+      : wf.manual_operation ? "Add your post link" : (STATES[wf.state] || [0, words(wf.state)])[1];
+    item.dot = stuck ? "bad" : item.needs ? "you" : item.group === "Done" ? "ok" : "";
+  }
+  return list;
+}
+
+let closedOpen = false;
+
+function drawList() {
+  const nav = [], picker = $("switch");
+  picker.replaceChildren();
+  if (!selected) picker.append(new Option(items.length ? "Choose a topic" : "No topics yet", ""));
+  for (const group of ["Needs you", "In progress", "Done", "Closed"]) {
+    const found = items.filter(i => i.group === group);
+    if (!found.length) continue;
+    // Closed topics pile up, so they sit folded under one line.
+    let into = null;                                  // null: straight into the list
+    if (group === "Closed") {
+      const fold = el("details"), title = el("summary", "Closed (" + found.length + ")", "label");
+      fold.open = closedOpen || found.some(i => i.key === selected);
+      title.addEventListener("click", () => { closedOpen = !fold.open; });
+      fold.append(title);
+      nav.push(fold);
+      into = fold;
+    } else nav.push(el("div", group, "label"));
+    const set = el("optgroup"); set.label = group;
+    for (const item of found) {
+      const b = el("button", null, "nav");
+      b.type = "button";
+      b.setAttribute("aria-current", !settingsOpen && item.key === selected);
+      add(b, el("i", null, "dot " + item.dot), add(el("span"), item.subject, el("small", item.label)));
+      b.addEventListener("click", () => open(item.key));
+      if (into) into.append(b); else nav.push(b);
+      set.append(new Option(item.subject + " — " + item.label, item.key));
+    }
+    picker.append(set);
+  }
+  if (!items.length) nav.push(el("div", "No topics yet", "label"));
+  $("list").replaceChildren(...nav);
+  picker.value = selected;
+}
+
+// Earlier steps you can go back to: Script and Record (Topic and Facts would mean a new topic).
+function stepBar(step, wf) {
+  const bar = el("ol", null, "steps");
+  const late = wf && ["RECORDING_PRODUCTION", "VIDEO_REVIEW", "PLATFORM_PACKAGING", "PUBLISH_REVIEW"].includes(wf.state)
+    || (wf && wf.state === "PUBLISHING" && wf.manual_operation);
+  STEPS.forEach((name, i) => {
+    const li = el("li", name, i < step ? "done" : i === step ? "now" : "");
+    if (i === step) li.setAttribute("aria-current", "step");
+    const go = late && i < step ? [null, null, goScript, goRecord, seeVideo][i] : null;
+    if (go || (late && i < 2)) {
+      li.classList.add("back");
+      li.tabIndex = 0;
+      li.title = go ? "Go back to this step" : "See how to change this";
+      const open = () => go ? go(wf) : tell("The topic and its facts are fixed for this video. To change them, use Make my own topic or Find new topics.");
+      li.onclick = open;
+      li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } };
+    }
+    bar.append(li);
+  });
+  return bar;
+}
+
+// Posting by hand: everything needed, in order, on one page.
+function postSteps(wf) {
+  const p = wf.post, box = el("div", null, "doc");
+  const step = (n, title, ...body) => add(box, el("h4", n + ". " + title), ...body);
+  const video = el("video");
+  video.controls = true; video.preload = "metadata"; video.playsInline = true;
+  video.src = "/video?id=" + encodeURIComponent(p.video);
+  const save = el("a", "Download the video", "btn");
+  save.href = "/video?download=1&id=" + encodeURIComponent(p.video);
+  step(1, "Download your video", video, add(el("div", null, "row"), save),
+       p.folder ? el("p", "It is also saved on your computer in " + p.folder, "muted") : null);
+  const copy = button("Copy caption", async () => {
+    try { await navigator.clipboard.writeText(p.caption); copy.textContent = "Copied"; }
+    catch { tell("Select the caption and copy it yourself."); }
+  });
+  step(2, "Copy the caption", el("div", p.caption || "No caption.", "pre"), add(el("div", null, "row"), copy));
+  const open = el("a", "Open Instagram", "btn");
+  open.href = "https://www.instagram.com/"; open.target = "_blank"; open.rel = "noopener";
+  step(3, "Post it on Instagram as a Reel", el("p", "Upload the video and paste the caption. Don't change the video or the text."),
+       add(el("div", null, "row"), open));
+  step(4, "Paste the post link here", el("p", "Then Mira can check how many people watched it and learn what works for your next videos.", "muted"),
+       add(el("div", null, "row"), button("I posted it: add the link", async () => {
+         const url = await askText("Paste the full post link (it starts with https://)", "Save link");
+         if (url) act({ kind: "manual-done", id: wf.manual_operation, message: url });
+       }, "main")));
+  return box;
+}
+
+// From the Post step: your approved video is on this page, so take you to it.
+function seeVideo() {
+  const v = document.querySelector("#view video");
+  if (!v) return tell("Your video shows here once it's ready.");
+  v.scrollIntoView({ behavior: "smooth", block: "center" });
+  v.focus();
+}
+
+async function goRecord(wf) {
+  if (await sure("Go back to recording? This edited video is set aside. You can upload a new recording, or edit your last one again in either look.", "Go back"))
+    act({ kind: "back", to: "record", id: wf.id });
+}
+async function goScript(wf) {
+  const note = await askText("Go back to the script: what should change? Mira writes a new one for you to check, then you record again.", "Write a new script", "long");
+  if (note) act({ kind: "back", to: "script", id: wf.id, message: note });
+}
+function reeditButtons(wf, current) {
+  const names = { black: "Black background", visual: "With visuals" };
+  return ["black", "visual"].map(s => button((current ? "Edit my last recording: " : "Edit again: ") + names[s], async () => {
+    if (await sure("Edit your last recording again with " + names[s].toLowerCase() + "? It takes a few minutes.", "Edit it"))
+      act({ kind: "reedit", style: s, id: wf.id });
+  }));
+}
+
+function uploader(wf) {
+  const wrap = el("div");
+  const file = el("input");
+  file.type = "file"; file.accept = "video/*";
+  const drop = el("label", "Choose your recording", "drop");
+  drop.append(file);
+  // Which look Mira edits this video in. The choice is remembered for next time.
+  let style = localStorage.getItem("mira.style") === "visual" ? "visual" : "black";
+  const looks = el("div", null, "looks");
+  const pick = (value, name, about) => {
+    const b = el("button", null, "look");
+    add(b, el("b", name), el("span", about));
+    b.type = "button";
+    b.onclick = () => { style = value; localStorage.setItem("mira.style", value); show(); };
+    return b;
+  };
+  const black = pick("black", "Black background", "You on clean black, face lit and sharpened, bold captions.");
+  const visual = pick("visual", "With visuals", "Photos of what you say and proof cards on top, you in your room below.");
+  const show = () => { black.setAttribute("aria-pressed", style === "black"); visual.setAttribute("aria-pressed", style === "visual"); };
+  show();
+  add(looks, black, visual);
+  const send = button("Upload my recording", async () => {
+    if (!file.files[0]) return tell("Choose a video first.");
+    send.disabled = true; send.textContent = "Uploading… keep this page open";
+    uploading = true;
+    try {
+      await call("/api/upload?id=" + encodeURIComponent(wf.id) + "&name=" + encodeURIComponent(file.files[0].name) + "&style=" + style,
+                 { method: "POST", body: file.files[0] });
+      file.value = ""; dismissed = "";
+    } catch (err) { await tell(err.message); }
+    uploading = false; last = ""; load();
+  }, "main");
+  add(wrap, el("h4", "How should Mira edit it?"), looks, drop, add(el("div", null, "row"), send));
+  return wrap;
+}
+
+// Messages for a stopped topic often carry command-line advice; the button replaces it.
+function problemText(text) { return String(text).replace(/\s*(Then:\s*)?(Run |Use )?`?mira [^\n`]*`?\.?/g, "").trim() || text; }
+
+function topicView(item) {
+  const { wf, approval } = item;
+  const view = el("div");
+  const page = el("article", null, "page");
+  const stuck = wf && (wf.state === "BLOCKED" || wf.state === "PAUSED");
+  const step = wf ? (STATES[wf.state] || [-1])[0] : -1;
+  if (step >= 0) view.append(stepBar(step, wf));
+  add(page, el("h1", item.subject));
+  view.append(page);
+  if (item.closed) add(page, el("p", "You closed this topic. Restore it to carry on where you left off.", "lead"),
+      add(el("div", null, "row"), button("Restore topic", () => act({ kind: "reopen", id: item.key }), "main")));
+  if (approval) page.append(approvalView(approval));
+  if (!wf) return view;
+
+  if (wf.problem) {
+    add(page, el("p", item.label + ". Nothing is lost.", "lead"), el("div", problemText(wf.problem), "problem pre"),
+        add(el("div", null, "row"), button("Try again", async () => {
+          if (await sure("Run the stopped step again?", "Try again")) act({ kind: "resume", id: wf.id });
+        }, "main")));
+  } else if (!approval) {
+    const hint = wf.state === "RECORDING_PRODUCTION" ? "Film yourself reading the script below, pick a look, then upload the video. Mira does all the editing."
+      : wf.manual_operation ? "Your video is approved and ready. Mira doesn't post by itself, so post it on Instagram with these four steps."
+      : wf.state === "PUBLISHED" ? "This one is posted."
+      : item.label + ". Nothing for you to do right now; this page updates by itself.";
+    page.append(el("p", hint, "lead"));
+  }
+  if (wf.state === "RECORDING_PRODUCTION") {
+    page.append(uploader(wf));
+    if (wf.has_recording) add(page, el("h4", "Or use the recording you already uploaded"),
+                              add(el("div", null, "row"), ...reeditButtons(wf, true)));
+    add(page, el("h4", "Your recording script"), briefView(wf.brief || "No recording notes found."),
+        add(el("div", null, "row"), button("Change the script", () => goScript(wf))));
+  }
+  if (wf.state === "PUBLISHING" && wf.manual_operation && wf.post) page.append(postSteps(wf));
+  if ((wf.state === "VIDEO_REVIEW" || (wf.state === "PUBLISHING" && wf.manual_operation)) && !wf.problem)
+    add(page, el("h4", "Not happy with this video?"),
+        add(el("div", null, "row"), ...(wf.has_recording ? reeditButtons(wf, false) : []),
+            button("Record again", () => goRecord(wf)), button("Change the script", () => goScript(wf))));
+
+  const row = el("div", null, "row");
+  if (wf.state === "PLATFORM_PACKAGING") for (const p of wf.platforms) row.append(button("Write a new " + words(p) + " caption", async () => {
+    const note = await askText("Write the new caption", "Save caption", "long");
+    if (note) act({ kind: "package", id: wf.id, platform: p, message: note });
+  }));
+  if (!["PUBLISHED", "PUBLISHING"].includes(wf.state)) row.append(button("Close this topic", async () => {
+    if (await sure("Close this topic? It moves to Closed in your list, where you can restore it.", "Close it"))
+      act({ kind: "cancel", id: wf.id });
+  }, "quiet risky"));
+  if (row.childElementCount) page.append(row);
+  return view;
+}
+
+function homeView() {
+  const page = el("article", null, "page");
+  const waiting = items.filter(i => i.needs).length;
+  add(page, el("h1", waiting ? waiting + (waiting === 1 ? " thing needs you" : " things need you") : "Nothing is waiting"),
+      el("p", waiting ? "Choose a topic from the list to carry on." : "Find new topics when you're ready. It takes a few minutes and uses some of today's free limits.", "lead"),
+      add(el("div", null, "row"), button("Find new topics", discover, "main"), button("Make my own topic", ownTopic)),
+      el("h4", "How it works"));
+  const how = el("ol", null, "muted");
+  for (const text of ["Find new topics", "Pick the one you like", "Check the facts", "Approve the script",
+                      "Record yourself and upload it", "Watch the edited video", "Approve the post", "Review what Mira learned"])
+    how.append(el("li", text));
+  page.append(how);
+  return page;
+}
+
+// Redraw the topic only when it changed, so a playing video or a chosen file isn't reset.
+function draw() {
+  if (!data) return;
+  show("view", !settingsOpen); show("settings", settingsOpen);
+  drawList();
+  if (settingsOpen) return;
+  const item = items.find(i => i.key === selected);
+  const snapshot = JSON.stringify([busy, selected, item || items.filter(i => i.needs).length]);
+  if (snapshot === last) return;
+  last = snapshot;
+  $("view").replaceChildren(item ? topicView(item) : homeView());
+}
+
+function open(key) {
+  if (uploading) return tell("Your recording is still uploading. Stay on this topic until it finishes.");
+  selected = key; settingsOpen = false; last = "";
+  draw();
+  window.scrollTo(0, 0);
+}
+
+// What is going on behind each job, shown in turn while you wait.
+const TIPS = {
+  "Finding topics": ["Reading the latest AI news.", "Dropping repeats and old stories.", "Scoring each idea for your audience."],
+  "Saving your decision": ["Reading the sources.", "Checking each fact against them.", "Writing and checking the next draft."],
+  "Trying again": ["Picking up where it stopped.", "Checking the result before showing it to you."],
+  "Going back to recording": ["Setting this video aside."],
+  "Writing a new script": ["Reading your notes.", "Writing the new script.", "Checking every fact line."],
+  "Editing your video": ["Cutting the pauses.", "Lighting and sharpening your face.", "Adding captions and cards.", "This takes a few minutes. You can leave this page open."],
+};
+const WHILE = ["A good moment to drink some water.", "Practise your opening line out loud.", "Think of the question you want viewers to answer."];
+const took = s => s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60) + " s";
+let since = 0, ticking = 0, jobName = "";
+
+function tick() {
+  const clock = $("clock"), tip = $("tip");
+  if (!clock) return;
+  const s = Math.max(0, Math.round((Date.now() - since) / 1000));
+  clock.textContent = took(s);
+  const all = [...(TIPS[jobName] || []), ...WHILE];
+  tip.textContent = all[Math.floor(s / 8) % all.length];
+}
+
+function showJob(job) {
+  clearInterval(ticking);
+  const box = $("job");
+  const key = job.name + "|" + job.message + "|" + job.ok;
+  if (!job.running && (!job.message || dismissed === key)) { box.hidden = true; return; }
+  const body = el("div", null, "body");
+  box.className = job.running ? "busy" : job.ok ? "good" : "bad";
+  if (job.running) {
+    jobName = job.name;
+    if (job.seconds !== undefined || !since) since = Date.now() - (job.seconds || 0) * 1000;
+    const title = el("strong", job.name + "… "), clock = el("span", "", "muted"), tip = el("div", "", "small");
+    clock.id = "clock"; tip.id = "tip";
+    title.append(clock);
+    add(body, title, tip, el("div", "This can take a few minutes. You can leave this page open.", "small muted"));
+    box.replaceChildren(el("div", null, "spin"), body);
+    ticking = setInterval(tick, 1000);
+  } else {
+    add(body, el("strong", job.ok ? job.message : "That didn't work"),
+        job.seconds === undefined ? null : el("div", "Took " + took(job.seconds), "small muted"),
+        job.ok ? null : el("div", problemText(job.message), "pre"),
+        job.ok ? null : el("div", "Nothing is lost. Try again, or wait a little if it's a daily limit.", "small muted"));
+    const close = el("button", "Dismiss", "quiet");
+    close.type = "button";
+    close.addEventListener("click", () => { dismissed = key; box.hidden = true; });
+    box.replaceChildren(body, close);
+    since = 0;
+  }
+  box.hidden = false;
+  tick();
+}
+
+function show(id, on) { $(id).hidden = !on; }
+
+async function load() {
+  clearTimeout(timer);
+  try {
+    data = await call("/api/state");
+    show("login", false); show("app", true);
+    busy = data.job.running;
+    showJob(data.job);
+    $("discover").disabled = $("own").disabled = busy;
+    if (!uploading) {
+      const first = !items.length && !selected;
+      items = buildItems();
+      let item = items.find(i => i.key === selected);
+      const gone = !!selected && !item;
+      if (gone) selected = "";
+      // Open what needs you: on arrival, and when a step has just finished.
+      if (first || (wasBusy && !busy) || gone) {
+        const next = items.find(i => i.needs);
+        if (next && !(item && item.needs)) selected = next.key;
+      }
+      wasBusy = busy;
+      draw();
+    }
+    timer = setTimeout(load, busy ? 3000 : 15000);   // also shows changes made elsewhere
+  } catch (err) {
+    if (err.status === 401) { show("app", false); show("login", true); last = ""; return; }
+    const box = $("job");
+    box.className = "bad";
+    const body = el("div", null, "body");
+    add(body, el("strong", "Can't reach Mira"), el("div", err.message), el("div", "Trying again by itself.", "small muted"));
+    box.replaceChildren(body);
+    show("app", true); show("job", true);
+    timer = setTimeout(load, 5000);
+  }
+}
+
+async function ownTopic() {
+  const about = await askText("Make a video about…  (this uses some of today's free limits)", "Find it");
+  if (about) {
+    settingsOpen = false;
+    act({ kind: "discover", message: about });
+  }
+}
+
+async function discover() {
+  if (await sure("Find new topics now? This uses some of today's free limits.", "Find topics")) {
+    settingsOpen = false;
+    act({ kind: "discover" });
+  }
+}
+
+$("login").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    await call("/api/login", { method: "POST", body: JSON.stringify({ code: $("code").value.trim() }) });
+    $("code").value = ""; $("loginError").textContent = ""; last = "";
+    load();
+  } catch (err) { $("loginError").textContent = err.message; }
+});
+$("discover").addEventListener("click", discover);
+$("own").addEventListener("click", ownTopic);
+$("home").addEventListener("click", () => { dismissed = ""; open(""); load(); });
+$("switch").addEventListener("change", () => open($("switch").value));
+const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
+$("openSettings").addEventListener("click", async () => {
+  if (settingsOpen) return open(selected);
+  try {
+    const s = await call("/api/settings");
+    $("queries").value = s.search_queries.join("\n");
+    $("terms").value = s.ai_terms.join("\n");
+    $("sources").replaceChildren(...s.all_sources.map(name => {
+      const box = el("input"); box.type = "checkbox"; box.value = name; box.checked = s.sources.includes(name);
+      const label = el("label"); label.append(box, el("span", name.replace(/_/g, " ")));
+      return label;
+    }));
+    $("settingsNote").textContent = "";
+    settingsOpen = true;
+    draw();
+    window.scrollTo(0, 0);
+  } catch (err) { tell(err.message); }
+});
+$("closeSettings").addEventListener("click", () => open(selected));
+$("settings").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    await call("/api/settings", { method: "POST", body: JSON.stringify({
+      search_queries: lines("queries"), ai_terms: lines("terms"),
+      sources: [...$("sources").querySelectorAll("input:checked")].map(box => box.value) }) });
+    $("settingsNote").textContent = "Saved. It applies the next time you find topics.";
+  } catch (err) { $("settingsNote").textContent = err.message; }
+});
+window.addEventListener("beforeunload", event => { if (uploading) event.preventDefault(); });
+load();
+</script>
+</body>
+</html>

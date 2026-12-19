@@ -1,21 +1,132 @@
 {
-  "niche": "AI and technology",
+  "video_style": "black",
+  "niche": "bold, surprising ideas about AI, technology and the future: how AI is changing the world, how to be more productive in life, how to get smarter and learn more, how education differs in the AI era, and how to upgrade yourself in the AI era. Prefer big ideas, research findings and questions that make a viewer stop and think, or that they can use in their own life, over routine news such as launches, funding, deals, hiring figures, lawsuits and policy updates. Above all, topics should be unique and fascinating: things most people have not heard yet and would want to tell a friend, not what every outlet and creator is already covering",
   "region": "IN",
   "language": "en",
   "timezone": "Asia/Kolkata",
   "topics_per_day": 5,
   "script_format": "SHORT",
   "script_language": "EN",
-  "reel_seconds": 45,
+  "reel_seconds": 75,
   "youtube_seconds": 480,
-  "script_style": "friendly, clear and simple, like explaining to a friend",
-  "script_guide": "",
-  "default_hashtags": ["AI", "tech"],
+  "script_style": "the way a real person talks to a friend on camera, in plain everyday English. Get to the point in the first line with the most surprising true fact from the claims. Then say what happened, and share a personal way of thinking about it in the first person, like 'I keep thinking about this': what it made me wonder and where I stand, gently, without claiming experiences that did not happen. Finish by showing the viewer they are now a step ahead and ask them to save it. Short sentences, some very short. Use contractions and 'you'. A little feeling comes from the real facts, not from drama. This is an explainer, not a news bulletin: the viewer should understand how the world is changing and what it could mean for them in India. Never invent characters or scenes, never open with 'Imagine', and avoid stock phrases such as 'the point is simple', 'here is why it matters', 'in a world where' or 'let that sink in'. No formal words such as 'governance', 'encyclical' or 'unconfirmed'. No invented facts, numbers or quotes. If something is not confirmed, say it naturally, like 'news reports say'. Every line that states a fact must list its claim ID; questions and opinions are not factual. The hook options and title follow the same style",
+  "default_hashtags": [
+    "AI",
+    "tech"
+  ],
   "youtube_privacy": "private",
-  "platforms": ["instagram"],
-  "accounts": {"instagram": "personal AI account", "youtube": "main channel"},
-  "publish_mode": "api",
-  "sources": ["google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube"],
-  "approval_hours": {"G1": 72, "G5": 24},
-  "daily_limits": {"gemini": 50, "google_news": 20, "arxiv": 10, "gdelt": 10, "openalex": 10, "crossref": 10, "youtube": 20}
+  "platforms": [
+    "instagram"
+  ],
+  "accounts": {
+    "instagram": "personal AI account",
+    "youtube": "main channel"
+  },
+  "publish_mode": "manual",
+  "sources": [
+    "google_news",
+    "official_blogs",
+    "india_tech",
+    "gdelt",
+    "youtube"
+  ],
+  "search_queries": [
+    "AI (breakthrough OR \"first time\" OR \"scientists say\" OR \"could change\") (future OR humans OR science)",
+    "\"AI\" (\"changing the world\" OR \"changing how\" OR \"future of\") (humans OR society OR life OR work)",
+    "(productivity OR \"deep work\" OR habits OR \"time management\") (research OR study OR science OR AI)",
+    "(\"learn faster\" OR \"get smarter\" OR \"critical thinking\" OR \"how the brain learns\") (study OR research OR AI)",
+    "(education OR schools OR universities OR exams OR students) (\"AI era\" OR \"age of AI\" OR \"because of AI\")",
+    "(upskilling OR reskilling OR \"skills you need\" OR \"future-proof\") (\"AI era\" OR \"age of AI\")",
+    "(scientists OR researchers) (AI OR brain OR robot) (surprising OR strange OR unexpected OR mystery OR \"for the first time\")",
+    "(experiment OR study) (AI OR brain OR learning) (\"shocked\" OR \"nobody expected\" OR \"rethink\" OR \"secret\")"
+  ],
+  "gdelt_query": "(ChatGPT OR OpenAI OR Anthropic OR \"artificial intelligence\") sourcelang:english",
+  "hackernews_queries": [
+    "AI",
+    "LLM"
+  ],
+  "ai_terms": [
+    "AI",
+    "artificial intelligence",
+    "genai",
+    "LLM",
+    "LLMs",
+    "language model",
+    "language models",
+    "ChatGPT",
+    "GPT",
+    "OpenAI",
+    "Anthropic",
+    "Claude",
+    "Gemini",
+    "DeepMind",
+    "Copilot",
+    "Llama",
+    "Mistral",
+    "DeepSeek",
+    "chatbot",
+    "chatbots",
+    "machine learning",
+    "deep learning",
+    "agentic",
+    "productivity",
+    "productive",
+    "deep work",
+    "critical thinking",
+    "learn faster",
+    "smarter",
+    "brain",
+    "education",
+    "students",
+    "upskilling",
+    "reskilling",
+    "future of work",
+    "robot",
+    "robots",
+    "quantum"
+  ],
+  "feeds": {
+    "official_blogs": [
+      "https://openai.com/news/rss.xml",
+      "https://blog.google/technology/ai/rss/",
+      "https://deepmind.google/blog/rss.xml",
+      "https://about.fb.com/news/tag/ai/feed/",
+      "https://engineering.fb.com/category/ai-research/feed/",
+      "https://news.microsoft.com/source/topics/ai/feed/",
+      "https://huggingface.co/blog/feed.xml"
+    ],
+    "india_tech": [
+      "https://indianexpress.com/section/technology/artificial-intelligence/feed/",
+      "https://economictimes.indiatimes.com/tech/artificial-intelligence/rssfeeds/119215726.cms",
+      "https://analyticsindiamag.com/feed/",
+      "https://inc42.com/feed/",
+      "https://www.medianama.com/feed/",
+      "https://yourstory.com/feed"
+    ],
+    "producthunt": [
+      "https://www.producthunt.com/feed?category=artificial-intelligence"
+    ]
+  },
+  "research_mode": "default",
+  "apify": {
+    "max_items": 8,
+    "max_usd_per_run": 0.04
+  },
+  "approval_hours": {
+    "G1": 72,
+    "G5": 24
+  },
+  "daily_limits": {
+    "gemini": 80,
+    "google_news": 10,
+    "official_blogs": 10,
+    "india_tech": 10,
+    "hackernews": 10,
+    "producthunt": 10,
+    "arxiv": 10,
+    "gdelt": 10,
+    "youtube": 20,
+    "reddit": 10,
+    "apify": 3
+  }
 }

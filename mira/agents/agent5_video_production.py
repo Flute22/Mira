@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import contracts
+from .. import contracts, framing
 from ..db import Database, insert, transition
 from ..retry import ClassifiedError, FailureClass
 from ..util import checksum, new_id, now, ref_uri
@@ -49,8 +49,11 @@ class Options:
     keep_pad: float = 0.15         # keep a little air around speech (seconds)
     loudness: float = -14.0        # target loudness (LUFS) used by most social apps
     captions: bool = True
-    font_size: int = 16
+    font_size: int = 13
     whisper: bool = True           # use faster-whisper if it is installed
+    models: Path | None = None     # face and person models; with them, reels get the framed Remotion edit
+    style: str = "black"           # black: you on black; visual: photos and proof cards on top, you below
+    shots: Callable[[dict, float], list] | None = None    # the visual look's photos and proof cards
 
 
 # ------------------------------------------------------------------ FFmpeg helpers
@@ -344,6 +347,10 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
     try:
         _step(db, project_id, "ROUGH_CUT", correlation_id)
         rough = work / "rough.mp4"
+        framed_edit = bool(body["format"] == "SHORT" and opt.models and framing.ready(opt.models))
+        width, height = profile["size"]
+        if framed_edit:         # keep the whole picture: framing.py chooses what to show
+            width, height = (originals[0]["meta"][k] // 2 * 2 for k in ("width", "height"))
         inputs, parts, labels = [], [], []
         index = {a["asset_id"]: n for n, a in enumerate(originals)}
         for a in originals:
@@ -351,8 +358,8 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
         for i, seg in enumerate(timeline):
             n, (s, e) = index[seg["asset"]["asset_id"]], seg["src"]
             parts.append(f"[{n}:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
-                         f"scale={profile['size'][0]}:{profile['size'][1]}:force_original_aspect_ratio=increase,"
-                         f"crop={profile['size'][0]}:{profile['size'][1]},setsar=1,fps=30[v{i}]")
+                         f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+                         f"crop={width}:{height},setsar=1,fps=30[v{i}]")
             parts.append(f"[{n}:a]atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,"
                          f"aresample=48000,aformat=channel_layouts=stereo[a{i}]")
             labels.append(f"[v{i}][a{i}]")
@@ -376,14 +383,23 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
         write_srt(cues, srt)
         vf = "null"
         if opt.captions and cues:
-            margin = 75 if body["format"] == "SHORT" else 15
+            margin = 48 if body["format"] == "SHORT" else 15   # of 288: below the chin, above the app buttons
             style = (f"FontSize={opt.font_size},Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
                      f"BorderStyle=1,Outline=2,Alignment=2,MarginV={margin}")
             vf = f"subtitles=captions.srt:force_style='{style}'"
 
+        if framed_edit:
+            try:
+                titled = framing.frame_person(rough, work / "framed.mp4", opt.models, opt.style,
+                                              cues if opt.captions else [],
+                                              opt.shots(body, rough_len) if opt.shots and opt.style == "visual" else [])
+            except ValueError as exc:
+                raise VideoError(str(exc)) from exc
+            rough, vf = titled, "null"        # the text is already drawn
+
         _step(db, project_id, "RENDERING", correlation_id)
         out_name = f"mira_{project_id[:8]}_{body['format'].lower()}.mp4"
-        final = _render(db, project_id, work, rough, vf, out_dir / out_name)
+        final = _render(db, project_id, work, rough, None if framed_edit else vf, out_dir / out_name)
 
         _step(db, project_id, "QA", correlation_id)
         report = qa(final, body, profile, rough_len)
@@ -425,7 +441,7 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
         shutil.rmtree(work, ignore_errors=True)
 
 
-def _render(db: Database, project_id: str, work: Path, rough: Path, vf: str, target: Path,
+def _render(db: Database, project_id: str, work: Path, rough: Path, vf: str | None, target: Path,
             attempts: int = 2) -> Path:
     """Render with recorded attempts. The output is written to a temp file and moved in only when complete."""
     last: Exception | None = None
@@ -438,9 +454,11 @@ def _render(db: Database, project_id: str, work: Path, rough: Path, vf: str, tar
                                            "state": "RUNNING", "started_at": now()})
         partial = work / "render.partial.mp4"
         try:
-            _run([_tool("ffmpeg"), "-hide_banner", "-y", "-i", str(rough), "-vf", vf, "-c:v", "libx264",
-                  "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac",
-                  "-b:a", "160k", "-movflags", "+faststart", str(partial)], cwd=work)
+            video = ["-c", "copy"] if vf is None else [
+                "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30",
+                "-c:a", "aac", "-b:a", "160k"]
+            _run([_tool("ffmpeg"), "-hide_banner", "-y", "-i", str(rough), *video, "-movflags", "+faststart",
+                  str(partial)], cwd=work)
             probe(partial)                                  # a corrupt render never passes downstream
             if target.exists():
                 target = target.with_name(f"{target.stem}_{render_id[:6]}{target.suffix}")
