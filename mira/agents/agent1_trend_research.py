@@ -21,8 +21,8 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from typing import Any, Callable
 
-from .. import contracts
-from ..budget import Budget, ProviderPaused
+from .. import apify, contracts
+from ..budget import Budget, BudgetExceeded, ProviderPaused
 from ..db import Database, insert, transition
 from ..http import get_json, request
 from ..retry import ClassifiedError, FailureClass, classify
@@ -31,7 +31,9 @@ from ..util import checksum, iso, new_id, now, utc_now
 
 log = logging.getLogger(__name__)
 ATOM = "{http://www.w3.org/2005/Atom}"
-COLLECTOR_VERSION = "a1-collectors-0.2"
+COLLECTOR_VERSION = "a1-collectors-0.3"
+RESEARCH_MODES = ("default", "apify")
+APIFY_TARGETS = ("reddit", "youtube")      # sources Apify can stand in for
 ACTOR = "agent1"
 TREND_WINDOW_HOURS = 48
 
@@ -67,6 +69,7 @@ class Observation:
     language: str = "und"
     flags: list[str] = field(default_factory=list)
     seen_before: bool = False
+    via: str | None = None    # "apify" when Apify fetched it (shown to you as a flag)
 
 
 @dataclass(frozen=True)
@@ -85,8 +88,10 @@ REGISTRY: list[SourceSpec] = [
     SourceSpec("openalex", "OpenAlex", "SCHOLARLY", False),
     SourceSpec("crossref", "Crossref", "SCHOLARLY", False),
     SourceSpec("youtube", "YouTube Data API", "VIDEO", False, needs_key="YOUTUBE_API_KEY"),
+    SourceSpec("reddit", "Reddit search (public RSS)", "SOCIAL", False),
 ]
-# X and Reddit are listed in the blueprint as optional after an access/pricing/terms review: not enabled.
+# Apify can stand in for Reddit and YouTube (research_mode "apify", or as the automatic backup in
+# "default" mode). X stays off: the blueprint lists it as optional after an access/pricing review.
 
 
 # ---------------------------------------------------------------- normaliser -------------
@@ -224,6 +229,63 @@ def fetch_youtube(api_key: str, region: str, limit: int = 20) -> list[Observatio
             for v in data.get("items", [])]
 
 
+def fetch_reddit(query: str, limit: int = 25) -> list[Observation]:
+    """Newest Reddit posts for the query from Reddit's public search feed (no key, free)."""
+    root = ET.fromstring(request("https://www.reddit.com/search.rss",
+                                 params={"q": query, "sort": "new", "t": "day", "limit": str(limit)}))
+    out = []
+    for e in root.iter(f"{ATOM}entry"):
+        link_node = e.find(f"{ATOM}link")
+        link = (link_node.get("href") if link_node is not None else "") or ""
+        title = clean_text(e.findtext(f"{ATOM}title"))
+        cat = e.find(f"{ATOM}category")
+        sub = (cat.get("label") or cat.get("term")) if cat is not None else None
+        if title and link.startswith("https://"):
+            out.append(Observation("reddit", "SOCIAL", title, link, clean_text(e.findtext(f"{ATOM}content")),
+                                   sub, to_utc(e.findtext(f"{ATOM}updated"))))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def apify_reddit(env: dict[str, Any], query: str, limits: apify.ApifyLimits) -> list[Observation]:
+    out = []
+    for p in apify.run_actor(env, apify.REDDIT_ACTOR, apify.reddit_input(query, limits), limits):
+        url, title = str(p.get("url") or ""), clean_text(p.get("title"))
+        if p.get("reasonCode") or p.get("isNsfw") or not (title and url.startswith("https://")):
+            continue
+        sub = p.get("communityName")
+        out.append(Observation("reddit", "SOCIAL", title, url, clean_text(p.get("body")),
+                               f"r/{sub}" if sub else None, to_utc(p.get("createdAt")), via="apify"))
+    return out
+
+
+def apify_youtube(env: dict[str, Any], query: str, limits: apify.ApifyLimits) -> list[Observation]:
+    out = []
+    for v in apify.run_actor(env, apify.YOUTUBE_ACTOR, apify.youtube_input(query, limits), limits):
+        url, title = str(v.get("url") or ""), clean_text(v.get("title"))
+        if not (title and url.startswith("https://www.youtube.com/")):
+            continue
+        out.append(Observation("youtube", "VIDEO", title, url, clean_text(v.get("text")), v.get("channelName"),
+                               to_utc(v.get("date")), via="apify"))
+    return out
+
+
+def apify_limits(profile: dict[str, Any]) -> apify.ApifyLimits:
+    cfg = profile.get("apify") or {}
+    return apify.ApifyLimits(int(cfg.get("max_items", 8)), float(cfg.get("max_usd_per_run", 0.04)))
+
+
+def apify_collectors_for(profile: dict[str, Any], env: dict[str, str | None]) \
+        -> dict[str, Callable[[], list[Observation]]]:
+    """Apify stand-ins for Reddit and YouTube; empty when APIFY_TOKEN is not set."""
+    if not env.get("APIFY_TOKEN"):
+        return {}
+    niche, limits, safe_env = profile["niche"], apify_limits(profile), {"APIFY_TOKEN": env["APIFY_TOKEN"]}
+    return {"reddit": lambda: apify_reddit(safe_env, niche, limits),
+            "youtube": lambda: apify_youtube(safe_env, niche, limits)}
+
+
 def collectors_for(profile: dict[str, Any], env: dict[str, str | None]) -> dict[str, Callable[[], list[Observation]]]:
     niche, region, lang = profile["niche"], profile["region"], profile["language"]
     funcs: dict[str, Callable[[], list[Observation]]] = {
@@ -232,6 +294,7 @@ def collectors_for(profile: dict[str, Any], env: dict[str, str | None]) -> dict[
         "gdelt": lambda: fetch_gdelt(niche),
         "openalex": lambda: fetch_openalex(niche),
         "crossref": lambda: fetch_crossref(niche),
+        "reddit": lambda: fetch_reddit(niche),
     }
     if env.get("YOUTUBE_API_KEY"):
         key = env["YOUTUBE_API_KEY"]
@@ -320,7 +383,10 @@ def trend_signals(obs: list[Observation], groups: int, india: str, ref: datetime
     seen = any(o.seen_before for o in obs)
     signals["persistence"] = (1.0 if seen else 0.3, seen, "seen in an earlier run" if seen else "first seen now")
     video = sum(1 for o in obs if o.source_type == "VIDEO")
-    signals["public_interest"] = ((min(video / 2, 1.0), video, f"{video} popular video(s)") if video
+    social = sum(1 for o in obs if o.source_type == "SOCIAL")
+    audience = video + social
+    signals["public_interest"] = ((min(audience / 2, 1.0), audience,
+                                   f"{video} popular video(s), {social} Reddit post(s)") if audience
                                   else (None, None, "no audience signal: neutral"))
     primary = any(o.source_type in ("RESEARCH", "SCHOLARLY", "OFFICIAL") for o in obs)
     signals["official_primary"] = (1.0 if primary else 0.0, primary,
@@ -350,17 +416,31 @@ def trend_signals(obs: list[Observation], groups: int, india: str, ref: datetime
 
 def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[str, str | None], *,
         workflow_id: str, correlation_id: str,
-        collectors: dict[str, Callable[[], list[Observation]]] | None = None) -> dict[str, Any]:
-    """Run one discovery job and return a validated TrendCandidateBatch payload."""
+        collectors: dict[str, Callable[[], list[Observation]]] | None = None,
+        apify_collectors: dict[str, Callable[[], list[Observation]]] | None = None) -> dict[str, Any]:
+    """Run one discovery job and return a validated TrendCandidateBatch payload.
+
+    research_mode "default": free sources first; Apify fills in for Reddit or YouTube only when that free
+    source fails, is unavailable or finds nothing. research_mode "apify": Reddit and YouTube come straight
+    from Apify. Everything Apify finds carries the FOUND_VIA_APIFY flag.
+    """
     job_id = new_id()
+    mode = profile.get("research_mode", "default")
+    if mode not in RESEARCH_MODES:
+        raise ClassifiedError(FailureClass.VALIDATION, f"research_mode must be one of {RESEARCH_MODES}.")
     enabled = set(profile.get("sources", [s.key for s in REGISTRY]))
     collectors = collectors if collectors is not None else collectors_for(profile, env)
+    apify_fns = apify_collectors if apify_collectors is not None else apify_collectors_for(profile, env)
     with db.tx() as con:
         for s in REGISTRY:
             con.execute("INSERT INTO a1_sources VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(source_key) DO UPDATE SET "
                         "enabled=excluded.enabled, updated_at=excluded.updated_at",
                         (s.key, s.name, s.source_type, int(s.required), int(s.key in enabled), s.needs_key,
                          None, now()))
+        con.execute("INSERT INTO a1_sources VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(source_key) DO UPDATE SET "
+                    "enabled=excluded.enabled, notes=excluded.notes, updated_at=excluded.updated_at",
+                    ("apify", "Apify (Reddit and YouTube)", "SOCIAL", 0, int(bool(apify_fns)), "APIFY_TOKEN",
+                     f"research_mode={mode}", now()))
         insert(con, "a1_discovery_jobs", {"job_id": job_id, "workflow_id": workflow_id, "state": "QUEUED",
                                           "trend_window": f"{TREND_WINDOW_HOURS}h", "created_at": now()})
         transition(con, "a1_discovery_jobs", job_id, "RUNNING", actor_type="agent", actor_id=ACTOR,
@@ -369,43 +449,72 @@ def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[
     observations: list[Observation] = []
     flags: list[str] = []
     required_ok = True
-    for spec in REGISTRY:
+
+    def attempt(label: str, budget_key: str, fn: Callable[[], list[Observation]]) -> list[Observation] | None:
+        """One collector call, logged as a collector attempt. Returns None when it failed or was skipped."""
         attempt_id = new_id()
         with db.tx() as con:
             insert(con, "a1_collector_attempts", {"attempt_id": attempt_id, "job_id": job_id,
-                                                  "provider": spec.key, "state": "PENDING"})
-        fn = collectors.get(spec.key)
-        if spec.key not in enabled or fn is None:
-            why = "turned off in settings" if spec.key not in enabled else f"needs {spec.needs_key}"
-            _finish_attempt(db, attempt_id, "SKIPPED", error=why)
-            if spec.required and spec.key in enabled:
-                required_ok = False
-            continue
+                                                  "provider": label, "state": "PENDING"})
         try:
             if budget:
-                budget.reserve(spec.key, "discovery", workflow_id=workflow_id)
+                budget.reserve(budget_key, "discovery", workflow_id=workflow_id)
             _finish_attempt(db, attempt_id, "RUNNING", started=True)
             got = fn()
         except ProviderPaused as exc:
             _finish_attempt(db, attempt_id, "SKIPPED", error=str(exc), from_pending=True)
-            flags.append(f"{spec.key}: skipped, provider paused")
-            required_ok = required_ok and not spec.required
-            continue
+            flags.append(f"{label}: skipped, provider paused")
+            return None
+        except BudgetExceeded as exc:
+            _finish_attempt(db, attempt_id, "SKIPPED", error=str(exc), from_pending=True)
+            flags.append(f"{label}: skipped, daily limit reached")
+            return None
         except Exception as exc:  # noqa: BLE001 - one failing source must not stop the job
             failure = classify(exc)
-            state = "RATE_LIMITED" if failure in (FailureClass.RATE_LIMITED, FailureClass.QUOTA_EXHAUSTED) else "FAILED"
+            state = "RATE_LIMITED" if failure in (FailureClass.RATE_LIMITED, FailureClass.QUOTA_EXHAUSTED) \
+                else "FAILED"
             if failure is FailureClass.QUOTA_EXHAUSTED and budget:
-                budget.pause_provider(spec.key, 12, "quota exhausted")
+                budget.pause_provider(budget_key, 12, "quota exhausted")
             if failure is FailureClass.PERMISSION:
-                flags.append(f"{spec.key}: credentials refused or revoked")
+                flags.append(f"{label}: credentials refused or revoked")
             _finish_attempt(db, attempt_id, state, error=str(exc)[:300], failure=failure.value,
                             from_pending=_state(db, attempt_id) == "PENDING")
-            flags.append(f"{spec.key}: {state.lower()}")
-            required_ok = required_ok and not spec.required
-            log.warning("%s failed: %s", spec.name, exc)
-            continue
+            flags.append(f"{label}: {state.lower()}")
+            log.warning("%s failed: %s", label, exc)
+            return None
         _finish_attempt(db, attempt_id, "SUCCEEDED", items=len(got))
-        observations.extend(got)
+        return got
+
+    for spec in REGISTRY:
+        if spec.key not in enabled:
+            _skip(db, job_id, spec.key, "turned off in settings")
+            continue
+        backup = apify_fns.get(spec.key) if spec.key in APIFY_TARGETS else None
+        if mode == "apify" and backup:                      # you chose Apify search for this source
+            got = attempt(f"{spec.key} (Apify)", "apify", backup)
+            if got is None:
+                required_ok = required_ok and not spec.required
+            else:
+                observations.extend(got)
+            continue
+        fn = collectors.get(spec.key)
+        got = None
+        if fn is None:
+            _skip(db, job_id, spec.key, f"needs {spec.needs_key}" if spec.needs_key else "no collector")
+            if spec.required:
+                required_ok = False
+        else:
+            got = attempt(spec.key, spec.key, fn)
+        if not got and backup:                              # free source failed, missing or empty: Apify backup
+            rescued = attempt(f"{spec.key} (Apify backup)", "apify", backup)
+            if rescued:
+                flags.append(f"{spec.key}: free source gave nothing, used Apify as backup")
+                got = rescued
+        if got is None and fn is not None:
+            required_ok = required_ok and not spec.required
+        observations.extend(got or [])
+    if mode == "apify" and not apify_fns:
+        flags.append("apify: research_mode is apify but APIFY_TOKEN is not set; used the free sources")
 
     candidates = _analyse(db, job_id, observations, profile)
     if not candidates and flags:
@@ -428,6 +537,14 @@ def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[
                    correlation_id=correlation_id, reason="TREND_CANDIDATES_READY",
                    extra={"partial_flags_json": json.dumps(flags), "finished_at": now()})
     return batch
+
+
+def _skip(db: Database, job_id: str, provider: str, why: str) -> None:
+    attempt_id = new_id()
+    with db.tx() as con:
+        insert(con, "a1_collector_attempts", {"attempt_id": attempt_id, "job_id": job_id, "provider": provider,
+                                              "state": "PENDING"})
+    _finish_attempt(db, attempt_id, "SKIPPED", error=why)
 
 
 def _state(db: Database, attempt_id: str) -> str:
@@ -467,7 +584,8 @@ def _analyse(db: Database, job_id: str, observations: list[Observation], profile
                 "observation_id": o.observation_id, "job_id": job_id, "provider": o.provider,
                 "source_type": o.source_type, "original_url": o.url, "canonical_url": o.canonical_url,
                 "title": o.title, "language": o.language, "summary": o.summary, "publisher": o.publisher,
-                "published_at": o.published_at, "discovered_at": now(), "flags_json": json.dumps(o.flags)})
+                "published_at": o.published_at, "discovered_at": now(),
+                "flags_json": json.dumps(o.flags + ([apify.FLAG] if o.via == "apify" else []))})
             con.execute("INSERT OR IGNORE INTO a1_seen_urls VALUES (?,?)", (o.canonical_url, now()))
         for group in cluster(obs):
             if all(o.seen_before for o in group):
@@ -481,6 +599,10 @@ def _analyse(db: Database, job_id: str, observations: list[Observation], profile
             limitations = []
             if any(o.flags for o in group):
                 limitations.append("A source contains text that looks like instructions; treated as data only.")
+            via_apify = sorted({o.provider for o in group if o.via == "apify"})
+            if via_apify:
+                limitations.append(f"{apify.FLAG}: {', '.join(via_apify)} item(s) here were found with Apify; "
+                                   "open the original post before you rely on it.")
             if len(groups) == 1:
                 limitations.append("Only one independent source group so far.")
             if not any(o.published_at for o in group):
@@ -495,17 +617,22 @@ def _analyse(db: Database, job_id: str, observations: list[Observation], profile
                 "geographic_scope": ["IN"] if india in ("HIGH", "MODERATE") else ["GLOBAL"],
                 "event_date": None, "published_at": max(dated) if dated else None, "discovered_at": now(),
                 "source_records": [{
-                    "source_id": o.observation_id, "source_name": o.provider, "source_type": o.source_type,
+                    "source_id": o.observation_id,
+                    "source_name": f"{o.provider} (via Apify)" if o.via == "apify" else o.provider,
+                    "source_type": o.source_type,
                     "original_url": o.url, "language": o.language if o.language != "und" else "und",
                     "published_at": o.published_at, "discovered_at": now(), "publisher_name": o.publisher,
-                    "retrieval_status": "METADATA_ONLY", "duplicate_group_id": cluster_id} for o in group],
+                    "retrieval_status": "METADATA_ONLY_VIA_APIFY" if o.via == "apify" else "METADATA_ONLY",
+                    "duplicate_group_id": cluster_id} for o in group],
                 "independent_source_groups": [[o.observation_id for o in g] for g in groups],
                 "source_count": len(group), "trend_signals": signals, "trend_status": status,
                 "india_relevance_signal": india, "india_relevance_explanation": india_why,
                 "duplicate_cluster_id": cluster_id,
                 "confidence_level": "HIGH" if len(groups) >= 3 else "MODERATE" if len(groups) == 2 else "LOW",
                 "limitations": limitations,
-                "collection_provenance": {"providers": sorted({o.provider for o in group}), "retrieved_at": now(),
+                "collection_provenance": {"providers": sorted({o.provider for o in group}
+                                                        | ({"apify"} if via_apify else set())),
+                                          "retrieved_at": now(),
                                           "collector_version": COLLECTOR_VERSION},
             }
             insert(con, "a1_duplicate_clusters", {"cluster_id": cluster_id, "job_id": job_id,

@@ -14,7 +14,9 @@
   "platforms": ["instagram"],
   "accounts": {"instagram": "personal AI account", "youtube": "main channel"},
   "publish_mode": "api",
-  "sources": ["google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube"],
+  "sources": ["google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube", "reddit"],
+  "research_mode": "default",
+  "apify": {"max_items": 8, "max_usd_per_run": 0.04},
   "approval_hours": {"G1": 72, "G5": 24},
-  "daily_limits": {"gemini": 50, "google_news": 20, "arxiv": 10, "gdelt": 10, "openalex": 10, "crossref": 10, "youtube": 20}
+  "daily_limits": {"gemini": 50, "google_news": 20, "arxiv": 10, "gdelt": 10, "openalex": 10, "crossref": 10, "youtube": 20, "reddit": 10, "apify": 3}
 }

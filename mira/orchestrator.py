@@ -78,6 +78,7 @@ class Blocked(OrchestratorError):
 class Orchestrator:
     def __init__(self, settings: Settings, *, db: Database | None = None, model: Any = None,
                  env: dict[str, str] | None = None, collectors: dict[str, Callable] | None = None,
+                 apify_collectors: dict[str, Callable] | None = None,
                  fetch: Callable | None = None, search: Callable | None = None,
                  uploaders: dict[str, Callable] | None = None, checkers: dict[str, Callable] | None = None,
                  fetchers: dict[str, Callable] | None = None, transcriber: Callable | None = None,
@@ -89,6 +90,7 @@ class Orchestrator:
         self.env = dict(os.environ) if env is None else env
         self._model, self._gateway = model, None
         self.collectors, self.fetch, self.search = collectors, fetch, search
+        self.apify_collectors = apify_collectors
         self.uploaders, self.checkers, self.fetchers = uploaders, checkers, fetchers
         self.transcriber = transcriber
         self.sleep = sleep
@@ -1025,8 +1027,12 @@ class Orchestrator:
 
     # ------------------------------------------------------------------ entry points
 
-    def discover(self) -> str:
-        wf_id = self._new_workflow(f"Topics for {now()[:10]}")
+    def discover(self, research_mode: str | None = None) -> str:
+        """Agents 1 and 2. research_mode overrides mira.settings.json for this run: "default" or "apify"."""
+        mode = (research_mode or self.profile.get("research_mode") or "default").strip().lower()
+        if mode not in a1.RESEARCH_MODES:
+            raise OrchestratorError("Research mode must be 'default' or 'apify'.")
+        wf_id = self._new_workflow(f"Topics for {now()[:10]}", options={"research_mode": mode})
         self._move(wf_id, "DISCOVERING", "daily discovery")
         self._guard(wf_id, "discover")
         return wf_id
@@ -1034,8 +1040,11 @@ class Orchestrator:
     def _act_discover(self, wf_id: str) -> str:
         wf = self._wf(wf_id)
         def collect() -> dict[str, Any]:
-            got = a1.run(self.db, self.budget, self.profile, self.env, workflow_id=wf_id,
-                         correlation_id=wf["correlation_id"], collectors=self.collectors)
+            profile = {**self.profile, "research_mode": self._options(wf_id).get("research_mode")
+                       or self.profile.get("research_mode", "default")}
+            got = a1.run(self.db, self.budget, profile, self.env, workflow_id=wf_id,
+                         correlation_id=wf["correlation_id"], collectors=self.collectors,
+                         apify_collectors=self.apify_collectors)
             if got["collection_status"] == "FAILED":       # every source failed: stop here, resume tries again
                 raise ClassifiedError(FailureClass.PERMANENT, "No trend source answered: "
                                       + "; ".join(got["partial_collection_flags"]))

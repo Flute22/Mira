@@ -14,7 +14,9 @@ class ConfigError(RuntimeError):
     """A required setting is missing or invalid."""
 
 
-SOURCES = ("google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube")
+SOURCES = ("google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube", "reddit")
+RESEARCH_MODES = ("default", "apify")
+APIFY_FREE_MONTHLY_USD = 4.5    # stay under Apify's free monthly credit, with room to spare
 PLATFORMS = ("instagram", "youtube")
 
 DEFAULT_PROFILE: dict[str, Any] = {
@@ -34,9 +36,12 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "accounts": {"instagram": "personal AI account", "youtube": "main channel"},
     "publish_mode": "api",               # api: Mira posts after your yes; manual: Mira gives you a folder to upload
     "sources": list(SOURCES),
+    # default: free sources, Apify only as a backup for Reddit/YouTube. apify: Reddit/YouTube through Apify.
+    "research_mode": "default",
+    "apify": {"max_items": 8, "max_usd_per_run": 0.04},
     "approval_hours": {"G1": 72, "G5": 24},
     # Free-tier call limits per day. The money ceiling is always 0: Mira never spends.
-    "daily_limits": {"gemini": 50, "google_news": 20, "arxiv": 10, "gdelt": 10, "openalex": 10, "crossref": 10,
+    "daily_limits": {"gemini": 50, "google_news": 20, "arxiv": 10, "gdelt": 10, "openalex": 10, "crossref": 10, "reddit": 10, "apify": 3,
                      "youtube": 20},
 }
 
@@ -108,9 +113,23 @@ def load_profile(path: Path) -> dict[str, Any]:
     for gate, hours in profile["approval_hours"].items():
         if gate not in ("G1", "G5") or not isinstance(hours, (int, float)) or hours <= 0:
             raise ConfigError("approval_hours takes G1 and G5 with a positive number of hours.")
+    profile["research_mode"] = str(profile["research_mode"]).lower()
+    if profile["research_mode"] not in RESEARCH_MODES:
+        raise ConfigError("research_mode must be 'default' or 'apify'.")
+    ap = profile["apify"]
+    items, usd = ap.get("max_items"), ap.get("max_usd_per_run")
+    if not isinstance(items, int) or isinstance(items, bool) or not 1 <= items <= 25:
+        raise ConfigError("apify.max_items must be a whole number from 1 to 25.")
+    if not isinstance(usd, (int, float)) or isinstance(usd, bool) or not 0 < usd <= 0.1:
+        raise ConfigError("apify.max_usd_per_run must be more than 0 and at most 0.1 (US dollars).")
     for name, limit in profile["daily_limits"].items():
         if not isinstance(limit, int) or isinstance(limit, bool) or limit < 0:
             raise ConfigError(f"daily_limits.{name} must be a whole number of calls (0 or more).")
+    worst_month = profile["daily_limits"].get("apify", 0) * usd * 31
+    if worst_month > APIFY_FREE_MONTHLY_USD:
+        raise ConfigError(f"Apify settings could spend up to ${worst_month:.2f} a month (daily_limits.apify x "
+                          f"apify.max_usd_per_run x 31), more than the ${APIFY_FREE_MONTHLY_USD} kept inside "
+                          "Apify's free credit. Lower one of them.")
     return profile
 
 

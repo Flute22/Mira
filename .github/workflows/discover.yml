@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "30 2 * * *"   # 02:30 UTC = 8:00 AM IST
   workflow_dispatch:
+    inputs:
+      research:
+        description: "Research mode: default (free sources, Apify only as backup) or apify (Reddit and YouTube through Apify)"
+        type: choice
+        options: [default, apify]
+        default: default
 
 permissions:
   contents: write
@@ -36,6 +42,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          # Empty on the daily schedule, so mira.settings.json decides; set when you run it by hand.
+          MIRA_RESEARCH_MODE: ${{ inputs.research }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "::warning::Add GEMINI_API_KEY in Settings > Secrets and variables > Actions."
