@@ -392,7 +392,7 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
             try:
                 titled = framing.frame_person(rough, work / "framed.mp4", opt.models, opt.style,
                                               cues if opt.captions else [],
-                                              opt.shots(body, rough_len) if opt.shots and opt.style == "visual" else [])
+                                              opt.shots(body, rough_len) if opt.shots and opt.style != "black" else [])
             except ValueError as exc:
                 raise VideoError(str(exc)) from exc
             rough, vf = titled, "null"        # the text is already drawn

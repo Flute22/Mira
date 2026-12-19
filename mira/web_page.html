@@ -112,7 +112,7 @@
   .drop { display: block; border: 1px dashed var(--line); border-radius: 8px; padding: 20px; margin-top: 24px;
           cursor: pointer; }
   .drop input { border: 0; padding: 8px 0 0; font-weight: 400; }
-  .looks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 20px; }
   .look { text-align: left; padding: 14px; border-radius: 8px; line-height: 1.35; }
   .look b { display: block; margin-bottom: 4px; }
   .look span { font-weight: 400; font-size: 13px; opacity: .8; }
@@ -609,8 +609,8 @@ async function goScript(wf) {
   if (note) act({ kind: "back", to: "script", id: wf.id, message: note });
 }
 function reeditButtons(wf, current) {
-  const names = { black: "Black background", visual: "With visuals" };
-  return ["black", "visual"].map(s => button((current ? "Edit my last recording: " : "Edit again: ") + names[s], async () => {
+  const names = { black: "Black background", visual: "With visuals", motion: "Motion graphics" };
+  return Object.keys(names).map(s => button((current ? "Edit my last recording: " : "Edit again: ") + names[s], async () => {
     if (await sure("Edit your last recording again with " + names[s].toLowerCase() + "? It takes a few minutes.", "Edit it"))
       act({ kind: "reedit", style: s, id: wf.id });
   }));
@@ -636,7 +636,7 @@ function uploader(wf) {
   const visual = pick("visual", "With visuals", "Photos of what you say and proof cards on top, you in your room below.");
   const show = () => { black.setAttribute("aria-pressed", style === "black"); visual.setAttribute("aria-pressed", style === "visual"); };
   show();
-  add(looks, black, visual);
+  add(looks, black, visual, pick("motion", "Motion graphics", "Animated headlines, photos and source pop-ups around your video. Takes longest."));
   const send = button("Upload my recording", async () => {
     if (!file.files[0]) return tell("Choose a video first.");
     send.disabled = true; send.textContent = "Uploading… keep this page open";

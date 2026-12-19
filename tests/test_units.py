@@ -436,3 +436,28 @@ def test_pictures_and_proof_cards_follow_the_script() -> None:
     captions = framing.plan_text("black", [(0.0, 2.0, "Four states sued.")], [])
     assert [s["props"]["now"] for s in captions] == [0, 1, 2]
 
+
+
+def test_a_story_is_offered_only_when_some_page_about_it_can_be_read() -> None:
+    class NoRows:
+        def one(self, *_: object) -> None:
+            return None
+    cand = {"headline_original": "Story", "source_records": [{"original_url": "https://a.example/x", "source_id": "1"}]}
+    page = "words " * 100
+    assert a3.has_readable_source(NoRows(), cand, lambda url: page, lambda q, level: [])
+    assert not a3.has_readable_source(NoRows(), cand, lambda url: "", lambda q, level: [])
+    assert a3.has_readable_source(NoRows(), cand, lambda url: page if "b." in url else "",
+                                  lambda q, level: [{"url": "https://b.example/y"}])
+
+
+def test_motion_scenes_and_words() -> None:
+    from mira import framing
+    card = {"publisher": "news.example", "date": "2026-12-16", "title": "States sue", "stamp": "VERIFIED"}
+    shots = [{"start": 0, "end": 3, "headline": "AI Companies Sued", "photo": "a.jpg", "proof": card},
+             {"start": 3, "end": 6, "headline": "", "photo": "b.jpg", "proof": None},
+             {"start": 6, "end": 9, "headline": "", "photo": "c.jpg", "proof": None},
+             {"start": 9, "end": 12, "headline": "", "photo": None, "proof": card}]
+    plan = framing.plan_motion([(0.0, 2.0, "They sued OpenAI.")], shots, 12.0)
+    assert [s["kind"] for s in plan["scenes"]] == ["title", "source", "talk", "source"]
+    assert plan["scenes"][1]["proof"] == card and plan["scenes"][-1]["to"] == 360      # shown after the headline
+    assert [(w["text"], w["key"]) for w in plan["words"]] == [("They", False), ("sued", False), ("OpenAI", True)]

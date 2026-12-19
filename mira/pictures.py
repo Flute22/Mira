@@ -25,14 +25,16 @@ _DULL = set("about after against also been being could every from have here into
 
 def shot_plan(body: dict[str, Any], seconds: float) -> list[dict[str, Any]]:
     """The script cut into moments, timed by how many words come before: start, end, words, claim_ids."""
-    parts = [(s["narration"].split(), s.get("claim_ids") or []) for s in body["segments"] if s["narration"].strip()]
-    total, said, shots = sum(len(w) for w, _ in parts) or 1, 0, []
-    for words, claims in parts:
+    parts = [(s["narration"].split(), s.get("claim_ids") or [], s.get("on_screen_text") or "")
+             for s in body["segments"] if s["narration"].strip()]
+    total, said, shots = sum(len(p[0]) for p in parts) or 1, 0, []
+    for words, claims, headline in parts:
         count = max(1, round(len(words) / SHOT_WORDS))
         for i in range(count):
             piece = words[len(words) * i // count:len(words) * (i + 1) // count]
             shots.append({"start": seconds * said / total, "end": seconds * (said + len(piece)) / total,
-                          "words": " ".join(piece), "claim_ids": claims if i == 0 else []})
+                          "words": " ".join(piece), "claim_ids": claims if i == 0 else [],
+                          "headline": headline if i == 0 else ""})
             said += len(piece)
     return shots
 

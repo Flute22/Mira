@@ -30,7 +30,4 @@ video/out/
 data/backgrounds/
 *.egg-info/
 build/
-
-# build output
-build/
-*.egg-info/
+data/pictures/

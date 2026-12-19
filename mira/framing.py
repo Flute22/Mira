@@ -4,6 +4,8 @@ black   you, cut out on a clean black background, face lit and sharpened, word-b
 visual  show the proof: a photo of what you're talking about on top, you in your real room below, the spoken
         word in a label, and a card naming the source when you state a fact
 
+motion  animated headlines, floating photos, source pop-ups and flash cuts around your video
+
 Needs the optional packages mediapipe and opencv-python-headless, two Google model files in data/models, and
 Node.js with `npm install` done in video/ (Remotion draws the text and cards). Without them Mira edits the simple way.
 """
@@ -20,7 +22,7 @@ W, H, FPS = 1080, 1920, 30
 HALF = H // 2
 VIDEO_DIR = Path(__file__).resolve().parents[1] / "video"
 MODELS = ("face.tflite", "selfie.tflite")
-STYLES = ("black", "visual")
+STYLES = ("black", "visual", "motion")
 COLOURS = ("#ffe14d", "#7dff5a", "#5ef2ff", "#ff5a5a")     # the highlighted word, one colour per caption line
 TOPS = {"Caption": 1230, "Label": 890, "Proof": 420}        # where each text picture sits on the reel
 PROOF_SECONDS = 3.5
@@ -96,6 +98,103 @@ def _sticker(cv2, np, path: Path):   # type: ignore[no-untyped-def]
     return box, image[box][..., :3].copy(), alpha, 1.0 - alpha
 
 
+# ------------------------------------------------------------------ the motion graphics reel
+
+def plan_motion(cues: list, shots: list[dict], seconds: float) -> dict:
+    """Scenes (what is on screen) and words (what is said), in frames."""
+    scenes: list[dict] = []
+    used: list[str] = []
+    waiting = None          # a source card the opening headline had no room for
+    for i, shot in enumerate(shots):
+        a, b = _frames(shot["start"], shot["end"])
+        if b <= a:
+            continue
+        photo = str(shot["photo"]) if shot.get("photo") else None
+        if photo:
+            used.append(photo)
+        scene = {"from": a, "to": b, "text": shot.get("headline") or "", "photos": [], "proof": None}
+        proof = shot.get("proof") or waiting
+        if not scenes and scene["text"]:
+            scene["kind"], waiting = "title", shot.get("proof")
+        elif proof:
+            scene.update(kind="source", proof=proof)
+            waiting = None
+        elif photo and len(scenes) % 3 != 2:            # every third scene is just you
+            scene.update(kind="photos", photos=list(dict.fromkeys(used[::-1]))[:2])
+        else:
+            scene["kind"] = "talk"
+        scenes.append(scene)
+    total = round(seconds * FPS)
+    if not scenes:
+        scenes = [{"from": 0, "to": total, "kind": "talk", "text": "", "photos": [], "proof": None}]
+    scenes[-1]["to"] = total
+    words = []
+    for start, end, text in cues:
+        said = text.split()
+        for i, word in enumerate(said):
+            a, b = _frames(start + (end - start) * i / len(said), start + (end - start) * (i + 1) / len(said))
+            bare = word.strip(".,!?;:\"'")
+            if bare and b > a:
+                words.append({"from": a, "to": b, "text": bare,
+                              "key": any(c.isdigit() for c in bare) or (len(bare) > 1 and (bare.isupper() or
+                                     (bare[0].isupper() and i > 0 and not said[i - 1].endswith((".", "?", "!")))))})
+    return {"frames": total, "scenes": scenes, "words": words}
+
+
+def _where_you_are(src: Path, models: Path) -> tuple[float, float]:
+    """(how far left-to-right your face sits, as a percentage to frame the crop on it; the length in seconds)."""
+    import cv2
+    import mediapipe as mp
+    from mediapipe.tasks.python import BaseOptions, vision
+
+    cap = cv2.VideoCapture(str(src))
+    if not cap.isOpened():
+        raise ValueError(f"Can't read the video: {src}")
+    frames, fps = cap.get(cv2.CAP_PROP_FRAME_COUNT), cap.get(cv2.CAP_PROP_FPS) or FPS
+    wide, high = cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
+    at = []
+    options = vision.FaceDetectorOptions(base_options=BaseOptions(model_asset_buffer=(models / "face.tflite")
+                                                                  .read_bytes()))
+    with vision.FaceDetector.create_from_options(options) as faces:
+        for k in range(1, 6):
+            cap.set(cv2.CAP_PROP_POS_FRAMES, int(frames * k / 6))
+            ok, frame = cap.read()
+            found = ok and faces.detect(mp.Image(image_format=mp.ImageFormat.SRGB,
+                                                 data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))).detections
+            if found:
+                b = max((d.bounding_box for d in found), key=lambda b: b.width)
+                at.append(b.origin_x + b.width / 2)
+    cap.release()
+    centre = sorted(at)[len(at) // 2] if at else wide / 2
+    shown = high * W / H                                        # the width of an upright crop
+    x = 50.0 if wide <= shown else min(max((centre - shown / 2) / (wide - shown), 0), 1) * 100
+    return x, frames / fps
+
+
+def _motion(src: Path, dst: Path, models: Path, cues: list, shots: list[dict]) -> Path:
+    x, seconds = _where_you_are(src, models)
+    plan = plan_motion(cues, shots, seconds)
+    with tempfile.TemporaryDirectory(prefix="mira_motion_") as folder:
+        work = Path(folder)
+        public = work / "public"
+        public.mkdir()
+        shutil.copy2(src, public / "you.mp4")
+        for scene in plan["scenes"]:
+            names = []
+            for photo in scene["photos"]:
+                shutil.copy2(photo, public / Path(photo).name)
+                names.append(Path(photo).name)
+            scene["photos"] = names
+        job = work / "job.json"
+        job.write_text(json.dumps({"publicDir": str(public), "output": str(dst.resolve()),
+                                   "props": {"video": "you.mp4", "x": x, **plan}}), encoding="utf-8")
+        done = subprocess.run([shutil.which("node") or "node", "motion.mjs", str(job)], cwd=VIDEO_DIR,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if done.returncode or not dst.is_file():
+            raise ValueError(f"Making the motion graphics failed: {(done.stderr or done.stdout)[-600:]}")
+    return dst
+
+
 # ------------------------------------------------------------------ the picture
 
 def _refine(cv2, np, mask, gray):   # type: ignore[no-untyped-def]
@@ -150,6 +249,8 @@ def frame_person(src: Path, dst: Path, models: Path, style: str = "black", cues:
     """
     if style not in STYLES:
         raise ValueError(f"The video style must be one of: {', '.join(STYLES)}")
+    if style == "motion":
+        return _motion(src, dst, models, cues or [], cards or [])
     with tempfile.TemporaryDirectory(prefix="mira_text_") as folder:
         text = draw(Path(folder), plan_text(style, cues or [], cards or []))
         return _frame(src, dst, models, style, text, cards or [])

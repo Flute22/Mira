@@ -212,6 +212,30 @@ def default_search(query: str, level: int) -> list[dict[str, Any]]:
     return found
 
 
+def has_readable_source(db: Database, candidate: dict[str, Any], fetch: Callable[[str], str],
+                        search: Callable[[str, int], list[dict[str, Any]]]) -> bool:
+    """Whether research could read at least one page for this story: its own links first, then a search by
+    its headline (the same way research looks). Used so unreadable stories are never offered as topics."""
+    records = candidate.get("source_records") or []
+    if any(len(fetch(str(r.get("original_url", "")))) >= 200 for r in records):
+        return True
+    headlines = []
+    for r in records:
+        ob = db.one("SELECT title, publisher FROM a1_source_observations WHERE observation_id = ?",
+                    (r.get("source_id"),))
+        if ob:
+            headlines.append(clean_headline(ob["title"], ob["publisher"]))
+    for query in dict.fromkeys([*headlines[:2], candidate["headline_original"]]):
+        try:
+            hits = search(query, 1)
+        except ClassifiedError as exc:
+            log.info("Source search failed: %s", exc)
+            continue
+        if any(len(fetch(str(h.get("url", "")))) >= 200 for h in hits):
+            return True
+    return False
+
+
 def passages(text: str, limit: int) -> list[str]:
     sentences = re.split(r"(?<=[.!?।])\s+", text)
     out, buf = [], ""

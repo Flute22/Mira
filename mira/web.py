@@ -257,7 +257,7 @@ class App:
             raise ValueError("You can go back to the script or the recording.")
         if kind == "reedit":
             style = str(body.get("style", ""))
-            if style not in ("black", "visual"):
+            if style not in ("black", "visual", "motion"):
                 raise ValueError("Pick a look: black background or with visuals.")
             return self.start("Editing your video", lambda o: o.reedit(ref, actor_id=who, style=style))
         if kind == "reopen":
@@ -396,8 +396,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _upload(self, workflow_id: str, name: str, style: str = "black") -> bool:
         """Save your recording (the raw request body), then let Agent 5 edit it."""
-        if style not in ("black", "visual"):
-            raise ValueError("Pick a video style: black background or with visuals.")
+        if style not in ("black", "visual", "motion"):
+            raise ValueError("Pick a video style: black background, with visuals or motion graphics.")
         suffix = Path(name).suffix.lower()
         if suffix not in VIDEO_TYPES:
             raise ValueError("Choose a video file (" + ", ".join(VIDEO_TYPES) + ").")
