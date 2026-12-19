@@ -1,6 +1,7 @@
 // The caption, label and proof card designs. Each is a still picture; mira/framing.py lays them over the video.
 import React from "react";
 import { AbsoluteFill, Composition, registerRoot } from "remotion";
+import { Motion } from "./motion";
 
 const heavy = "'Segoe UI Black', 'Segoe UI', Arial, sans-serif";
 const serif = "Georgia, 'Times New Roman', serif";
@@ -46,6 +47,9 @@ const base = { width: 1080, fps: 30, durationInFrames: 1 };
 
 registerRoot(() => (
   <>
+    <Composition id="Motion" component={Motion} {...base} height={1920}
+      calculateMetadata={({ props }) => ({ durationInFrames: props.frames })}
+      defaultProps={{ video: "", x: 50, frames: 1, scenes: [], words: [] }} />
     <Composition id="Caption" component={Caption} {...base} height={300}
       defaultProps={{ text: "", now: 0, colour: "#ffe14d" }} />
     <Composition id="Label" component={Label} {...base} height={140} defaultProps={{ text: "" }} />

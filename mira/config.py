@@ -30,7 +30,7 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "script_language": "EN",             # EN or HI
     "reel_seconds": 45,
     "youtube_seconds": 480,
-    "video_style": "black",            # black (you on black) or visual (photos and proof cards on top, you below)
+    "video_style": "black",            # black, visual (photos on top, you below) or motion (animated graphics)
     "script_style": "friendly, clear and simple",
     "script_guide": "",                  # empty: Mira's own guide (mira/guides/script_guide.md); or a path to yours
     "default_hashtags": [],
@@ -182,8 +182,8 @@ def load_profile(path: Path) -> dict[str, Any]:
         raise ConfigError("default_hashtags must be a list, like [\"AI\", \"tech\"].")
     for key in ("reel_seconds", "youtube_seconds", "topics_per_day"):
         _positive_int(profile, key)
-    if profile["video_style"] not in ("black", "visual"):
-        raise ConfigError("video_style must be \"black\" or \"visual\".")
+    if profile["video_style"] not in ("black", "visual", "motion"):
+        raise ConfigError("video_style must be \"black\", \"visual\" or \"motion\".")
     for gate, hours in profile["approval_hours"].items():
         if gate not in ("G1", "G5") or not isinstance(hours, (int, float)) or hours <= 0:
             raise ConfigError("approval_hours takes G1 and G5 with a positive number of hours.")

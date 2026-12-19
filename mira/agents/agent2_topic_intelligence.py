@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime
-from typing import Any
+from typing import Any, Callable
 
 from .. import contracts
 from ..db import Database, insert, transition
@@ -151,7 +151,8 @@ def score(scores: dict[str, dict[str, Any]]) -> tuple[float, float, dict[str, An
 
 
 def run(db: Database, gateway: ModelGateway, batch: dict[str, Any], *, niche: str, workflow_id: str,
-        trend_scores: dict[str, float] | None = None) -> dict[str, Any]:
+        trend_scores: dict[str, float] | None = None,
+        readable: Callable[[dict[str, Any]], bool] | None = None) -> dict[str, Any]:
     contracts.validate("TrendCandidateBatch", batch)
     trend_scores = trend_scores or {}
     shortlist_id = new_id()
@@ -231,13 +232,19 @@ def run(db: Database, gateway: ModelGateway, batch: dict[str, Any], *, niche: st
             excluded.append(f"{_text(ev.get('title_en'), c['headline_original'])}: too close to "
                             f"'{twin[1].get('title_en')}'")
             continue
+        if len(picked) >= MAX_TOPICS:
+            break
+        if readable and not readable(c):
+            excluded.append(f"{_text(ev.get('title_en'), c['headline_original'])}: no page about it could be read")
+            ev["unreadable"] = True
+            continue
         if mixed and same_cat >= 2:
             ev["diversity_penalty"] = True
             diversity_notes.append(f"'{ev.get('title_en')}' moved down: already two {c['topic_category']} topics.")
             continue
         picked.append((c, ev))
     for c, ev in scored:
-        if ev.get("diversity_penalty") and len(picked) < MAX_TOPICS:
+        if ev.get("diversity_penalty") and not ev.get("unreadable") and len(picked) < MAX_TOPICS:
             picked.append((c, ev))
     picked = picked[:MAX_TOPICS]
     if not diversity_notes:

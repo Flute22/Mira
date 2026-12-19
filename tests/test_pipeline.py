@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -470,3 +471,22 @@ def test_go_back_from_the_post_step_before_posting(tmp_path: Path) -> None:
     assert o.db.one("SELECT COUNT(*) AS n FROM a6_publish_operations WHERE state = 'CANCELLED'")["n"] == 1
     o.decide(world.pending("G4")["approval_id"], "APPROVED", actor_id="creator")
     assert world.state(wf) == "PUBLISH_REVIEW"
+
+
+@needs_ffmpeg
+def test_the_visual_look_can_ask_for_its_pictures(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from mira import pictures
+    from mira.agents import agent5_video_production as a5
+    world = World(tmp_path)
+    wf = world.to_g4()
+    asked = []
+    monkeypatch.setattr(pictures, "build", lambda db, model, *rest: asked.append(model) or [])
+    real = a5.produce
+
+    def produce(*args: Any, **kwargs: Any) -> str:
+        kwargs["opt"].shots({}, 1.0)          # what the renderer does once it finds a face in the take
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(a5, "produce", produce)
+    world.orch.reedit(wf, actor_id="creator", style="visual")
+    assert asked and hasattr(asked[0], "generate_json")
