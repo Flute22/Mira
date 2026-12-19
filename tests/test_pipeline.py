@@ -170,6 +170,38 @@ def test_clickbait_script_stops_and_resumes_after_fix(world: World) -> None:
     assert world.state(wf) == "SCRIPT_REVIEW"
 
 
+def test_script_prompt_carries_the_script_guide(world: World) -> None:
+    world.to_g3()
+    prompt = world.model.script_prompts[-1]
+    assert "Six rules" in prompt and "Fill-in template" in prompt
+    assert "Example 1" not in prompt                   # examples are for reading, never copied into scripts
+
+
+def _script_body(world: World) -> dict:
+    v = world.orch.db.get("a4_script_versions", "version_id", world.pending("G3")["version_id"])
+    return json.loads(v["content_json"])
+
+
+def test_flat_script_gets_one_rewrite(world: World) -> None:
+    wf = world.to_g2()
+    world.model.script_mode = "flat"
+    world.orch.decide(world.pending("G2")["approval_id"], "APPROVED", actor_id="creator")
+    assert world.state(wf) == "SCRIPT_REVIEW"
+    assert world.model.calls.count("agent4") == 2
+    assert "style: the reel doesn't end with a question" in world.model.script_prompts[-1]
+    flags = _script_body(world)["content_warnings_or_review_flags"]
+    assert not any("filler" in f or "end with a question" in f for f in flags)
+
+
+def test_flat_script_after_rewrite_is_flagged_not_blocked(world: World) -> None:
+    wf = world.to_g2()
+    world.model.script_mode = "flat_always"
+    world.orch.decide(world.pending("G2")["approval_id"], "APPROVED", actor_id="creator")
+    assert world.state(wf) == "SCRIPT_REVIEW"           # style never blocks; you see it before approving
+    flags = _script_body(world)["content_warnings_or_review_flags"]
+    assert any(f.startswith("style:") and "hey guys" in f for f in flags)
+
+
 def test_script_revision(world: World) -> None:
     wf = world.to_g3()
     first = world.pending("G3")

@@ -108,6 +108,20 @@ Useful commands:
 | `recheck <topic>` | Checks the fact sheet's sources again before you post |
 | `backup`, `restore-check` | Copies the database and tests that the copy restores |
 
+### How scripts are written
+
+Agent 4 follows the script guide in `mira/guides/script_guide.md`: a story, not a news list. A promise in the
+first line (under 12 words), setup, build, a turn in the middle, one takeaway, and a question to the viewer at
+the end. Short sentences in everyday words; no greetings or buzzwords. The guide has a fill-in template and two
+example scripts.
+
+After writing, Agent 4 checks the style. A greeting or weak opener, a long first line, banned filler words or a
+reel with no closing question sends the script back for one rewrite. Anything still off shows under "Check
+before you approve"; it never blocks the script. The fact checks still come first.
+
+To change the style, edit the guide (only the part between the `prompt` markers goes to the model), or point
+`script_guide` in `mira.settings.json` to your own file.
+
 ## Daily topics while your laptop is off
 
 `.github/workflows/discover.yml` runs every morning at 8:00 AM IST on GitHub.
@@ -199,6 +213,7 @@ mira/
   config.py              Settings and secrets from the environment
   cli.py                 Commands
   agents/                The six agents
+  guides/                Script guide Agent 4 follows
   capabilities/          Platform rules
   schemas/               Blueprint payload schemas
 tests/                   Automatic tests

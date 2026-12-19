@@ -9,6 +9,7 @@
   "reel_seconds": 45,
   "youtube_seconds": 480,
   "script_style": "friendly, clear and simple, like explaining to a friend",
+  "script_guide": "",
   "default_hashtags": ["AI", "tech"],
   "youtube_privacy": "private",
   "platforms": ["instagram"],

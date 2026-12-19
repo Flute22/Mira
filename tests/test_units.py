@@ -244,6 +244,58 @@ LABELS = {"C1": {"statement": "1,200 villages joined the pilot", "status": "VERI
           "C2": {"statement": "Use may grow next year", "status": "PARTIALLY_VERIFIED", "claim_type": "PREDICTION"}}
 
 
+def test_script_guide_loads_only_the_prompt_part(tmp_path: Path) -> None:
+    text = a4.load_guide()
+    assert "Six rules" in text and "Never do this" in text
+    assert "Example 1" not in text and "prompt:start" not in text
+    own = tmp_path / "my_guide.md"
+    own.write_text("intro\n<!-- prompt:start -->\nTell it like a campfire story.\n<!-- prompt:end -->\nnotes", "utf-8")
+    assert a4.load_guide(own) == "Tell it like a campfire story."
+    with pytest.raises(FileNotFoundError):
+        a4.load_guide(tmp_path / "missing.md")
+    big = tmp_path / "big.md"
+    big.write_text("x" * (a4.GUIDE_MAX_BYTES + 1), "utf-8")
+    with pytest.raises(ValueError):
+        a4.load_guide(big)
+
+
+def _story(*lines: str) -> dict:
+    return {"segments": [{"narration": n} for n in lines], "hook_options": []}
+
+
+def test_style_check_finds_flat_patterns() -> None:
+    good = _story("In the 1960s, a tiny chatbot fooled its maker's secretary.", "Its name was ELIZA.",
+                  "But here's the part he never forgot.", "Have you ever trusted a chatbot?")
+    assert a4.style_check(good, "SHORT") == ([], [])
+    fix, _ = a4.style_check(_story("Hey guys, in today's video we look at a game-changer.", "Thanks."), "SHORT")
+    assert any("greeting" in f for f in fix)
+    assert any("game-changer" in f and "in today's video" in f for f in fix)
+    assert any("question" in f for f in fix)
+    fix, _ = a4.style_check(_story("Did you know chatbots are old?", "Would you trust one?"), "SHORT")
+    assert any("weak question" in f for f in fix)
+    long_hook = " ".join(["word"] * (a4.HOOK_MAX_WORDS + 1)) + "."
+    fix, warn = a4.style_check(_story(long_hook, "Would you?"), "SHORT")
+    assert any("first line has" in f for f in fix) and any("beats" in w for w in warn)
+    fix, _ = a4.style_check(_story("A story about chatbots.", "It ends here."), "DOCUMENTARY")
+    assert not any("question" in f for f in fix)      # the closing question is a reel rule
+
+
+def test_settings_script_guide_path(tmp_path: Path) -> None:
+    (tmp_path / "guides").mkdir()
+    (tmp_path / "guides" / "mine.md").write_text("Tell stories.", "utf-8")
+    f = tmp_path / "mira.settings.json"
+    f.write_text(json.dumps({"script_guide": "guides/mine.md"}), "utf-8")
+    assert load_profile(f)["script_guide"] == str((tmp_path / "guides" / "mine.md").resolve())
+    f.write_text(json.dumps({"script_guide": "guides/missing.md"}), "utf-8")
+    with pytest.raises(ConfigError, match="doesn't exist"):
+        load_profile(f)
+    f.write_text(json.dumps({"script_guide": 5}), "utf-8")
+    with pytest.raises(ConfigError):
+        load_profile(f)
+    f.write_text("{}", "utf-8")
+    assert load_profile(f)["script_guide"] == ""
+
+
 def test_script_qa_catches_unsupported_facts() -> None:
     hard, _, _ = a4.qa(_script("1,200 villages joined the pilot.", claims=["C1"]), LABELS, [], "SHORT", "EN", 3)
     assert hard == []

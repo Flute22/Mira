@@ -18,6 +18,7 @@ include = ["mira*"]
 [tool.setuptools.package-data]
 "mira.schemas" = ["*.json"]
 "mira.capabilities" = ["*.json"]
+"mira.guides" = ["*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
