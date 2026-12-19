@@ -17,6 +17,7 @@ from typing import Any
 from .. import contracts
 from ..db import Database, insert, transition
 from ..llm import LLMError, ModelGateway, Prompt
+from ..retry import ClassifiedError, FailureClass
 from ..safety import DATA_RULE, fence, sensitive_flags
 from ..util import checksum, new_id, now, utc_now
 from .agent1_trend_research import similarity
@@ -31,7 +32,24 @@ WEIGHTS = {"trend_momentum": 15, "audience_relevance": 15, "storytelling_potenti
 MODEL_CRITERIA = ("audience_relevance", "storytelling_potential", "novelty", "educational_value",
                   "evidence_readiness", "visual_potential")
 MAX_TOPICS, MAX_TO_MODEL, QUALITY_FLOOR, DUPLICATE_DAYS = 5, 15, 45.0, 14
+BATCH_SIZE = 5              # candidates per model call: short answers fail less, and one failure loses only one batch
 HARD_FLAGS = {"RUMOUR_ONLY", "ADVERTISING", "HARMFUL", "NO_CLEAR_STORY", "PRIVATE_PERSON"}
+
+_S = {"type": "STRING"}
+_LIST = {"type": "ARRAY", "items": _S}
+
+
+def _obj(props: dict[str, Any]) -> dict[str, Any]:
+    return {"type": "OBJECT", "properties": props, "required": list(props)}
+
+
+SCHEMA = _obj({"evaluations": {"type": "ARRAY", "items": _obj({
+    "index": {"type": "INTEGER"},
+    **{k: _S for k in ("title_en", "topic_summary", "why_now", "audience_value", "recommended_angle",
+                       "storytelling_potential", "educational_value", "evidence_readiness")},
+    "risks_and_unknowns": _LIST, "suggested_research_questions": _LIST, "format_recommendation": _S,
+    "scores": _obj({c: _obj({"score": {"type": "NUMBER", "nullable": True}, "reason": _S}) for c in MODEL_CRITERIA}),
+    "hard_flags": _LIST})}})
 
 PROMPT = Prompt("agent2.evaluate", "1.0", "Score and brief trend candidates for a creator's video topics", """\
 You help an Indian creator who makes short reels and longer YouTube videos about {niche}.
@@ -56,7 +74,7 @@ the candidate text; say "unknown" when you can't tell. Keys:
 "reason": one sentence}},
 "hard_flags": list using only these words when they apply: {flags}.
 Return JSON only: {{"evaluations": [ ... ]}}.
-""")
+""", SCHEMA)
 
 
 def _validate(raw: Any) -> list[dict[str, Any]]:
@@ -95,7 +113,8 @@ def _computed(cand: dict[str, Any], trend_score: float) -> dict[str, dict[str, A
     timeliness = None
     if cand.get("published_at"):
         age_h = (utc_now() - datetime.fromisoformat(cand["published_at"].replace("Z", "+00:00"))).total_seconds() / 3600
-        timeliness = round(max(0.0, 10 - age_h / 7.2), 1)          # 0h -> 10, 72h -> 0
+        if age_h >= -24:                                            # further ahead is a wrong date: unknown
+            timeliness = round(min(10.0, max(0.0, 10 - age_h / 7.2)), 1)  # 0h -> 10, 72h -> 0
     return {
         "trend_momentum": {"score": momentum, "reason": f"{cand['trend_status']}; trend score {trend_score:.0f}/100"
                            if momentum is not None else "not enough data to judge momentum"},
@@ -150,15 +169,26 @@ def run(db: Database, gateway: ModelGateway, batch: dict[str, Any], *, niche: st
         evaluations.append((c, None, "lower trend score than the top 15"))
 
     model_out: dict[int, dict[str, Any]] = {}
-    if to_model:
+    failed: list[Exception] = []
+    for start in range(0, len(to_model), BATCH_SIZE):
+        batch_in = to_model[start:start + BATCH_SIZE]
         listing = "\n".join(
             f"{i}: {c['topic_category']} | {c['trend_status']} | India {c['india_relevance_signal']} | "
             f"{c['source_count']} sources | " + fence("headline", c["headline_original"]) + " | "
-            + fence("summary", c["summary"][:300]) for i, c in enumerate(to_model))
-        result = gateway.run(PROMPT, workflow_id=workflow_id, temperature=0.3, validate=_validate,
-                             niche=niche, data_rule=DATA_RULE, candidates=listing,
-                             criteria=", ".join(MODEL_CRITERIA), flags=", ".join(sorted(HARD_FLAGS)))
-        model_out = {ev["index"]: ev for ev in result if 0 <= ev["index"] < len(to_model)}
+            + fence("summary", c["summary"][:300]) for i, c in enumerate(batch_in))
+        try:
+            result = gateway.run(PROMPT, workflow_id=workflow_id, temperature=0.3, validate=_validate,
+                                 niche=niche, data_rule=DATA_RULE, candidates=listing,
+                                 criteria=", ".join(MODEL_CRITERIA), flags=", ".join(sorted(HARD_FLAGS)))
+        except ClassifiedError as exc:
+            if exc.failure in (FailureClass.PERMISSION, FailureClass.QUOTA_EXHAUSTED):
+                raise
+            log.warning("Scoring candidates %d-%d failed: %s", start + 1, start + len(batch_in), str(exc)[:200])
+            failed.append(exc)
+            continue
+        model_out.update({start + ev["index"]: ev for ev in result if 0 <= ev["index"] < len(batch_in)})
+    if failed and not model_out:
+        raise failed[-1]
 
     scored = []
     for i, c in enumerate(to_model):
@@ -183,6 +213,7 @@ def run(db: Database, gateway: ModelGateway, batch: dict[str, Any], *, niche: st
     picked: list[tuple[dict, dict]] = []
     diversity_notes: list[str] = []
     excluded: list[str] = []
+    mixed = len({c["topic_category"] for c, _ in scored}) > 1
     for c, ev in scored:
         twin = next((p for p in picked if similarity(ev.get("title_en", ""), p[1].get("title_en", "")) >= 0.5), None)
         same_cat = sum(1 for p in picked if p[0]["topic_category"] == c["topic_category"])
@@ -190,7 +221,7 @@ def run(db: Database, gateway: ModelGateway, batch: dict[str, Any], *, niche: st
             excluded.append(f"{_text(ev.get('title_en'), c['headline_original'])}: too close to "
                             f"'{twin[1].get('title_en')}'")
             continue
-        if same_cat >= 2:
+        if mixed and same_cat >= 2:
             ev["diversity_penalty"] = True
             diversity_notes.append(f"'{ev.get('title_en')}' moved down: already two {c['topic_category']} topics.")
             continue

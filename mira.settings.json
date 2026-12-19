@@ -1,20 +1,78 @@
 {
-  "niche": "AI and technology",
+  "video_style": "black",
+  "niche": "teaching everyday people about AI, a mix of: how to use AI to get more done at work, study and daily life; what the future with AI could look like; and what countries, India included, are deciding about AI. Prefer topics a viewer can use or that touch their own life over product announcements and business deals",
   "region": "IN",
   "language": "en",
   "timezone": "Asia/Kolkata",
   "topics_per_day": 5,
   "script_format": "SHORT",
   "script_language": "EN",
-  "reel_seconds": 45,
+  "reel_seconds": 75,
   "youtube_seconds": 480,
-  "script_style": "friendly, clear and simple, like explaining to a friend",
+  "script_style": "the way a real person talks to a friend on camera, in plain everyday English. Get to the point in the first line with the most surprising true fact from the claims. Then say what happened, and share a personal way of thinking about it in the first person, like 'I keep thinking about this': what it made me wonder and where I stand, gently, without claiming experiences that did not happen. Finish by showing the viewer they are now a step ahead and ask them to save it. Short sentences, some very short. Use contractions and 'you'. A little feeling comes from the real facts, not from drama. This is an explainer, not a news bulletin: the viewer should understand how the world is changing and what it could mean for them in India. Never invent characters or scenes, never open with 'Imagine', and avoid stock phrases such as 'the point is simple', 'here is why it matters', 'in a world where' or 'let that sink in'. No formal words such as 'governance', 'encyclical' or 'unconfirmed'. No invented facts, numbers or quotes. If something is not confirmed, say it naturally, like 'news reports say'. Every line that states a fact must list its claim ID; questions and opinions are not factual. The hook options and title follow the same style",
   "default_hashtags": ["AI", "tech"],
   "youtube_privacy": "private",
   "platforms": ["instagram"],
   "accounts": {"instagram": "personal AI account", "youtube": "main channel"},
-  "publish_mode": "api",
-  "sources": ["google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube"],
+  "publish_mode": "manual",
+  "sources": ["google_news", "official_blogs", "india_tech", "gdelt", "youtube"],
+  "search_queries": [
+      "\"how to use\" (ChatGPT OR Gemini OR Copilot OR \"AI tools\") (productivity OR students OR work OR tips)",
+      "\"AI\" (jobs OR skills OR education OR careers) (future OR India)",
+      "\"AI\" (government OR law OR policy OR regulation OR ban) (India OR US OR China OR EU)"
+  ],
+  "gdelt_query": "(ChatGPT OR OpenAI OR Anthropic OR \"artificial intelligence\") sourcelang:english",
+  "hackernews_queries": [
+      "AI",
+      "LLM"
+  ],
+  "ai_terms": [
+      "AI",
+      "artificial intelligence",
+      "genai",
+      "LLM",
+      "LLMs",
+      "language model",
+      "language models",
+      "ChatGPT",
+      "GPT",
+      "OpenAI",
+      "Anthropic",
+      "Claude",
+      "Gemini",
+      "DeepMind",
+      "Copilot",
+      "Llama",
+      "Mistral",
+      "DeepSeek",
+      "chatbot",
+      "chatbots",
+      "machine learning",
+      "deep learning",
+      "agentic"
+  ],
+  "feeds": {
+      "official_blogs": [
+          "https://openai.com/news/rss.xml",
+          "https://blog.google/technology/ai/rss/",
+          "https://deepmind.google/blog/rss.xml",
+          "https://about.fb.com/news/tag/ai/feed/",
+          "https://engineering.fb.com/category/ai-research/feed/",
+          "https://news.microsoft.com/source/topics/ai/feed/",
+          "https://huggingface.co/blog/feed.xml"
+      ],
+      "india_tech": [
+          "https://indianexpress.com/section/technology/artificial-intelligence/feed/",
+          "https://economictimes.indiatimes.com/tech/artificial-intelligence/rssfeeds/119215726.cms",
+          "https://analyticsindiamag.com/feed/",
+          "https://inc42.com/feed/",
+          "https://www.medianama.com/feed/",
+          "https://yourstory.com/feed"
+      ],
+      "producthunt": [
+          "https://www.producthunt.com/feed?category=artificial-intelligence"
+      ]
+  },
   "approval_hours": {"G1": 72, "G5": 24},
-  "daily_limits": {"gemini": 50, "google_news": 20, "arxiv": 10, "gdelt": 10, "openalex": 10, "crossref": 10, "youtube": 20}
+  "daily_limits": {"gemini": 80, "google_news": 10, "official_blogs": 10, "india_tech": 10, "hackernews": 10, "producthunt": 10, "arxiv": 10, "gdelt": 10, "youtube": 20}
 }

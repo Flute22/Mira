@@ -13,13 +13,14 @@ Agents never call each other. Every message is validated, stored first, then del
 from __future__ import annotations
 
 import json
+import re
 import logging
 import os
 import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import contracts
+from . import contracts, pictures
 from .agents import agent1_trend_research as a1
 from .agents import agent2_topic_intelligence as a2
 from .agents import agent3_research_factcheck as a3
@@ -54,6 +55,7 @@ NEEDS_COMMENT = {"REJECT", "MORE_RESEARCH", "ANGLE_REVISION", "REQUEST_REVISIONS
 APPROVAL_STATE = {"SELECT": "APPROVED", "MORE_RESEARCH": "APPROVED", "ANGLE_REVISION": "APPROVED",
                   "APPROVED": "APPROVED", "REJECT": "REJECTED", "REJECTED": "REJECTED",
                   "REQUEST_REVISIONS": "REVISION_REQUESTED", "REQUEST_DEEPER_RESEARCH": "REVISION_REQUESTED"}
+POST_STAGES = ("PLATFORM_PACKAGING", "PUBLISH_REVIEW", "PUBLISHING")
 REVIEW_STAGE = {"G1": "TOPIC_REVIEW", "G2": "RESEARCH_REVIEW", "G3": "SCRIPT_REVIEW", "G4": "VIDEO_REVIEW",
                 "G5": "PUBLISH_REVIEW", "G6": "ANALYTICS_REVIEW"}
 GATE_NAMES = {"G1": "topic", "G2": "fact sheet", "G3": "script", "G4": "edited video", "G5": "post",
@@ -101,7 +103,8 @@ class Orchestrator:
     def gateway(self) -> ModelGateway:
         if self._gateway is None:
             model = self._model or Gemini(self.settings.require_gemini(), self.settings.gemini_model)
-            self._gateway = ModelGateway(self.db, model, self.budget)
+            other = None if self._model else Gemini(self.settings.require_gemini(), self.settings.gemini_fallback_model)
+            self._gateway = ModelGateway(self.db, model, self.budget, sleep=self.sleep, fallback=other)
         return self._gateway
 
     def _wf(self, wf_id: str) -> dict[str, Any]:
@@ -212,7 +215,8 @@ class Orchestrator:
                     con.execute("UPDATE orchestrator_task_attempts SET state='FAILED', failure_class=?, error=?, "
                                 "finished_at=? WHERE attempt_id=?", (failure.value, str(exc)[:500], now(),
                                                                      attempt_id))
-                if failure in RETRYABLE and attempt < TASK_POLICY.max_attempts:
+                if failure in RETRYABLE and attempt < TASK_POLICY.max_attempts \
+                        and not getattr(exc, "already_retried", False):
                     self.sleep(TASK_POLICY.delay(attempt, getattr(exc, "retry_after", None)))
                     attempt += 1
                     continue
@@ -296,7 +300,8 @@ class Orchestrator:
         except Exception as exc:  # noqa: BLE001
             attempts = row["attempts"] + 1
             failure = classify(exc)
-            if failure in RETRYABLE and attempts < DELIVERY_POLICY.max_attempts:
+            if failure in RETRYABLE and attempts < DELIVERY_POLICY.max_attempts \
+                    and not getattr(exc, "already_retried", False):
                 wait = DELIVERY_POLICY.delay(attempts, getattr(exc, "retry_after", None))
                 self._outbox(row["message_id"], "PENDING", attempts=attempts, error=str(exc),
                              next_at=later(seconds=wait))
@@ -650,7 +655,7 @@ class Orchestrator:
                 self.db, self.gateway, dossier_version, workflow_id=wf_id, correlation_id=wf["correlation_id"],
                 fmt=fmt, target_seconds=seconds, language=opts.get("language") or self.profile["script_language"],
                 niche=self.profile["niche"], style=self.profile["script_style"], revision_notes=notes,
-                expected_checksum=expected))
+                expected_checksum=expected, guide=self.profile.get("script_guide") or None))
         except a4.NeedsMoreResearch as exc:          # unsupported claim: back to Agent 3 with the open questions
             request_id, _ = self._request_of_dossier(dossier_version)
             self._move(wf_id, "RESEARCHING", "script needs more research")
@@ -721,32 +726,129 @@ class Orchestrator:
 
     # ---- Agent 5: you record, Mira edits
 
-    def produce(self, wf_ref: str, files: list[Path], *, rights: str = "CREATOR_OWNED", captions: bool = True) -> str:
+    def produce(self, wf_ref: str, files: list[Path], *, rights: str = "CREATOR_OWNED", captions: bool = True,
+                style: str | None = None) -> str:
         wf = self.find_workflow(wf_ref)
         if wf["state"] != "RECORDING_PRODUCTION":
             raise OrchestratorError(f"This topic is {wf['state'].lower()}, not waiting for a recording.")
         if not files:
             raise OrchestratorError("Give at least one video file.")
-        script = self.db.one("SELECT v.version_id FROM a4_script_versions v JOIN a4_script_packages p ON "
-                             "p.package_id = v.package_id WHERE p.workflow_id = ? AND v.state = 'APPROVED' "
-                             "ORDER BY v.created_at DESC, v.rowid DESC LIMIT 1", (wf["workflow_id"],))
-        if not script:
-            raise OrchestratorError("No approved script for this topic.")
+        if style not in (None, "black", "visual"):
+            raise OrchestratorError("The video style must be black or visual.")
+        script = self._approved_script(wf["workflow_id"])
         asset_ids = [a5.ingest(self.db, Path(f), rights_basis=rights) for f in files]
         self._guard(wf["workflow_id"], "produce", script_version=script["version_id"], asset_ids=asset_ids,
-                    captions=captions)
+                    captions=captions, style=style or self.profile["video_style"])
         return self.next_step(wf["workflow_id"])
 
-    def _act_produce(self, wf_id: str, script_version: str, asset_ids: list[str], captions: bool) -> str:
+    def _approved_script(self, wf_id: str) -> dict[str, Any]:
+        script = self.db.one("SELECT v.version_id, p.package_id, p.dossier_version_id FROM a4_script_versions v "
+                             "JOIN a4_script_packages p ON p.package_id = v.package_id WHERE p.workflow_id = ? AND "
+                             "v.state = 'APPROVED' ORDER BY v.created_at DESC, v.rowid DESC LIMIT 1", (wf_id,))
+        if not script:
+            raise OrchestratorError("No approved script for this topic.")
+        return script
+
+    # ---- going back a step, when you ask in the app
+
+    def last_recording(self, wf_id: str) -> list[str]:
+        """The recordings Mira edited last for this topic (empty if none yet)."""
+        rows = self.db.all("SELECT t.source_asset_id FROM a5_timeline_segments t WHERE t.project_id = (SELECT "
+                           "project_id FROM a5_edit_projects WHERE workflow_id = ? ORDER BY created_at DESC, rowid "
+                           "DESC LIMIT 1) ORDER BY t.position", (wf_id,))
+        return list(dict.fromkeys(r["source_asset_id"] for r in rows))
+
+    def back_to_recording(self, wf_ref: str, *, actor_id: str) -> str:
+        """From the video step back to the recording step. The edited video is set aside, not deleted."""
+        wf = self.find_workflow(wf_ref)
+        wf_id = wf["workflow_id"]
+        if wf["state"] == "RECORDING_PRODUCTION":
+            return "You're on the recording step."
+        if wf["state"] in POST_STAGES:
+            return self._unpost(wf_id, actor_id)
+        if wf["state"] != "VIDEO_REVIEW":
+            raise OrchestratorError("You can go back to recording from the video or post step only.")
+        a = self.db.one("SELECT approval_id FROM orchestrator_approvals WHERE workflow_id = ? AND gate = 'G4' AND "
+                        "state = 'PENDING' ORDER BY requested_at DESC, rowid DESC LIMIT 1", (wf_id,))
+        if a:
+            self.decide(a["approval_id"], "REQUEST_REVISIONS", actor_id=actor_id, comments="You went back to recording.")
+        else:
+            self._move(wf_id, "RECORDING_PRODUCTION", "you went back to recording", actor_type="human",
+                       actor_id=actor_id)
+        return "Back on the recording step. Upload a new recording, or edit the last one again."
+
+    def _unpost(self, wf_id: str, actor_id: str) -> str:
+        """Back from the post step: allowed only while nothing has gone to Instagram. Nothing is deleted."""
+        ops = self.db.all("SELECT o.operation_id, o.state FROM a6_publish_operations o JOIN a6_package_versions v ON "
+                          "v.package_version_id = o.package_version_id JOIN a6_publishing_packages k ON "
+                          "k.package_id = v.package_id WHERE k.workflow_id = ?", (wf_id,))
+        if any(o["state"] not in ("PREPARED", "APPROVED", "CANCELLED", "FAILED") for o in ops):
+            raise OrchestratorError("This video is already being posted or is posted, so it can't be changed now.")
+        with self.db.tx() as con:
+            for o in ops:
+                if o["state"] in ("PREPARED", "APPROVED"):
+                    transition(con, "a6_publish_operations", o["operation_id"], "CANCELLED", actor_type="human",
+                               actor_id=actor_id, reason="you went back to recording")
+            for a in con.execute("SELECT approval_id FROM orchestrator_approvals WHERE workflow_id = ? AND gate = 'G5' "
+                                 "AND state = 'PENDING'", (wf_id,)).fetchall():
+                transition(con, "orchestrator_approvals", a[0], "EXPIRED", actor_type="human", actor_id=actor_id,
+                           reason="you went back to recording")
+        for m in self.db.all("SELECT o.master_version_id FROM a5_render_outputs o JOIN a5_edit_projects p ON "
+                             "p.project_id = o.project_id WHERE p.workflow_id = ? AND o.state = 'APPROVED'", (wf_id,)):
+            self._master_state(m["master_version_id"], "SUPERSEDED", actor_id)
+        self._move(wf_id, "RECORDING_PRODUCTION", "you went back to recording", actor_type="human", actor_id=actor_id)
+        return "Back on the recording step. Nothing was posted. Upload a new recording, or edit the last one again."
+
+    def reedit(self, wf_ref: str, *, actor_id: str, style: str | None = None) -> str:
+        """Edit your last recording again (in the look you pick) without uploading it again."""
+        wf = self.find_workflow(wf_ref)
+        wf_id = wf["workflow_id"]
+        if style not in (None, "black", "visual"):
+            raise OrchestratorError("The video style must be black or visual.")
+        assets = self.last_recording(wf_id)
+        if not assets:
+            raise OrchestratorError("There is no recording for this topic yet. Upload one first.")
+        if wf["state"] == "VIDEO_REVIEW" or wf["state"] in POST_STAGES:
+            self.back_to_recording(wf_id, actor_id=actor_id)
+        if self._wf(wf_id)["state"] != "RECORDING_PRODUCTION":
+            raise OrchestratorError("This topic isn't at the recording, video or post step.")
+        script = self._approved_script(wf_id)
+        self._guard(wf_id, "produce", script_version=script["version_id"], asset_ids=assets, captions=True,
+                    style=style or self.profile["video_style"])
+        return self.next_step(wf_id)
+
+    def back_to_script(self, wf_ref: str, *, actor_id: str, notes: str) -> str:
+        """From the recording or video step back to the script: Mira writes a new one with your notes."""
+        wf = self.find_workflow(wf_ref)
+        wf_id = wf["workflow_id"]
+        if not notes.strip():
+            raise OrchestratorError("Say what should change in the script.")
+        if wf["state"] == "VIDEO_REVIEW" or wf["state"] in POST_STAGES:
+            self.back_to_recording(wf_id, actor_id=actor_id)
+        if self._wf(wf_id)["state"] != "RECORDING_PRODUCTION":
+            raise OrchestratorError("You can go back to the script from the recording, video or post step only.")
+        script = self._approved_script(wf_id)
+        made = self.db.one("SELECT COUNT(*) AS n FROM a4_script_versions WHERE package_id = ?",
+                           (script["package_id"],))["n"]
+        self._move(wf_id, "SCRIPTING", "you asked for a new script", actor_type="human", actor_id=actor_id)
+        self._guard(wf_id, "script", dossier_version=script["dossier_version_id"], expected=None, notes=notes,
+                    key=f"script:back:{script['version_id']}:{made}")
+        return "A new script is ready for you to check."
+
+    def _act_produce(self, wf_id: str, script_version: str, asset_ids: list[str], captions: bool,
+                     style: str = "black") -> str:
         wf = self._wf(wf_id)
         redo = self.db.one("SELECT COUNT(*) AS n FROM a5_render_outputs o JOIN a5_edit_projects p ON p.project_id = "
                            "o.project_id WHERE p.script_version_id = ? AND o.state IN ('REVISION_REQUESTED',"
                            "'SUPERSEDED')", (script_version,))["n"]
-        key = f"produce:{script_version}:{checksum(asset_ids)[:16]}:{captions}:{redo}"
+        key = f"produce:{script_version}:{checksum(asset_ids)[:16]}:{captions}:{style}:{redo}"
         extra = {"transcriber": self.transcriber} if self.transcriber else {}
         master = self._task(wf_id, "RECORDING_PRODUCTION", "agent5", key, lambda: a5.produce(
             self.db, script_version, asset_ids, self.settings.output_dir / wf_id[:8], workflow_id=wf_id,
-            correlation_id=wf["correlation_id"], opt=a5.Options(captions=captions), **extra))
+            correlation_id=wf["correlation_id"], opt=a5.Options(
+                captions=captions, models=self.settings.data_dir / "models", style=style,
+                shots=lambda body, seconds: pictures.build(self.db, self.model, self.settings.pixabay_api_key, body,
+                                                           seconds, self.settings.data_dir / "pictures")), **extra))
         m = self.db.get("a5_render_outputs", "master_version_id", master)
         with self.db.tx() as con:
             for old in con.execute("SELECT o.master_version_id FROM a5_render_outputs o JOIN a5_edit_projects p ON "
@@ -1025,16 +1127,29 @@ class Orchestrator:
 
     # ------------------------------------------------------------------ entry points
 
-    def discover(self) -> str:
-        wf_id = self._new_workflow(f"Topics for {now()[:10]}")
+    def discover(self, about: str | None = None) -> str:
+        """Find topics from your sources, or (with `about`) only ones on the subject you typed."""
+        about = " ".join((about or "").split())[:120]
+        wf_id = self._new_workflow(f"About: {about}" if about else f"Topics for {now()[:10]}")
         self._move(wf_id, "DISCOVERING", "daily discovery")
         self._guard(wf_id, "discover")
         return wf_id
 
+    def _search_profile(self, wf_id: str) -> dict[str, Any]:
+        """The settings for this search. A typed subject is kept in the topic's name, so Try again keeps it."""
+        subject = self._wf(wf_id)["subject"]
+        if not subject.startswith("About: "):
+            return self.profile
+        about = subject[len("About: "):]
+        query = about if re.search(r"\bAI\b", about, re.I) else f"{about} AI"
+        return {**self.profile, "search_queries": [query], "sources": ["google_news"],
+                "niche": f"{self.profile['niche']}. This time the creator asked for: {about}. Only suggest topics "
+                         "that match it"}
+
     def _act_discover(self, wf_id: str) -> str:
         wf = self._wf(wf_id)
         def collect() -> dict[str, Any]:
-            got = a1.run(self.db, self.budget, self.profile, self.env, workflow_id=wf_id,
+            got = a1.run(self.db, self.budget, self._search_profile(wf_id), self.env, workflow_id=wf_id,
                          correlation_id=wf["correlation_id"], collectors=self.collectors)
             if got["collection_status"] == "FAILED":       # every source failed: stop here, resume tries again
                 raise ClassifiedError(FailureClass.PERMANENT, "No trend source answered: "
@@ -1050,7 +1165,7 @@ class Orchestrator:
     def _on_trend_batch(self, wf_id: str, batch: dict[str, Any]) -> str:
         scores = {c["candidate_id"]: a1.trend_score(self.db, c["candidate_id"]) for c in batch["candidate_records"]}
         shortlist = self._task(wf_id, "DISCOVERING", "agent2", f"shortlist:{batch['batch_id']}", lambda: a2.run(
-            self.db, self.gateway, batch, niche=self.profile["niche"], workflow_id=wf_id, trend_scores=scores))
+            self.db, self.gateway, batch, niche=self._search_profile(wf_id)["niche"], workflow_id=wf_id, trend_scores=scores))
         self._send(wf_id, producer="agent2", consumer="orchestrator", message_type="TopicShortlist",
                    payload=shortlist, key=f"shortlist:{shortlist['shortlist_id']}")
         return shortlist["shortlist_id"]
@@ -1164,6 +1279,45 @@ class Orchestrator:
             self._set("a6_publish_operations", op["operation_id"], "CANCELLED", "workflow cancelled", actor_id)
         self._move(wf["workflow_id"], "CANCELLED", reason, actor_type="human", actor_id=actor_id)
         return "Cancelled."
+
+    def closed_by_you(self, wf_id: str) -> str | None:
+        """The step a topic was at when you closed it, or None if it can't be brought back (rejected, or
+        closed by Mira, or posting had started)."""
+        wf = self._wf(wf_id)
+        if wf["state"] != "CANCELLED":
+            return None
+        row = self.db.one("SELECT actor_type, details_json FROM audit_events WHERE entity_type = 'workflow' AND "
+                          "entity_id = ? AND action_type LIKE '%_TO_CANCELLED' ORDER BY rowid DESC LIMIT 1", (wf_id,))
+        if not row or row["actor_type"] != "human":
+            return None
+        details = json.loads(row["details_json"])
+        if details["reason"].endswith("rejected") or details["from"] == "PUBLISHING":
+            return None
+        return details["from"]
+
+    def reopen(self, wf_ref: str, *, actor_id: str) -> str:
+        """Undo "close topic": back to the step it was at, asking you again for any answer it was waiting on.
+        CANCELLED is final for Mira itself; only this, on your request, leaves it."""
+        wf = self.find_workflow(wf_ref)
+        wf_id = wf["workflow_id"]
+        before = self.closed_by_you(wf_id)
+        if not before:
+            raise OrchestratorError("This topic can't be brought back.")
+        stage = wf["resume_state"] if before in ("BLOCKED", "PAUSED") else before
+        gate = next((g for g, s in REVIEW_STAGE.items() if s == stage), None)
+        with self.db.tx() as con:
+            con.execute("UPDATE orchestrator_workflows SET state = ?, updated_at = ? WHERE workflow_id = ? AND "
+                        "state = 'CANCELLED'", (before, now(), wf_id))
+            insert(con, "orchestrator_workflow_stages", {"stage_id": new_id(), "workflow_id": wf_id,
+                                                         "stage": before, "entered_at": now()})
+            audit(con, actor_type="human", actor_id=actor_id, action="WORKFLOW_REOPENED", entity_type="workflow",
+                  entity_id=wf_id, correlation_id=wf["correlation_id"], details={"to": before})
+        a = self.db.one("SELECT * FROM orchestrator_approvals WHERE workflow_id = ? AND gate = ? ORDER BY "
+                        "requested_at DESC, rowid DESC LIMIT 1", (wf_id, gate)) if gate else None
+        if a and a["state"] == "EXPIRED":
+            self._request(wf_id, gate, a["entity_type"], a["entity_id"], a["version_id"], a["checksum"],
+                          json.loads(a["scope_json"]), self.profile["approval_hours"].get(gate))
+        return "Topic restored."
 
     def recheck(self, wf_ref: str) -> str:
         """Check the approved dossier's sources again before reuse (doc 05)."""

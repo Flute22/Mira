@@ -12,6 +12,7 @@ import pytest
 
 from conftest import World, needs_ffmpeg
 from mira import contracts
+from mira.agents import agent1_trend_research as a1
 from mira.agents import agent6_seo_publishing as a6
 from mira.orchestrator import Blocked, OrchestratorError
 from mira.retry import ClassifiedError, FailureClass
@@ -170,6 +171,38 @@ def test_clickbait_script_stops_and_resumes_after_fix(world: World) -> None:
     assert world.state(wf) == "SCRIPT_REVIEW"
 
 
+def test_script_prompt_carries_the_script_guide(world: World) -> None:
+    world.to_g3()
+    prompt = world.model.script_prompts[-1]
+    assert "Six rules" in prompt and "Fill-in template" in prompt
+    assert "Example 1" not in prompt                   # examples are for reading, never copied into scripts
+
+
+def _script_body(world: World) -> dict:
+    v = world.orch.db.get("a4_script_versions", "version_id", world.pending("G3")["version_id"])
+    return json.loads(v["content_json"])
+
+
+def test_flat_script_gets_one_rewrite(world: World) -> None:
+    wf = world.to_g2()
+    world.model.script_mode = "flat"
+    world.orch.decide(world.pending("G2")["approval_id"], "APPROVED", actor_id="creator")
+    assert world.state(wf) == "SCRIPT_REVIEW"
+    assert world.model.calls.count("agent4") == 2
+    assert "style: flat filler" in world.model.script_prompts[-1]
+    flags = _script_body(world)["content_warnings_or_review_flags"]
+    assert not any("filler" in f for f in flags)
+
+
+def test_flat_script_after_rewrite_is_flagged_not_blocked(world: World) -> None:
+    wf = world.to_g2()
+    world.model.script_mode = "flat_always"
+    world.orch.decide(world.pending("G2")["approval_id"], "APPROVED", actor_id="creator")
+    assert world.state(wf) == "SCRIPT_REVIEW"           # style never blocks; you see it before approving
+    flags = _script_body(world)["content_warnings_or_review_flags"]
+    assert any(f.startswith("style:") and "hey guys" in f for f in flags)
+
+
 def test_script_revision(world: World) -> None:
     wf = world.to_g3()
     first = world.pending("G3")
@@ -186,8 +219,15 @@ def test_one_source_down_still_gives_topics(world: World) -> None:
     assert any("arxiv" in x for x in payload["collection_limitations"])
 
 
+def test_nothing_new_with_one_source_down_is_not_a_failure(world: World) -> None:
+    world.to_g1()
+    world.broken = {"gdelt"}
+    again = world.orch.discover()                       # every story was seen by the first run
+    assert world.state(again) == "CANCELLED"
+
+
 def test_all_sources_down_blocks_then_resume_works(world: World) -> None:
-    world.broken = {"google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube"}
+    world.broken = {s.key for s in a1.REGISTRY}
     with pytest.raises(Blocked):
         world.orch.discover()
     wf = world.orch.workflows(True)[-1]
@@ -387,3 +427,46 @@ def test_no_platform_for_this_shape_blocks(tmp_path: Path, monkeypatch: pytest.M
     with pytest.raises(Blocked, match="No turned-on platform"):
         w.orch.decide(w.pending("G4")["approval_id"], "APPROVED", actor_id="creator")
     assert w.state(wf) == "BLOCKED"
+
+
+@needs_ffmpeg
+def test_go_back_from_the_video_to_recording_or_script(world: World) -> None:
+    o = world.orch
+    wf = world.to_g4()
+    first = world.pending("G4")["approval_id"]
+    assert o.last_recording(wf)
+
+    # Back to recording: the video is set aside and the recording step is open again.
+    o.back_to_recording(wf, actor_id="creator")
+    assert world.state(wf) == "RECORDING_PRODUCTION"
+    assert o.db.one("SELECT state FROM orchestrator_approvals WHERE approval_id = ?", (first,))["state"] != "PENDING"
+
+    # The same recording again, in the other look, without uploading it again.
+    o.reedit(wf, actor_id="creator", style="visual")
+    assert world.state(wf) == "VIDEO_REVIEW" and world.pending("G4")["approval_id"] != first
+    o.reedit(wf, actor_id="creator", style="black")          # straight from the video step too
+    assert world.state(wf) == "VIDEO_REVIEW"
+    with pytest.raises(OrchestratorError):
+        o.reedit(wf, actor_id="creator", style="pink")
+
+    # Back to the script: a new version comes up for review; once approved, recording opens again.
+    o.back_to_script(wf, actor_id="creator", notes="Make the ending shorter.")
+    assert world.state(wf) == "SCRIPT_REVIEW"
+    o.decide(world.pending("G3")["approval_id"], "APPROVED", actor_id="creator")
+    assert world.state(wf) == "RECORDING_PRODUCTION"
+    with pytest.raises(OrchestratorError):
+        o.back_to_recording(world.to_g1(), actor_id="creator")
+
+
+@needs_ffmpeg
+def test_go_back_from_the_post_step_before_posting(tmp_path: Path) -> None:
+    world = World(tmp_path, publish_mode="manual")
+    o = world.orch
+    wf = world.to_g5()
+    o.decide(world.pending("G5")["approval_id"], "APPROVED", actor_id="creator")   # manual: waiting for your link
+    assert world.state(wf) == "PUBLISHING"
+    o.reedit(wf, actor_id="creator", style="visual")
+    assert world.state(wf) == "VIDEO_REVIEW" and world.ig.uploads == 0
+    assert o.db.one("SELECT COUNT(*) AS n FROM a6_publish_operations WHERE state = 'CANCELLED'")["n"] == 1
+    o.decide(world.pending("G4")["approval_id"], "APPROVED", actor_id="creator")
+    assert world.state(wf) == "PUBLISH_REVIEW"

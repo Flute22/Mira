@@ -78,10 +78,11 @@ class FakeModel:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
+        self.script_prompts: list[str] = []
         self.script_mode = "good"
         self.fail_next: Exception | None = None
 
-    def generate_json(self, prompt: str, *, temperature: float = 0.4) -> tuple[Any, dict[str, int]]:
+    def generate_json(self, prompt: str, *, temperature: float = 0.4, schema: dict | None = None) -> tuple[Any, dict[str, int]]:
         if self.fail_next:
             exc, self.fail_next = self.fail_next, None
             raise exc
@@ -97,6 +98,7 @@ class FakeModel:
             return self._claims(prompt), usage
         if prompt.startswith("Write a"):
             self.calls.append("agent4")
+            self.script_prompts.append(prompt)
             return self._script(prompt), usage
         raise AssertionError("unexpected prompt: " + prompt[:80])
 
@@ -180,6 +182,11 @@ class FakeModel:
         if self.script_mode == "clickbait":
             return {"segments": segs, "titles": ["You won't believe this AI"], "hook_options": [],
                     "needs_research": []}
+        if self.script_mode in ("flat", "flat_always"):     # the old news-bulletin style the guide bans
+            segs[0] = {**segs[0], "narration": "Hey guys, in today's video let's dive in. " + hook}
+            segs[2] = {**segs[2], "narration": "That's the news. Stay tuned for more."}
+            if self.script_mode == "flat":                  # fixed on the rewrite
+                self.script_mode = "good"
         return {"narrative_question": "What do farmers actually get?",
                 "hook_options": ["Free AI advice for farmers, in Hindi.", "Your crops, an AI, and your phone.",
                                  "What farmers get from the new AI tools."],
@@ -243,7 +250,7 @@ class World:
                     raise ConnectionError(f"{key} is down")
                 return [o for o in self.obs_fn() if o.provider == key]
             return run
-        return {k: make(k) for k in ("google_news", "arxiv", "gdelt", "openalex", "crossref", "youtube")}
+        return {k: make(k) for k in [s.key for s in a1.REGISTRY]}
 
     def new_orchestrator(self, db=None) -> Orchestrator:
         return Orchestrator(self.settings, db=db, model=self.model, env={}, collectors=self.collectors(),

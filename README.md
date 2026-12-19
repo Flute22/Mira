@@ -21,7 +21,7 @@ against the blueprint's JSON schemas, and six human approval gates (G1 to G6).
 
 | Step | Who | What happens | Your approval |
 |---|---|---|---|
-| 1 | Agent 1, Trend Research | Reads Google News, arXiv, GDELT, OpenAlex, Crossref and (optional) YouTube; removes duplicates; scores how fast each story is growing | |
+| 1 | Agent 1, Trend Research | Reads Google News, AI company blogs, Indian tech news, Hacker News, Product Hunt, arXiv, GDELT and (optional) YouTube; keeps only AI stories; removes duplicates; scores how fast each story is growing | |
 | 2 | Agent 2, Topic Intelligence | Scores each story on 10 criteria, merges duplicates, keeps a mix of subjects | **G1:** you pick one or more topics |
 | 3 | Agent 3, Research & Fact-Checking | Rates every source, ties each fact to an exact quote, applies the six evidence rules, writes a 10-part fact sheet | **G2:** you approve the facts |
 | 4 | Agent 4, Scriptwriting | Writes a reel or YouTube script using only approved facts, then runs script checks | **G3:** you approve the script |
@@ -40,7 +40,7 @@ is idempotent, so running a command twice never repeats a side effect.
 | Need | Tool | Free limit |
 |---|---|---|
 | Writing and checking | Google Gemini API, free tier | Limits shown in Google AI Studio. Free-tier prompts may be used by Google to improve its products. |
-| Trends | Google News RSS, arXiv, GDELT, OpenAlex, Crossref | Free (Mira keeps to small daily limits) |
+| Trends | Google News RSS, public blog and news feeds, Hacker News, Product Hunt, arXiv, GDELT | Free (Mira keeps to small daily limits) |
 | YouTube trends (optional) | YouTube Data API v3 | 10,000 units a day |
 | Video editing | FFmpeg | Free, runs on your laptop |
 | Captions | Your script, or faster-whisper if you install it | Free, runs on your laptop |
@@ -72,6 +72,15 @@ When one is reached, Mira stops and tells you, so it never goes past a free tier
 Your choices (topic area, language, video length, hashtags, platforms, YouTube
 privacy, approval time limits, daily limits) live in `mira.settings.json`. It
 holds no secrets.
+
+## The app (no command line)
+
+1. Add `MIRA_APP_CODE=` and a code of your own (6 or more characters) to `.env`.
+2. Double-click `Mira-App.bat`. It opens Mira in your browser and prints the address for your phone.
+3. On your phone, on the same Wi-Fi, open that address and type the code.
+
+If Windows asks about the firewall, allow **Private networks** only. The app is for your home network:
+it uses plain HTTP, so don't use it on public Wi-Fi and don't forward its port on your router.
 
 ## Making a video
 
@@ -107,6 +116,20 @@ Useful commands:
 | `reconcile` | Checks posts whose result was unclear; never uploads twice |
 | `recheck <topic>` | Checks the fact sheet's sources again before you post |
 | `backup`, `restore-check` | Copies the database and tests that the copy restores |
+
+### How scripts are written
+
+Agent 4 follows the script guide in `mira/guides/script_guide.md`: a story, not a news list. A promise in the
+first line (under 12 words), setup, build, a turn in the middle, one takeaway, and a question to the viewer at
+the end. Short sentences in everyday words; no greetings or buzzwords. The guide has a fill-in template and two
+example scripts.
+
+After writing, Agent 4 checks the style. A greeting or weak opener, a long first line, banned filler words or a
+reel with no closing question sends the script back for one rewrite. Anything still off shows under "Check
+before you approve"; it never blocks the script. The fact checks still come first.
+
+To change the style, edit the guide (only the part between the `prompt` markers goes to the model), or point
+`script_guide` in `mira.settings.json` to your own file.
 
 ## Daily topics while your laptop is off
 
@@ -199,6 +222,7 @@ mira/
   config.py              Settings and secrets from the environment
   cli.py                 Commands
   agents/                The six agents
+  guides/                Script guide Agent 4 follows
   capabilities/          Platform rules
   schemas/               Blueprint payload schemas
 tests/                   Automatic tests

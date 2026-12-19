@@ -9,6 +9,9 @@ description = "Free six-agent helper for short AI and tech videos"
 requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.20,<5"]
 
+[project.optional-dependencies]
+video = ["mediapipe", "opencv-python-headless"]     # framed reels; also needs `npm install` in video/
+
 [project.scripts]
 mira = "mira.cli:main"
 
@@ -16,8 +19,10 @@ mira = "mira.cli:main"
 include = ["mira*"]
 
 [tool.setuptools.package-data]
+"mira" = ["*.html"]
 "mira.schemas" = ["*.json"]
 "mira.capabilities" = ["*.json"]
+"mira.guides" = ["*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -14,6 +14,7 @@ import html
 import json
 import logging
 import re
+import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -34,6 +35,7 @@ ATOM = "{http://www.w3.org/2005/Atom}"
 COLLECTOR_VERSION = "a1-collectors-0.2"
 ACTOR = "agent1"
 TREND_WINDOW_HOURS = 48
+MAX_AGE_HOURS = 72          # older feed items are not news any more
 
 # Trend score weights (blueprint: coverage growth 25, recency 20, spread 15, persistence 15,
 # public interest 10, official/primary 10, India 5). Missing data counts as neutral (half).
@@ -80,13 +82,15 @@ class SourceSpec:
 
 REGISTRY: list[SourceSpec] = [
     SourceSpec("google_news", "Google News RSS", "NEWS", True),
-    SourceSpec("arxiv", "arXiv API", "RESEARCH", True),
+    SourceSpec("official_blogs", "AI company blogs (RSS)", "OFFICIAL", False),
+    SourceSpec("india_tech", "Indian tech news (RSS)", "NEWS", False),
+    SourceSpec("hackernews", "Hacker News search API", "NEWS", False),
+    SourceSpec("producthunt", "Product Hunt AI feed", "NEWS", False),
+    SourceSpec("arxiv", "arXiv API", "RESEARCH", False),
     SourceSpec("gdelt", "GDELT DOC 2.0", "NEWS", False),
-    SourceSpec("openalex", "OpenAlex", "SCHOLARLY", False),
-    SourceSpec("crossref", "Crossref", "SCHOLARLY", False),
     SourceSpec("youtube", "YouTube Data API", "VIDEO", False, needs_key="YOUTUBE_API_KEY"),
 ]
-# X and Reddit are listed in the blueprint as optional after an access/pricing/terms review: not enabled.
+# Reddit is not collected: its public feeds refused Mira's requests (404) and allow about one a minute.
 
 
 # ---------------------------------------------------------------- normaliser -------------
@@ -114,7 +118,7 @@ def to_utc(value: str | None) -> str | None:
             dt = datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
         elif re.fullmatch(r"\d{4}-\d\d-\d\d", value):
             dt = datetime.fromisoformat(value).replace(tzinfo=timezone.utc)
-        elif "T" in value or re.match(r"\d{4}-", value):
+        elif re.match(r"\d{4}-", value):                              # ISO; "Tue, ..." is not
             dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
         else:
             dt = parsedate_to_datetime(value)                        # RSS pubDate
@@ -153,8 +157,8 @@ def fetch_google_news(query: str, region: str, language: str, limit: int = 30) -
     return out
 
 
-def fetch_arxiv(category: str = "cs.AI", limit: int = 20) -> list[Observation]:
-    params = {"search_query": f"cat:{category}", "sortBy": "submittedDate", "sortOrder": "descending",
+def fetch_arxiv(categories: tuple[str, ...] = ("cs.AI", "cs.CL", "cs.LG"), limit: int = 30) -> list[Observation]:
+    params = {"search_query": " OR ".join(f"cat:{c}" for c in categories), "sortBy": "submittedDate", "sortOrder": "descending",
               "max_results": str(limit)}
     root = ET.fromstring(request("https://export.arxiv.org/api/query", params=params))
     out = []
@@ -167,10 +171,22 @@ def fetch_arxiv(category: str = "cs.AI", limit: int = 20) -> list[Observation]:
     return out
 
 
+GDELT_WAIT = 6.0        # GDELT allows one request every 5 seconds
+
+
 def fetch_gdelt(query: str, limit: int = 50) -> list[Observation]:
-    data = get_json("https://api.gdeltproject.org/api/v2/doc/doc",
-                    params={"query": query, "mode": "artlist", "format": "json", "maxrecords": str(limit),
-                            "timespan": f"{TREND_WINDOW_HOURS}h", "sort": "DateDesc"})
+    def ask() -> Any:
+        return get_json("https://api.gdeltproject.org/api/v2/doc/doc", retries=1,
+                        params={"query": query, "mode": "artlist", "format": "json", "maxrecords": str(limit),
+                                "timespan": f"{TREND_WINDOW_HOURS}h", "sort": "DateDesc"})
+
+    try:
+        data = ask()
+    except ClassifiedError as exc:
+        if exc.failure is not FailureClass.RATE_LIMITED:
+            raise
+        time.sleep(GDELT_WAIT)
+        data = ask()
     out = []
     for a in data.get("articles", []) if isinstance(data, dict) else []:
         url, title = str(a.get("url", "")), clean_text(a.get("title"))
@@ -195,20 +211,76 @@ def fetch_openalex(query: str, limit: int = 20) -> list[Observation]:
     return out
 
 
-def fetch_crossref(query: str, limit: int = 20) -> list[Observation]:
-    since = (utc_now() - timedelta(days=7)).date().isoformat()
-    data = get_json("https://api.crossref.org/works",
-                    params={"query": query, "filter": f"from-pub-date:{since}", "sort": "published",
-                            "order": "desc", "rows": str(limit)})
+def _fresh(published: str | None) -> bool:
+    """Dated within the last few days, and not more than a day ahead (a wrong date)."""
+    if not published:
+        return False
+    age = utc_now() - datetime.fromisoformat(published.replace("Z", "+00:00"))
+    return timedelta(hours=-24) <= age <= timedelta(hours=MAX_AGE_HOURS)
+
+
+def parse_feed(data: bytes, provider: str, source_type: str, publisher: str, limit: int = 10) -> list[Observation]:
+    """Newest fresh items of an RSS or Atom feed."""
+    root = ET.fromstring(data.lstrip())
     out = []
-    for it in (data.get("message") or {}).get("items", []) if isinstance(data, dict) else []:
-        title = clean_text((it.get("title") or [""])[0])
-        url = it.get("URL") or ""
-        parts = ((it.get("published") or {}).get("date-parts") or [[None]])[0]
-        date = "-".join(f"{p:02d}" for p in parts) if parts and all(parts) and len(parts) == 3 else None
-        if title and url.startswith("https://"):
-            out.append(Observation("crossref", "SCHOLARLY", title, url, "", it.get("publisher"), to_utc(date)))
+    for node in [*root.iter("item"), *root.iter(f"{ATOM}entry")]:
+        atom = node.tag.startswith(ATOM)
+        ns = ATOM if atom else ""
+        title = clean_text(node.findtext(f"{ns}title"))
+        if atom:
+            links = node.findall(f"{ATOM}link")
+            link = next((x.get("href", "") for x in links if x.get("rel", "alternate") == "alternate"), "")
+            summary = node.findtext(f"{ATOM}summary") or node.findtext(f"{ATOM}content")
+            date = node.findtext(f"{ATOM}published") or node.findtext(f"{ATOM}updated")
+        else:
+            link = node.findtext("link") or ""
+            summary, date = node.findtext("description"), node.findtext("pubDate")
+        link, published = link.strip().replace("http://", "https://", 1), to_utc(date)
+        if title and link.startswith("https://") and _fresh(published):
+            out.append(Observation(provider, source_type, title, link, clean_text(summary), publisher, published))
+    out.sort(key=lambda o: o.published_at or "", reverse=True)
+    return out[:limit]
+
+
+def _each(provider: str, inputs: list[str], one: Callable[[str], list[Observation]]) -> list[Observation]:
+    """Run several requests for one source, a second apart. One failing is logged; all failing is an error."""
+    out: list[Observation] = []
+    errors: list[Exception] = []
+    for i, item in enumerate(inputs):
+        if i:
+            time.sleep(1.0)
+        try:
+            out.extend(one(item))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(exc)
+            log.warning("%s: %s failed: %s", provider, item[:80], str(exc)[:200])
+    if errors and len(errors) == len(inputs):
+        raise errors[0]
     return out
+
+
+def fetch_feeds(provider: str, source_type: str, urls: list[str]) -> list[Observation]:
+    return _each(provider, urls, lambda url: parse_feed(request(url), provider, source_type, publisher_domain(url)))
+
+
+def fetch_hackernews(queries: list[str], limit: int = 25) -> list[Observation]:
+    since = int((utc_now() - timedelta(hours=MAX_AGE_HOURS)).timestamp())
+
+    def one(query: str) -> list[Observation]:
+        data = get_json("https://hn.algolia.com/api/v1/search",
+                        params={"query": query, "tags": "story", "hitsPerPage": str(limit),
+                                "numericFilters": f"points>30,created_at_i>{since}"})
+        out = []
+        for hit in data.get("hits", []) if isinstance(data, dict) else []:
+            title = clean_text(hit.get("title"))
+            url = str(hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID')}")
+            url = url.replace("http://", "https://", 1)
+            if title and url.startswith("https://"):
+                out.append(Observation("hackernews", "NEWS", title, url, clean_text(hit.get("story_text")),
+                                       publisher_domain(url), to_utc(hit.get("created_at"))))
+        return out
+
+    return _each("hackernews", queries, one)
 
 
 def fetch_youtube(api_key: str, region: str, limit: int = 20) -> list[Observation]:
@@ -225,18 +297,30 @@ def fetch_youtube(api_key: str, region: str, limit: int = 20) -> list[Observatio
 
 
 def collectors_for(profile: dict[str, Any], env: dict[str, str | None]) -> dict[str, Callable[[], list[Observation]]]:
-    niche, region, lang = profile["niche"], profile["region"], profile["language"]
+    region, lang, feeds = profile["region"], profile["language"], profile["feeds"]
     funcs: dict[str, Callable[[], list[Observation]]] = {
-        "google_news": lambda: fetch_google_news(niche, region, lang),
+        "google_news": lambda: _each("google_news", profile["search_queries"],
+                                     lambda q: fetch_google_news(q, region, lang, limit=20)),
+        "official_blogs": lambda: fetch_feeds("official_blogs", "OFFICIAL", feeds.get("official_blogs", [])),
+        "india_tech": lambda: fetch_feeds("india_tech", "NEWS", feeds.get("india_tech", [])),
+        "producthunt": lambda: fetch_feeds("producthunt", "NEWS", feeds.get("producthunt", [])),
+        "hackernews": lambda: fetch_hackernews(profile["hackernews_queries"]),
         "arxiv": lambda: fetch_arxiv(),
-        "gdelt": lambda: fetch_gdelt(niche),
-        "openalex": lambda: fetch_openalex(niche),
-        "crossref": lambda: fetch_crossref(niche),
+        "gdelt": lambda: fetch_gdelt(profile["gdelt_query"]),
     }
     if env.get("YOUTUBE_API_KEY"):
         key = env["YOUTUBE_API_KEY"]
         funcs["youtube"] = lambda: fetch_youtube(key, region)
     return funcs
+
+
+def is_about_ai(ob: Observation, terms: list[str]) -> bool:
+    """The AI companies' own posts count as AI. Anything else must say so: once in the headline, or twice below."""
+    if ob.source_type == "OFFICIAL":
+        return True
+    words = "|".join(re.escape(t.strip()) for t in sorted(terms, key=len, reverse=True))
+    pattern = re.compile(rf"(?<![A-Za-z0-9])(?:{words})(?![A-Za-z0-9])", re.I)
+    return bool(pattern.search(ob.title)) or len(pattern.findall(ob.summary)) >= 2
 
 
 # ---------------------------------------------------------------- analysis -------------
@@ -368,7 +452,7 @@ def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[
 
     observations: list[Observation] = []
     flags: list[str] = []
-    required_ok = True
+    required_ok, answered = True, 0
     for spec in REGISTRY:
         attempt_id = new_id()
         with db.tx() as con:
@@ -405,10 +489,11 @@ def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[
             log.warning("%s failed: %s", spec.name, exc)
             continue
         _finish_attempt(db, attempt_id, "SUCCEEDED", items=len(got))
+        answered += 1
         observations.extend(got)
 
     candidates = _analyse(db, job_id, observations, profile)
-    if not candidates and flags:
+    if not answered and flags:          # nothing new is not a failure; nobody answering is
         status, job_state = "FAILED", "FAILED"
     elif flags or not required_ok:
         status, job_state = "PARTIALLY_COMPLETED", "PARTIALLY_COMPLETED"
@@ -449,6 +534,8 @@ def _analyse(db: Database, job_id: str, observations: list[Observation], profile
     ref = utc_now()
     unique: dict[str, Observation] = {}
     for ob in observations:
+        if not is_about_ai(ob, profile["ai_terms"]):
+            continue
         ob.canonical_url = canonical_url(ob.url)
         ob.language = detect_language(ob.title)
         ob.flags = injection_flags(f"{ob.title} {ob.summary}")
@@ -478,6 +565,7 @@ def _analyse(db: Database, job_id: str, observations: list[Observation], profile
             score, status, signals = trend_signals(group, len(groups), india, ref)
             text = " ".join(f"{o.title} {o.summary}" for o in group)
             category, subcats = categorise(text)
+            category, subcats = "ai", ["ai", *[c for c in subcats if c != "ai"]]     # all passed the AI filter
             limitations = []
             if any(o.flags for o in group):
                 limitations.append("A source contains text that looks like instructions; treated as data only.")

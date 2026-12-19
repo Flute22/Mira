@@ -27,6 +27,9 @@ WORKFLOW["RESEARCH_REVIEW"] |= {"RESEARCHING"}
 WORKFLOW["SCRIPT_REVIEW"] |= {"SCRIPTING", "RESEARCHING"}      # unsupported claim goes back to Agent 3
 WORKFLOW["SCRIPTING"] |= {"RESEARCHING"}       # Agent 4 found a gap the dossier cannot cover
 WORKFLOW["VIDEO_REVIEW"] |= {"RECORDING_PRODUCTION"}
+WORKFLOW["RECORDING_PRODUCTION"] |= {"SCRIPTING"}             # you asked for a new script before recording
+for _stage in ("PLATFORM_PACKAGING", "PUBLISH_REVIEW", "PUBLISHING"):   # a new video, while nothing is posted yet
+    WORKFLOW[_stage] |= {"RECORDING_PRODUCTION"}
 WORKFLOW["PUBLISH_REVIEW"] |= {"PLATFORM_PACKAGING"}
 WORKFLOW["PUBLISHING"] |= {"PUBLISH_REVIEW"}                   # another platform after the first post
 WORKFLOW["PUBLISHED"] |= {"PUBLISH_REVIEW"}

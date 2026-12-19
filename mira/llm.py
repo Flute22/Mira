@@ -17,10 +17,14 @@ from typing import Any, Callable, Protocol
 from .budget import Budget
 from .db import Database, insert
 from .http import HttpError, request
-from .retry import ClassifiedError, FailureClass
+from .retry import RETRYABLE, ClassifiedError, FailureClass, classify
 from .util import new_id, now, sha256_text
 
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
+# Gemini is sometimes overloaded or returns broken JSON: ask again, waiting a while. Each try counts to the limit.
+RETRY_WAITS = (10.0, 30.0)
 
 
 class LLMError(ClassifiedError):
@@ -34,6 +38,7 @@ class Prompt:
     version: str
     purpose: str
     template: str
+    schema: dict[str, Any] | None = None       # fixed answer format, enforced by the model service
 
     @property
     def sha256(self) -> str:
@@ -47,7 +52,8 @@ class JsonModel(Protocol):
     provider: str
     model: str
 
-    def generate_json(self, prompt: str, *, temperature: float = 0.4) -> tuple[Any, dict[str, int]]: ...
+    def generate_json(self, prompt: str, *, temperature: float = 0.4,
+                      schema: dict[str, Any] | None = None) -> tuple[Any, dict[str, int]]: ...
 
 
 def extract_json(text: str) -> Any:
@@ -71,12 +77,16 @@ class Gemini:
             raise LLMError(f"Invalid model name: {model!r}")
         self._key, self.model, self.timeout = api_key, model, timeout
 
-    def generate_json(self, prompt: str, *, temperature: float = 0.4) -> tuple[Any, dict[str, int]]:
+    def generate_json(self, prompt: str, *, temperature: float = 0.4,
+                      schema: dict[str, Any] | None = None) -> tuple[Any, dict[str, int]]:
         body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
                 "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
+        if schema:
+            body["generationConfig"]["responseSchema"] = schema
         try:
             raw = request(f"{API_ROOT}/{self.model}:generateContent", method="POST",
-                          headers={"x-goog-api-key": self._key}, json_body=body, timeout=self.timeout)
+                          headers={"x-goog-api-key": self._key}, json_body=body, timeout=self.timeout,
+                          retries=1)                  # ModelGateway does the retrying, with longer waits
         except HttpError as exc:
             if exc.failure is FailureClass.QUOTA_EXHAUSTED:
                 raise LLMError("Gemini free-tier daily quota is used up. Mira pauses until it resets.",
@@ -96,8 +106,9 @@ class Gemini:
 class ModelGateway:
     """Runs registered prompts, validates the JSON shape and logs every call."""
 
-    def __init__(self, db: Database, model: JsonModel, budget: Budget | None = None):
-        self.db, self.model, self.budget = db, model, budget
+    def __init__(self, db: Database, model: JsonModel, budget: Budget | None = None,
+                 sleep: Callable[[float], None] = time.sleep, fallback: JsonModel | None = None):
+        self.db, self.model, self.budget, self.sleep, self.fallback = db, model, budget, sleep, fallback
 
     def register(self, prompt: Prompt) -> None:
         with self.db.tx() as con:
@@ -112,13 +123,33 @@ class ModelGateway:
     def run(self, prompt: Prompt, *, workflow_id: str | None = None, temperature: float = 0.4,
             validate: Callable[[Any], Any] = lambda x: x, **values: Any) -> Any:
         self.register(prompt)
+        model = self.model
+        for wait in (*RETRY_WAITS, None):
+            try:
+                return self._once(model, prompt, workflow_id, temperature, validate, values)
+            except Exception as exc:
+                # Worth another try: the service is busy, or the answer itself was unusable.
+                if classify(exc) not in RETRYABLE and not isinstance(exc, LLMError) \
+                        or classify(exc) in (FailureClass.PERMISSION, FailureClass.POLICY,
+                                             FailureClass.QUOTA_EXHAUSTED):
+                    raise
+                if wait is None:
+                    exc.already_retried = True          # so the orchestrator doesn't multiply the tries
+                    raise
+                if self.fallback and classify(exc) is FailureClass.TRANSIENT:      # busy: try the other model
+                    model = self.fallback if model is self.model else self.model
+                self.sleep(max(wait, getattr(exc, "retry_after", None) or 0.0))
+
+    def _once(self, model: JsonModel, prompt: Prompt, workflow_id: str | None, temperature: float,
+              validate: Callable[[Any], Any], values: dict[str, Any]) -> Any:
         # Reserve before the call (raises if paused or over the daily ceiling); record after.
-        reservation = self.budget.reserve(self.model.provider, prompt.prompt_id, workflow_id=workflow_id) \
+        reservation = self.budget.reserve(model.provider, prompt.prompt_id, workflow_id=workflow_id) \
             if self.budget else None
         started = time.monotonic()
         outcome, validated, tokens = "ERROR", False, {"input": 0, "output": 0}
         try:
-            raw, tokens = self.model.generate_json(prompt.render(**values), temperature=temperature)
+            extra = {"schema": prompt.schema} if prompt.schema else {}
+            raw, tokens = model.generate_json(prompt.render(**values), temperature=temperature, **extra)
             outcome = "OK"
             result = validate(raw)
             validated = True
@@ -127,14 +158,14 @@ class ModelGateway:
             if outcome == "OK":
                 outcome = "INVALID_OUTPUT"
             elif exc.failure is FailureClass.QUOTA_EXHAUSTED and self.budget:
-                self.budget.pause_provider(self.model.provider, 12, "free-tier quota used up")
+                self.budget.pause_provider(model.provider, 12, "free-tier quota used up")
             raise
         finally:
             if reservation:
                 self.budget.record(reservation)     # a sent request counts, even if it failed
             with self.db.tx() as con:
                 insert(con, "orchestrator_model_calls", {
-                    "call_id": new_id(), "provider": self.model.provider, "model": self.model.model,
+                    "call_id": new_id(), "provider": model.provider, "model": model.model,
                     "prompt_id": prompt.prompt_id, "prompt_version": prompt.version, "workflow_id": workflow_id,
                     "latency_ms": int((time.monotonic() - started) * 1000), "input_tokens": tokens["input"],
                     "output_tokens": tokens["output"], "outcome": outcome, "validated": int(validated),
