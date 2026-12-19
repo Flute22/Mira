@@ -213,7 +213,7 @@ class App:
         if kind == "discover":
             def discover(o: Orchestrator) -> str:
                 try:
-                    wf = o.discover(note)
+                    wf = o.discover(about=note)
                 finally:
                     o.dispatch()
                 if o.find_workflow(wf)["state"] == "CANCELLED":

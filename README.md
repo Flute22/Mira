@@ -21,7 +21,7 @@ against the blueprint's JSON schemas, and six human approval gates (G1 to G6).
 
 | Step | Who | What happens | Your approval |
 |---|---|---|---|
-| 1 | Agent 1, Trend Research | Reads Google News, AI company blogs, Indian tech news, Hacker News, Product Hunt, arXiv, GDELT and (optional) YouTube; keeps only AI stories; removes duplicates; scores how fast each story is growing | |
+| 1 | Agent 1, Trend Research | Reads Google News, AI company blogs, Indian tech news, Hacker News, Product Hunt, arXiv, GDELT and (optional) YouTube, with Apify as a backup or by choice; keeps only AI stories; removes duplicates; scores how fast each story is growing | |
 | 2 | Agent 2, Topic Intelligence | Scores each story on 10 criteria, merges duplicates, keeps a mix of subjects | **G1:** you pick one or more topics |
 | 3 | Agent 3, Research & Fact-Checking | Rates every source, ties each fact to an exact quote, applies the six evidence rules, writes a 10-part fact sheet | **G2:** you approve the facts |
 | 4 | Agent 4, Scriptwriting | Writes a reel or YouTube script using only approved facts, then runs script checks | **G3:** you approve the script |
@@ -42,6 +42,8 @@ is idempotent, so running a command twice never repeats a side effect.
 | Writing and checking | Google Gemini API, free tier | Limits shown in Google AI Studio. Free-tier prompts may be used by Google to improve its products. |
 | Trends | Google News RSS, public blog and news feeds, Hacker News, Product Hunt, arXiv, GDELT | Free (Mira keeps to small daily limits) |
 | YouTube trends (optional) | YouTube Data API v3 | 10,000 units a day |
+| Reddit trends | Reddit's public search feed | Free, no key |
+| Reddit and YouTube through Apify (optional) | Apify free plan | Small free monthly credit; Mira caps it, see below |
 | Video editing | FFmpeg | Free, runs on your laptop |
 | Captions | Your script, or faster-whisper if you install it | Free, runs on your laptop |
 | Instagram posting | Instagram Graph API | Needs a Creator or Business account |
@@ -131,6 +133,38 @@ before you approve"; it never blocks the script. The fact checks still come firs
 To change the style, edit the guide (only the part between the `prompt` markers goes to the model), or point
 `script_guide` in `mira.settings.json` to your own file.
 
+## Research with Apify (optional)
+
+Mira can use Apify to search Reddit and YouTube. You choose how:
+
+- **`default`**: Mira uses the free sources first. Apify only steps in for Reddit or YouTube when
+  that free source fails, has no key, or finds nothing.
+- **`apify`**: Mira searches Reddit and YouTube with Apify straight away. News and research
+  sources still use the free feeds.
+
+Anything Apify finds is flagged: the topic's risks say "FOUND_VIA_APIFY", and the source shows as
+"reddit (via Apify)" or "youtube (via Apify)". Open the original post before you rely on it.
+
+Pick the mode in one of three places:
+
+| Where | How |
+|---|---|
+| Every run | `"research_mode": "default"` or `"apify"` in `mira.settings.json` |
+| One run on your laptop | `python -m mira discover --research apify` |
+| One run on GitHub | Actions > daily topics > Run workflow > research: `apify` |
+
+**Setup:** make a free Apify account, open Settings > API & Integrations in Apify Console, create an
+API token, and add it as the GitHub Secret `APIFY_TOKEN` (and in `.env` as `APIFY_TOKEN=` on your laptop).
+Never put it in the code. Without the token, Mira simply skips Apify.
+
+**Staying free:** each Apify run asks for at most 8 items and tells Apify to stop at $0.04, and Mira
+allows 3 Apify runs a day (`daily_limits.apify`). That's at most about $3.72 a month, inside the free
+credit. Mira refuses settings that could go past $4.50 a month. If the credit runs out, Apify answers
+"payment required", Mira pauses Apify for 12 hours and carries on with the free sources. A run is never
+retried by itself, so it can't charge twice.
+
+Mira uses Apify's own scrapers: `apify/reddit-scraper` and `streamers/youtube-scraper`.
+
 ## Daily topics while your laptop is off
 
 `.github/workflows/discover.yml` runs every morning at 8:00 AM IST on GitHub.
@@ -143,7 +177,7 @@ python -m mira import shortlists\<file>.json
 ```
 
 To turn it on, open the repo on GitHub, go to **Settings > Secrets and variables
-> Actions**, and add `GEMINI_API_KEY` (and `YOUTUBE_API_KEY` if you have one).
+> Actions**, and add `GEMINI_API_KEY` (and `YOUTUBE_API_KEY` or `APIFY_TOKEN` if you have them).
 
 ## Posting to Instagram
 
@@ -175,7 +209,7 @@ by an unverified Google Cloud app may stay private until Google reviews the app.
 | Blueprint | Where in Mira |
 |---|---|
 | 02 Architecture, 18 Orchestrator | `mira/orchestrator.py`: workflow state machine, outbox and inbox, idempotent tasks, retries, dead letters, pause, resume, cancel, revoke, parent and child workflows |
-| 03 Agent 1 | `agents/agent1_trend_research.py`: six sources, URL cleanup, duplicate clusters, trend score, partial-failure handling |
+| 03 Agent 1 | `agents/agent1_trend_research.py` and `apify.py`: seven sources plus Apify, URL cleanup, duplicate clusters, trend score, partial-failure handling |
 | 04 Agent 2 | `agents/agent2_topic_intelligence.py`: 10 weighted criteria, merging, diversity, feedback from your G1 choices |
 | 05 Agent 3 | `agents/agent3_research_factcheck.py`: depth levels 1 to 3, five credibility models, exact-quote evidence, six evidence rules, 10-section fact sheet, source rechecks |
 | 15 Agent 4 | `agents/agent4_scriptwriting.py`: short and documentary formats, English and Hindi, claim links, script QA (numbers, quotes, certainty, clickbait, length) |
@@ -189,12 +223,12 @@ by an unverified Google Cloud app may stay private until Google reviews the app.
 
 ## What has been tested
 
-- 53 automatic tests run on every push, with a fake Gemini, fake Instagram and
+- 67 automatic tests run on every push, with a fake Gemini, fake Instagram and
   real FFmpeg: the whole path from topics to posted reel to lesson, every gate's
   rules, revisions at each step, sources going down, quota running out, a broken
   message, an unclear upload, a refused token, scheduling, backups and the
   evidence and script rules.
-- **Not tested yet:** real Gemini answers, live news feeds, and real posting to
+- **Not tested yet:** real Gemini answers, live news feeds, live Apify runs, and real posting to
   Instagram and YouTube. These need your keys and accounts.
 
 ## Known limits
@@ -202,7 +236,8 @@ by an unverified Google Cloud app may stay private until Google reviews the app.
 - SQLite on your laptop, not PostgreSQL. Good for one creator; the blueprint's
   PostgreSQL setup is future work.
 - No n8n: the orchestrator does that job in Python, for free.
-- X, Reddit, Facebook and LinkedIn are off.
+- X, Facebook and LinkedIn are off.
+- Reddit sometimes blocks automated readers of its feed, mostly from cloud servers like GitHub's. Apify is the backup for that.
 - The Agent 3 SQLite package mentioned in the blueprint was not provided, so it
   was rebuilt from the documents.
 
@@ -215,6 +250,7 @@ mira/
   contracts.py           Message envelope and payload schema checks
   states.py              State machines
   budget.py              Daily limits and the ₹0 ceiling
+  apify.py               Apify client for Reddit and YouTube research (capped)
   retry.py               Failure classes and backoff
   safety.py              Untrusted-text fencing, sensitive-topic flags
   llm.py                 Gemini, prompt registry, model call log

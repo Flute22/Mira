@@ -153,6 +153,7 @@ def test_a_closed_topic_can_be_restored(client: Client, world: World) -> None:
     assert not state["workflows"] and not state["approvals"] and state["closed"][0]["id"] == wf
     state = client.act(kind="reopen", id=wf)
     assert state["job"]["ok"] and not state["closed"] and state["workflows"][0]["state"] == "RESEARCH_REVIEW"
+    assert state["approvals"], (state["job"], state["workflows"], state["closed"])
     again = state["approvals"][0]
     assert again["gate"] == "G2" and again["id"] != g2["id"]
     state = client.act(kind="decide", id=again["id"], verb="approve", checksum=again["checksum"])
@@ -179,7 +180,7 @@ def test_search_settings_can_be_changed_and_bad_ones_refused(world: World, tmp_p
     app.save_settings({"search_queries": ["AI tools"], "sources": ["hackernews"], "feeds": {"x": ["file:///c"]}})
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert saved == {"region": "IN", "search_queries": ["AI tools"], "sources": ["hackernews"]}
-    for bad in ({"sources": []}, {"sources": ["reddit"]}, {"search_queries": []}, {"ai_terms": "AI"}):
+    for bad in ({"sources": []}, {"sources": ["myspace"]}, {"search_queries": []}, {"ai_terms": "AI"}):
         with pytest.raises(ConfigError):
             app.save_settings(bad)
     assert json.loads(path.read_text(encoding="utf-8")) == saved and not list(tmp_path.glob("*.new"))

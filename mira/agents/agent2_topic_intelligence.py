@@ -31,9 +31,10 @@ WEIGHTS = {"trend_momentum": 15, "audience_relevance": 15, "storytelling_potenti
            "timeliness": 5}
 MODEL_CRITERIA = ("audience_relevance", "storytelling_potential", "novelty", "educational_value",
                   "evidence_readiness", "visual_potential")
-MAX_TOPICS, MAX_TO_MODEL, QUALITY_FLOOR, DUPLICATE_DAYS = 5, 15, 45.0, 14
+MAX_TOPICS, MAX_TO_MODEL, QUALITY_FLOOR, DUPLICATE_DAYS = 5, 30, 45.0, 14
 BATCH_SIZE = 5              # candidates per model call: short answers fail less, and one failure loses only one batch
-HARD_FLAGS = {"RUMOUR_ONLY", "ADVERTISING", "HARMFUL", "NO_CLEAR_STORY", "PRIVATE_PERSON"}
+HARD_FLAGS = {"RUMOUR_ONLY", "ADVERTISING", "HARMFUL", "NO_CLEAR_STORY", "PRIVATE_PERSON",
+              "COMMON_STORY"}
 
 _S = {"type": "STRING"}
 _LIST = {"type": "ARRAY", "items": _S}
@@ -51,12 +52,21 @@ SCHEMA = _obj({"evaluations": {"type": "ARRAY", "items": _obj({
     "scores": _obj({c: _obj({"score": {"type": "NUMBER", "nullable": True}, "reason": _S}) for c in MODEL_CRITERIA}),
     "hard_flags": _LIST})}})
 
-PROMPT = Prompt("agent2.evaluate", "1.0", "Score and brief trend candidates for a creator's video topics", """\
+PROMPT = Prompt("agent2.evaluate", "1.3", "Score and brief trend candidates for a creator's video topics", """\
 You help an Indian creator who makes short reels and longer YouTube videos about {niche}.
 {data_rule}
 
 Candidates (index, category, trend status, India signal, sources, headline, summary):
 {candidates}
+
+The creator wants bold, surprising, idea-driven topics, not routine news. For audience_relevance,
+storytelling_potential and novelty: give 8 to 10 only to a candidate that would make someone stop scrolling (a
+surprising finding, a big question about the future, or an idea that changes how a viewer works, learns or lives).
+Give 0 to 4 to routine news: launches, funding, deals, hiring or layoff figures, lawsuits, policy updates and
+company announcements. Uniqueness matters most: score novelty low when the story is one that every outlet and creator
+is already repeating (AI taking jobs, a new model or app, AI in classrooms in general), and high only when most
+viewers would not have heard of it and would want to tell a friend. Add the hard flag COMMON_STORY to a story that is only the usual talk about AI taking
+or changing jobs and hiring, or a routine launch, funding round, deal, lawsuit or policy update. In "recommended_angle", lead with the bold idea, without exaggerating what the text says.
 
 For EACH candidate return one JSON object. Use plain, everyday English. Do not invent facts that are not in
 the candidate text; say "unknown" when you can't tell. Keys:
@@ -166,7 +176,7 @@ def run(db: Database, gateway: ModelGateway, batch: dict[str, Any], *, niche: st
     eligible.sort(key=lambda c: trend_scores.get(c["candidate_id"], 0), reverse=True)
     to_model, overflow = eligible[:MAX_TO_MODEL], eligible[MAX_TO_MODEL:]
     for c in overflow:
-        evaluations.append((c, None, "lower trend score than the top 15"))
+        evaluations.append((c, None, f"lower trend score than the top {MAX_TO_MODEL}"))
 
     model_out: dict[int, dict[str, Any]] = {}
     failed: list[Exception] = []
