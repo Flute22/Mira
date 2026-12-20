@@ -189,3 +189,30 @@ def test_search_settings_can_be_changed_and_bad_ones_refused(world: World, tmp_p
 def test_settings_need_the_code(client: Client) -> None:
     assert client.request("GET", "/api/settings")[0] == 401
     assert client.request("POST", "/api/settings", {"sources": ["arxiv"]})[0] == 401
+
+
+def test_all_carousel_slides_download_as_one_zip(tmp_path, monkeypatch):
+    import io
+    import zipfile
+    from mira import carousel, web
+
+    folder = tmp_path / "carousels" / "p1"
+    folder.mkdir(parents=True)
+    for n in (1, 2, 3):
+        (folder / f"{n:02d}.jpg").write_bytes(b"jpg")
+    monkeypatch.setattr(carousel, "slide_path",
+                        lambda d, post, n: folder / f"{n:02d}.jpg" if post == "p1" and 1 <= n <= 3 else None)
+    sent = {}
+
+    class Fake(web.Handler):
+        def __init__(self):
+            self.app = type("A", (), {"make": lambda s: type("O", (), {"settings": type("S", (), {"data_dir": tmp_path})()})()})()
+
+        def _send(self, code, body, kind, extra=None):
+            sent.update(code=code, body=body, kind=kind)
+
+    handler = Fake()
+    handler._carousel(web.urlsplit("/carousel?id=p1&all=1"))
+    assert sent["kind"] == "application/zip"
+    assert sorted(zipfile.ZipFile(io.BytesIO(sent["body"])).namelist()) == [
+        "soulnity-01.jpg", "soulnity-02.jpg", "soulnity-03.jpg"]

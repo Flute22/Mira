@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hmac
 import ipaddress
+import io
 import json
 import logging
 import os
@@ -18,6 +19,7 @@ import sys
 import threading
 import time
 import webbrowser
+import zipfile
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -345,6 +347,29 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- routes
 
+    def _carousel(self, url: Any) -> None:
+        """One slide, or with all=1 every slide of the post in one zip file."""
+        query = parse_qs(url.query)
+        number = query.get("n", [""])[0]
+        if query.get("all"):                     # every slide in one zip file
+            data_dir, post_id = self.app.make().settings.data_dir, query.get("id", [""])[0]
+            paths = [p for n in range(1, 21) if (p := carousel.slide_path(data_dir, post_id, n))]
+            if not paths:
+                return self._json(404, {"error": "No slides."})
+            packed = io.BytesIO()
+            with zipfile.ZipFile(packed, "w") as z:
+                for p in paths:
+                    z.write(p, f"soulnity-{p.name}")
+            return self._send(200, packed.getvalue(), "application/zip",
+                              {"Content-Disposition": f'attachment; filename="soulnity-{post_id}.zip"'})
+        path = carousel.slide_path(self.app.make().settings.data_dir, query.get("id", [""])[0],
+                                   int(number) if number.isdigit() else 0)
+        if not path:
+            return self._json(404, {"error": "No slide."})
+        extra = {"Content-Disposition": f'attachment; filename="soulnity-{path.name}"'} \
+            if query.get("download") else None
+        return self._send(200, path.read_bytes(), "image/jpeg", extra)
+
     def do_GET(self) -> None:  # noqa: N802
         if not self._allowed_caller():
             return self._json(403, {"error": "Home network only."})
@@ -359,15 +384,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/settings":
                 return self._json(200, self.app.search_settings())
             if url.path == "/carousel":
-                query = parse_qs(url.query)
-                number = query.get("n", [""])[0]
-                path = carousel.slide_path(self.app.make().settings.data_dir, query.get("id", [""])[0],
-                                           int(number) if number.isdigit() else 0)
-                if not path:
-                    return self._json(404, {"error": "No slide."})
-                extra = {"Content-Disposition": f'attachment; filename="soulnity-{path.name}"'} \
-                    if query.get("download") else None
-                return self._send(200, path.read_bytes(), "image/jpeg", extra)
+                return self._carousel(url)
             if url.path == "/video":
                 query = parse_qs(url.query)
                 return self._video(query.get("id", [""])[0], query.get("download", [""])[0] == "1")
