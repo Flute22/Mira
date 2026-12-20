@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import contracts, framing, pictures
+from . import cinema, contracts, framing, pictures
 from .agents import agent1_trend_research as a1
 from .agents import agent2_topic_intelligence as a2
 from .agents import agent3_research_factcheck as a3
@@ -736,7 +736,7 @@ class Orchestrator:
         if not files:
             raise OrchestratorError("Give at least one video file.")
         if style not in (None, *framing.STYLES):
-            raise OrchestratorError("The video style must be black, visual or motion.")
+            raise OrchestratorError("The video style must be black, visual, motion or cinema.")
         script = self._approved_script(wf["workflow_id"])
         asset_ids = [a5.ingest(self.db, Path(f), rights_basis=rights) for f in files]
         self._guard(wf["workflow_id"], "produce", script_version=script["version_id"], asset_ids=asset_ids,
@@ -806,7 +806,7 @@ class Orchestrator:
         wf = self.find_workflow(wf_ref)
         wf_id = wf["workflow_id"]
         if style not in (None, *framing.STYLES):
-            raise OrchestratorError("The video style must be black, visual or motion.")
+            raise OrchestratorError("The video style must be black, visual, motion or cinema.")
         assets = self.last_recording(wf_id)
         if not assets:
             raise OrchestratorError("There is no recording for this topic yet. Upload one first.")
@@ -849,7 +849,8 @@ class Orchestrator:
             self.db, script_version, asset_ids, self.settings.output_dir / wf_id[:8], workflow_id=wf_id,
             correlation_id=wf["correlation_id"], opt=a5.Options(
                 captions=captions, models=self.settings.data_dir / "models", style=style,
-                shots=lambda body, seconds: pictures.build(self.db, self.gateway.model, self.settings.pixabay_api_key, body,
+                shots=lambda body, seconds: (cinema.build if (style or self.profile["video_style"]) == "cinema"
+                                             else pictures.build)(self.db, self.gateway.model, self.settings.pixabay_api_key, body,
                                                            seconds, self.settings.data_dir / "pictures")), **extra))
         m = self.db.get("a5_render_outputs", "master_version_id", master)
         with self.db.tx() as con:

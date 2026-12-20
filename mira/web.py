@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
+from . import carousel, framing
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -136,7 +137,8 @@ class App:
             job["seconds"] = round(time.monotonic() - self.began)
         closed = [{"id": wf["workflow_id"], "subject": wf["subject"]} for wf in o.workflows(True)
                   if o.closed_by_you(wf["workflow_id"])]
-        return {"job": job, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending]}
+        soulnity = {**carousel.load(o.settings.data_dir), "connected": carousel.connected(o.env)}
+        return {"job": job, "soulnity": soulnity, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending]}
 
     def _approval(self, o: Orchestrator, a: dict[str, Any]) -> dict[str, Any]:
         item: dict[str, Any] = {"id": a["approval_id"], "gate": a["gate"], "name": GATE_NAMES[a["gate"]],
@@ -210,6 +212,14 @@ class App:
         kind = str(body.get("kind", ""))
         ref, note = str(body.get("id", "")), str(body.get("message", "")).strip()
         who = self.actor
+        if kind == "soulnity_topics":
+            what = "review" if body.get("what") == "review" else "carousel"
+            return self.start("Finding topics", lambda o: carousel.topics(o, what))
+        if kind == "soulnity_make":
+            look = str(body.get("look", ""))
+            return self.start("Making your post", lambda o: carousel.make(o, ref, look))
+        if kind == "soulnity_post":
+            return self.start("Posting to Instagram", lambda o: carousel.post(o, ref))
         if kind == "discover":
             def discover(o: Orchestrator) -> str:
                 try:
@@ -257,7 +267,7 @@ class App:
             raise ValueError("You can go back to the script or the recording.")
         if kind == "reedit":
             style = str(body.get("style", ""))
-            if style not in ("black", "visual", "motion"):
+            if style not in framing.STYLES:
                 raise ValueError("Pick a look: black background or with visuals.")
             return self.start("Editing your video", lambda o: o.reedit(ref, actor_id=who, style=style))
         if kind == "reopen":
@@ -347,6 +357,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, self.app.state())
             if url.path == "/api/settings":
                 return self._json(200, self.app.search_settings())
+            if url.path == "/carousel":
+                query = parse_qs(url.query)
+                number = query.get("n", [""])[0]
+                path = carousel.slide_path(self.app.make().settings.data_dir, query.get("id", [""])[0],
+                                           int(number) if number.isdigit() else 0)
+                if not path:
+                    return self._json(404, {"error": "No slide."})
+                extra = {"Content-Disposition": f'attachment; filename="soulnity-{path.name}"'} \
+                    if query.get("download") else None
+                return self._send(200, path.read_bytes(), "image/jpeg", extra)
             if url.path == "/video":
                 query = parse_qs(url.query)
                 return self._video(query.get("id", [""])[0], query.get("download", [""])[0] == "1")
@@ -396,7 +416,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _upload(self, workflow_id: str, name: str, style: str = "black") -> bool:
         """Save your recording (the raw request body), then let Agent 5 edit it."""
-        if style not in ("black", "visual", "motion"):
+        if style not in framing.STYLES:
             raise ValueError("Pick a video style: black background, with visuals or motion graphics.")
         suffix = Path(name).suffix.lower()
         if suffix not in VIDEO_TYPES:

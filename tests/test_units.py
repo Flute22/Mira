@@ -461,3 +461,15 @@ def test_motion_scenes_and_words() -> None:
     assert [s["kind"] for s in plan["scenes"]] == ["title", "source", "talk", "source"]
     assert plan["scenes"][1]["proof"] == card and plan["scenes"][-1]["to"] == 360      # shown after the headline
     assert [(w["text"], w["key"]) for w in plan["words"]] == [("They", False), ("sued", False), ("OpenAI", True)]
+
+
+def test_cinema_scenes_and_captions() -> None:
+    from mira import cinema
+    shots = [{"start": 0, "end": 3, "words": "Four states sued", "kind": "cards", "pictures": ["a.jpg"], "keyword": "sued"},
+             {"start": 3, "end": 6, "words": "Four states again", "kind": "paper", "pictures": ["b.jpg"]},
+             {"start": 6, "end": 9, "words": "no picture here", "kind": "art", "pictures": []}]
+    assert cinema.kinds([{}, {}, {"proof": {"title": "x"}}]) == ["cards", "paper", "source"]
+    plan = cinema.plan([(0.0, 3.0, "Four states sued AI firms.")], shots, 9.0)
+    assert [s["kind"] for s in plan["scenes"]] == ["cards", "paper", "talk"] and plan["scenes"][-1]["to"] == 270
+    assert plan["scenes"][1]["number"] == "4"
+    assert [w["text"] for c in plan["captions"] for w in c["words"] if w["key"]] == ["sued"]

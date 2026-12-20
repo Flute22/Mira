@@ -172,6 +172,7 @@
     <div class="foot">
       <button id="discover" type="button" class="nav">Find new topics</button>
       <button id="own" type="button" class="nav">Make my own topic</button>
+      <button id="soulnity" type="button" class="nav">Soulnity</button>
       <button id="openSettings" type="button" class="nav" aria-controls="settings">Search settings</button>
     </div>
   </aside>
@@ -609,7 +610,7 @@ async function goScript(wf) {
   if (note) act({ kind: "back", to: "script", id: wf.id, message: note });
 }
 function reeditButtons(wf, current) {
-  const names = { black: "Black background", visual: "With visuals", motion: "Motion graphics" };
+  const names = { cinema: "Cinematic", black: "Black background", visual: "With visuals", motion: "Motion graphics" };
   return Object.keys(names).map(s => button((current ? "Edit my last recording: " : "Edit again: ") + names[s], async () => {
     if (await sure("Edit your last recording again with " + names[s].toLowerCase() + "? It takes a few minutes.", "Edit it"))
       act({ kind: "reedit", style: s, id: wf.id });
@@ -623,20 +624,21 @@ function uploader(wf) {
   const drop = el("label", "Choose your recording", "drop");
   drop.append(file);
   // Which look Mira edits this video in. The choice is remembered for next time.
-  let style = localStorage.getItem("mira.style") === "visual" ? "visual" : "black";
-  const looks = el("div", null, "looks");
-  const pick = (value, name, about) => {
+  let style = localStorage.getItem("mira.look") || "cinema";
+  const looks = el("div", null, "looks"), picks = {};
+  const show = () => { for (const [value, b] of Object.entries(picks)) b.setAttribute("aria-pressed", style === value); };
+  for (const [value, name, about] of [
+    ["cinema", "Cinematic", "Warm light on you, a dimmed room, and pictures that follow your words. Takes longest."],
+    ["black", "Black background", "You on clean black, face lit and sharpened, bold captions."],
+    ["visual", "With visuals", "Photos of what you say and proof cards on top, you in your room below."],
+    ["motion", "Motion graphics", "Animated headlines, photos and source pop-ups around your video."]]) {
     const b = el("button", null, "look");
     add(b, el("b", name), el("span", about));
     b.type = "button";
-    b.onclick = () => { style = value; localStorage.setItem("mira.style", value); show(); };
-    return b;
-  };
-  const black = pick("black", "Black background", "You on clean black, face lit and sharpened, bold captions.");
-  const visual = pick("visual", "With visuals", "Photos of what you say and proof cards on top, you in your room below.");
-  const show = () => { black.setAttribute("aria-pressed", style === "black"); visual.setAttribute("aria-pressed", style === "visual"); };
+    b.onclick = () => { style = value; localStorage.setItem("mira.look", value); show(); };
+    picks[value] = b; looks.append(b);
+  }
   show();
-  add(looks, black, visual, pick("motion", "Motion graphics", "Animated headlines, photos and source pop-ups around your video. Takes longest."));
   const send = button("Upload my recording", async () => {
     if (!file.files[0]) return tell("Choose a video first.");
     send.disabled = true; send.textContent = "Uploading… keep this page open";
@@ -722,6 +724,61 @@ function homeView() {
   return page;
 }
 
+let soulLook = "classic";
+function soulnityView() {
+  const s = data.soulnity, page = el("article", null, "page");
+  add(page, el("h1", "Soulnity"),
+      el("p", "Pick a topic. Mira writes it, designs it" + (s.connected ? " and posts it." : "."), "lead"));
+  if (!s.connected) page.append(el("p", "Instagram isn't connected yet, so you download the pictures and post them yourself.", "small muted"));
+  page.append(add(el("div", null, "row"),
+    button("Carousel", () => act({ kind: "soulnity_topics", what: "carousel" }), "main"),
+    button("Book review", () => act({ kind: "soulnity_topics", what: "review" }), "main")));
+  for (const [what, heading] of [["carousel", "Carousel topics"], ["review", "Book review topics"]]) {
+    const topics = s.topics.filter(t => (t.for || "carousel") === what);
+    if (!topics.length) continue;
+    page.append(el("h4", heading));
+    if (what === "carousel") {
+      const looks = el("select");
+      for (const [value, name] of [["classic", "Cream"], ["sage", "Sage"], ["night", "Night"]]) {
+        const o = el("option", name); o.value = value; looks.append(o);
+      }
+      looks.value = soulLook;
+      looks.addEventListener("change", () => { soulLook = looks.value; });
+      page.append(add(el("label", "Colour "), looks));
+    }
+    for (const t of topics) {
+      const box = el("section", null, "topic");
+      add(box, add(el("div", null, "head"), el("strong", t.title), el("span", t.kind + " · " + t.by, "small muted")),
+          el("p", t.why), add(el("div", null, "row"), button("Make this one", async () => {
+            if (await sure(s.connected ? "Make this and post it to Instagram now?" : "Make this post?", "Make it"))
+              act({ kind: "soulnity_make", id: t.id, look: soulLook });
+          })));
+      page.append(box);
+    }
+  }
+  for (const p of [...s.posts].reverse().slice(0, 5)) {
+    const box = el("section", null, "topic"), strip = el("div");
+    strip.style.cssText = "display:flex;gap:8px;overflow-x:auto;margin-top:12px";
+    for (let n = 1; n <= p.slides; n++) {
+      const a = el("a"), img = el("img");
+      img.src = "/carousel?id=" + p.id + "&n=" + n; img.alt = "Slide " + n; img.style.width = "160px";
+      a.href = img.src + "&download=1"; a.title = "Download slide " + n;
+      add(strip, add(a, img));
+    }
+    add(box, el("strong", p.topic),
+        el("p", p.status === "posted" ? "Posted to Instagram." : p.status === "failed" ? p.problem : "Ready. Tap a picture to download it.", "small muted"),
+        strip, isLink(p.link) ? link(p.link, "See the post") : null);
+    const row = el("div", null, "row");
+    row.append(button("Copy caption", () => navigator.clipboard.writeText(p.caption).catch(() => tell(p.caption))));
+    if (s.connected && p.status !== "posted") row.append(button("Post to Instagram", async () => {
+      if (await sure("Post this to Instagram now? If it failed before, check Instagram first.", "Post it"))
+        act({ kind: "soulnity_post", id: p.id });
+    }));
+    page.append(add(box, row));
+  }
+  return page;
+}
+
 // Redraw the topic only when it changed, so a playing video or a chosen file isn't reset.
 function draw() {
   if (!data) return;
@@ -729,10 +786,10 @@ function draw() {
   drawList();
   if (settingsOpen) return;
   const item = items.find(i => i.key === selected);
-  const snapshot = JSON.stringify([busy, selected, item || items.filter(i => i.needs).length]);
+  const snapshot = JSON.stringify([busy, selected, selected === "soulnity" ? data.soulnity : item || items.filter(i => i.needs).length]);
   if (snapshot === last) return;
   last = snapshot;
-  $("view").replaceChildren(item ? topicView(item) : homeView());
+  $("view").replaceChildren(selected === "soulnity" ? soulnityView() : item ? topicView(item) : homeView());
 }
 
 function open(key) {
@@ -809,10 +866,10 @@ async function load() {
       const first = !items.length && !selected;
       items = buildItems();
       let item = items.find(i => i.key === selected);
-      const gone = !!selected && !item;
+      const gone = !!selected && selected !== "soulnity" && !item;
       if (gone) selected = "";
       // Open what needs you: on arrival, and when a step has just finished.
-      if (first || (wasBusy && !busy) || gone) {
+      if (selected !== "soulnity" && (first || (wasBusy && !busy) || gone)) {
         const next = items.find(i => i.needs);
         if (next && !(item && item.needs)) selected = next.key;
       }
@@ -857,6 +914,7 @@ $("login").addEventListener("submit", async event => {
 });
 $("discover").addEventListener("click", discover);
 $("own").addEventListener("click", ownTopic);
+$("soulnity").addEventListener("click", () => open("soulnity"));
 $("home").addEventListener("click", () => { dismissed = ""; open(""); load(); });
 $("switch").addEventListener("change", () => open($("switch").value));
 const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);

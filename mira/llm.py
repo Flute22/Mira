@@ -8,6 +8,7 @@ The API key is sent in a header, never in the URL, and never logged.
 
 from __future__ import annotations
 
+import base64
 import json
 import re
 import time
@@ -78,8 +79,13 @@ class Gemini:
         self._key, self.model, self.timeout = api_key, model, timeout
 
     def generate_json(self, prompt: str, *, temperature: float = 0.4,
-                      schema: dict[str, Any] | None = None) -> tuple[Any, dict[str, int]]:
-        body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                      schema: dict[str, Any] | None = None,
+                      images: list[bytes] | None = None) -> tuple[Any, dict[str, int]]:
+        parts: list[dict[str, Any]] = [{"text": prompt}]
+        for n, raw in enumerate(images or [], 1):          # numbered, so the answer can name them
+            parts += [{"text": f"Picture {n}:"},
+                      {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(raw).decode()}}]
+        body = {"contents": [{"role": "user", "parts": parts}],
                 "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
         if schema:
             body["generationConfig"]["responseSchema"] = schema

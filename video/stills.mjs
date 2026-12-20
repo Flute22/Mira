@@ -18,7 +18,7 @@ try {
     while (next < job.length) {
       const { id, props, output } = job[next++];
       await renderStill({ serveUrl, composition: { ...found[id], props }, inputProps: props, output,
-        imageFormat: "png", puppeteerInstance: browser });
+        imageFormat: output.endsWith(".jpg") ? "jpeg" : "png", puppeteerInstance: browser });
     }
   };
   await Promise.all(Array.from({ length: Math.max(2, Math.floor(os.cpus().length / 3)) }, worker));

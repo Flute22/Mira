@@ -11,7 +11,7 @@ const pop = (f, at, damping = 13) => spring({ frame: f - at, fps: 30, config: { 
 
 const Me = ({ video, x, scale = 1 }) => (
   <OffthreadVideo muted src={staticFile(video)} style={{ width: "100%", height: "100%", objectFit: "cover",
-    objectPosition: `${x}% 50%`, transform: `scale(${scale})`, filter: "saturate(1.08) contrast(1.06)" }} />
+    objectPosition: `${x}% 50%`, transform: `scale(${scale})` }} />
 );
 const Grid = () => (
   <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 40%, #24367a, ${NAVY} 70%)` }}>

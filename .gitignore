@@ -31,3 +31,4 @@ data/backgrounds/
 *.egg-info/
 build/
 data/pictures/
+data/carousels/

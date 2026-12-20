@@ -182,8 +182,8 @@ def load_profile(path: Path) -> dict[str, Any]:
         raise ConfigError("default_hashtags must be a list, like [\"AI\", \"tech\"].")
     for key in ("reel_seconds", "youtube_seconds", "topics_per_day"):
         _positive_int(profile, key)
-    if profile["video_style"] not in ("black", "visual", "motion"):
-        raise ConfigError("video_style must be \"black\", \"visual\" or \"motion\".")
+    if profile["video_style"] not in ("black", "visual", "motion", "cinema"):
+        raise ConfigError("video_style must be \"black\", \"visual\", \"motion\" or \"cinema\".")
     for gate, hours in profile["approval_hours"].items():
         if gate not in ("G1", "G5") or not isinstance(hours, (int, float)) or hours <= 0:
             raise ConfigError("approval_hours takes G1 and G5 with a positive number of hours.")

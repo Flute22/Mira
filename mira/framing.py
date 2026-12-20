@@ -4,6 +4,7 @@ black   you, cut out on a clean black background, face lit and sharpened, word-b
 visual  show the proof: a photo of what you're talking about on top, you in your real room below, the spoken
         word in a label, and a card naming the source when you state a fact
 
+cinema  warm cinema light on you, pictures and pages that follow your words (mira/cinema.py)
 motion  animated headlines, floating photos, source pop-ups and flash cuts around your video
 
 Needs the optional packages mediapipe and opencv-python-headless, two Google model files in data/models, and
@@ -22,9 +23,10 @@ W, H, FPS = 1080, 1920, 30
 HALF = H // 2
 VIDEO_DIR = Path(__file__).resolve().parents[1] / "video"
 MODELS = ("face.tflite", "selfie.tflite")
-STYLES = ("black", "visual", "motion")
+STYLES = ("black", "visual", "motion", "cinema")
 COLOURS = ("#ffe14d", "#7dff5a", "#5ef2ff", "#ff5a5a")     # the highlighted word, one colour per caption line
-TOPS = {"Caption": 1230, "Label": 890, "Proof": 420}        # where each text picture sits on the reel
+TOPS = {"Caption": 330, "Label": 890, "Proof": 420}         # where each text picture sits on the reel
+FULL_LABEL = 330                     # the word goes above your head when you fill the screen
 PROOF_SECONDS = 3.5
 
 
@@ -141,44 +143,13 @@ def plan_motion(cues: list, shots: list[dict], seconds: float) -> dict:
     return {"frames": total, "scenes": scenes, "words": words}
 
 
-def _where_you_are(src: Path, models: Path) -> tuple[float, float]:
-    """(how far left-to-right your face sits, as a percentage to frame the crop on it; the length in seconds)."""
-    import cv2
-    import mediapipe as mp
-    from mediapipe.tasks.python import BaseOptions, vision
-
-    cap = cv2.VideoCapture(str(src))
-    if not cap.isOpened():
-        raise ValueError(f"Can't read the video: {src}")
-    frames, fps = cap.get(cv2.CAP_PROP_FRAME_COUNT), cap.get(cv2.CAP_PROP_FPS) or FPS
-    wide, high = cap.get(cv2.CAP_PROP_FRAME_WIDTH), cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
-    at = []
-    options = vision.FaceDetectorOptions(base_options=BaseOptions(model_asset_buffer=(models / "face.tflite")
-                                                                  .read_bytes()))
-    with vision.FaceDetector.create_from_options(options) as faces:
-        for k in range(1, 6):
-            cap.set(cv2.CAP_PROP_POS_FRAMES, int(frames * k / 6))
-            ok, frame = cap.read()
-            found = ok and faces.detect(mp.Image(image_format=mp.ImageFormat.SRGB,
-                                                 data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))).detections
-            if found:
-                b = max((d.bounding_box for d in found), key=lambda b: b.width)
-                at.append(b.origin_x + b.width / 2)
-    cap.release()
-    centre = sorted(at)[len(at) // 2] if at else wide / 2
-    shown = high * W / H                                        # the width of an upright crop
-    x = 50.0 if wide <= shown else min(max((centre - shown / 2) / (wide - shown), 0), 1) * 100
-    return x, frames / fps
-
-
 def _motion(src: Path, dst: Path, models: Path, cues: list, shots: list[dict]) -> Path:
-    x, seconds = _where_you_are(src, models)
-    plan = plan_motion(cues, shots, seconds)
+    from . import cinema
     with tempfile.TemporaryDirectory(prefix="mira_motion_") as folder:
         work = Path(folder)
         public = work / "public"
         public.mkdir()
-        shutil.copy2(src, public / "you.mp4")
+        plan = plan_motion(cues, shots, cinema.relight(src, public / "you.mp4", models))
         for scene in plan["scenes"]:
             names = []
             for photo in scene["photos"]:
@@ -187,7 +158,7 @@ def _motion(src: Path, dst: Path, models: Path, cues: list, shots: list[dict]) -
             scene["photos"] = names
         job = work / "job.json"
         job.write_text(json.dumps({"publicDir": str(public), "output": str(dst.resolve()),
-                                   "props": {"video": "you.mp4", "x": x, **plan}}), encoding="utf-8")
+                                   "props": {"video": "you.mp4", "x": 50, **plan}}), encoding="utf-8")
         done = subprocess.run([shutil.which("node") or "node", "motion.mjs", str(job)], cwd=VIDEO_DIR,
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         if done.returncode or not dst.is_file():
@@ -216,31 +187,6 @@ def _refine(cv2, np, mask, gray):   # type: ignore[no-untyped-def]
     return cv2.resize(fine, (gray.shape[1], gray.shape[0]))
 
 
-def _room(cv2, np, image, face):   # type: ignore[no-untyped-def]
-    """Keep your real room: a little warmer, darker toward the corners, a little sharper. No cut-out, no glow."""
-    h, w = image.shape[:2]
-    y, x = np.ogrid[0:h // 8, 0:w // 8]
-    fx, fy = face[0] / 8, face[1] / 8
-    far = ((x - fx) / (w / 8)) ** 2 + ((y - fy) / (h / 8)) ** 2
-    shade = cv2.resize(np.clip(1.08 - 0.85 * far, 0.55, 1.08).astype(np.float32), (w, h))
-    image = cv2.multiply(image, cv2.merge([shade * 0.94, shade, shade * 1.06]), dtype=cv2.CV_8U)
-    soft = cv2.GaussianBlur(image, (0, 0), 1.4)
-    return cv2.addWeighted(image, 1.35, soft, -0.35, 0)
-
-
-def _enhance(cv2, np, image, face, lut):   # type: ignore[no-untyped-def]
-    """Light on the face, brighter mid-tones and sharper detail. `face` = (x, y, width) in `image` pixels."""
-    h, w = image.shape[:2]
-    y, x = np.ogrid[0:h // 8, 0:w // 8]
-    fx, fy, fw = (v / 8 for v in face)
-    glow = np.exp(-(((x - fx) / (fw * 1.1)) ** 2 + ((y - fy) / (fw * 1.3)) ** 2)).astype(np.float32)
-    light = cv2.resize(1.0 + 0.30 * glow, (w, h))
-    image = cv2.multiply(image, cv2.merge([light, light, light]), dtype=cv2.CV_8U)
-    image = cv2.LUT(image, lut)
-    soft = cv2.GaussianBlur(image, (0, 0), 1.6)
-    return cv2.addWeighted(image, 1.7, soft, -0.7, 0)         # sharper eyes, hair and beard
-
-
 def frame_person(src: Path, dst: Path, models: Path, style: str = "black", cues: list | None = None,
                  cards: list | None = None) -> Path:
     """Write the finished 1080x1920 reel of `src`, with its sound.
@@ -249,6 +195,9 @@ def frame_person(src: Path, dst: Path, models: Path, style: str = "black", cues:
     """
     if style not in STYLES:
         raise ValueError(f"The video style must be one of: {', '.join(STYLES)}")
+    if style == "cinema":
+        from . import cinema
+        return cinema.render(src, dst, models, cues or [], cards or [])
     if style == "motion":
         return _motion(src, dst, models, cues or [], cards or [])
     with tempfile.TemporaryDirectory(prefix="mira_text_") as folder:
@@ -262,9 +211,7 @@ def _frame(src: Path, dst: Path, models: Path, style: str, words: list, shots: l
     import numpy as np
     from mediapipe.tasks.python import BaseOptions, vision
 
-    v = (np.arange(256) / 255) ** 0.9                     # a little brighter, with more contrast
-    lut = np.clip(255 * (0.65 * v + 0.35 * (0.5 - 0.5 * np.cos(np.pi * v))), 0, 255).astype(np.uint8)
-    rim = np.array([150, 130, 100], np.float32)               # a cool edge light, like a studio back light
+    from . import cinema
 
     def options(cls, name, **more):   # type: ignore[no-untyped-def]
         # model_asset_buffer: MediaPipe can't open Windows paths with spaces or drive letters reliably
@@ -284,7 +231,7 @@ def _frame(src: Path, dst: Path, models: Path, style: str, words: list, shots: l
          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(src), "-map", "0:v", "-map", "1:a?",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac",
          "-shortest", str(dst)], stdin=subprocess.PIPE)
-    seen = face = alpha = None
+    seen = face = alpha = img = None
     stickers: dict[Path, tuple] = {}
     photos: dict[str, object] = {}
     for shot in shots:
@@ -315,34 +262,32 @@ def _frame(src: Path, dst: Path, models: Path, style: str, words: list, shots: l
                 person = people.segment_for_video(image, stamp).confidence_masks[0].numpy_view()
                 person = _refine(cv2, np, person.reshape(high, wide), cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY))
                 alpha = person if alpha is None else cv2.addWeighted(person, 0.7, alpha, 0.3, 0)
-                # head and shoulders: the face about a third of the screen wide, eyes a little above the middle
-                zoom = min(max(W / wide, 400 / max(fw, 1)), 2.0 * 1080 / min(high, wide))
-                ty = max(800 - fy * zoom, 1500 - high * zoom)
-                move = np.float32([[zoom, 0, W / 2 - fx * zoom], [0, zoom, ty]])
-                you = cv2.warpAffine(frame, move, (W, H), flags=cv2.INTER_LINEAR, borderValue=0)
-                you = _enhance(cv2, np, you, (W / 2, fy * zoom + ty, fw * zoom), lut)
+                you, at = cinema.framed(cv2, np, frame, (fx, fy, fw))
+                zoom = at[2] / max(fw, 1)
+                move = np.float32([[zoom, 0, at[0] - fx * zoom], [0, zoom, at[1] - fy * zoom]])
                 mask = cv2.warpAffine(alpha, move, (W, H), borderValue=0)
-                mask = cv2.GaussianBlur(cv2.erode(mask, np.ones((5, 5), np.uint8)), (5, 5), 0)
-                bottom = min(1500, int(high * zoom + ty))         # a soft fade where the picture ends
-                mask[bottom - 160:bottom] *= np.linspace(1, 0, 160, dtype=np.float32)[:, None]
-                mask[bottom:] = 0
-                little = cv2.resize(mask, (270, 480), interpolation=cv2.INTER_AREA)
-                edge = cv2.resize(np.clip(cv2.GaussianBlur(little, (0, 0), 3) - little, 0, 1) * 0.6, (W, H))
+                wall = cv2.cvtColor(you, cv2.COLOR_BGR2HSV).astype(np.float32)
+                wall = np.clip((wall[..., 2] - 55) / 45, 0, 1) * np.clip((115 - wall[..., 1]) / 35, 0, 1)
+                solid = cv2.erode(mask, np.ones((9, 9), np.uint8))
+                band = np.clip(solid - cv2.erode(solid, np.ones((31, 31), np.uint8)), 0, 1)
+                mask = cv2.GaussianBlur((solid * (1 - band * wall)).astype(np.float32), (0, 0), 1.2)
+                you = cinema.light(cv2, np, you, at)
                 out = cv2.blendLinear(you, np.zeros_like(you), mask, 1.0 - mask)
-                out = np.clip(out + edge[..., None] * rim, 0, 255).astype(np.uint8)
             else:
                 t = n / FPS
                 shot = next((s for s in shots if s["start"] <= t < s["end"]), shots[-1] if shots else None)
                 img = photos.get(str(shot["photo"])) if shot and shot.get("photo") else None
                 size = HALF if img is not None else H          # no photo: you fill the screen
-                # you, in your real room, framed around your face
-                ch = int(min(high, max(fw * 2.7, high * 0.45))) if img is not None else high
-                cw = min(wide, int(ch * W / size))
-                ch = int(cw * size / W)
-                x0 = int(min(max(fx - cw / 2, 0), wide - cw))
-                y0 = int(min(max(fy - ch * 0.42, 0), high - ch))
-                panel = cv2.resize(frame[y0:y0 + ch, x0:x0 + cw], (W, size), interpolation=cv2.INTER_CUBIC)
-                panel = _room(cv2, np, panel, ((fx - x0) * W / cw, (fy - y0) * size / ch))
+                if img is None:                                  # no photo: you fill the screen
+                    panel = cinema.portrait(cv2, np, frame, (fx, fy, fw))
+                else:                                            # your whole height below the photo: stays sharp
+                    cw = min(wide, int(high * W / HALF))
+                    ch = int(cw * HALF / W)
+                    x0 = int(min(max(fx - cw / 2, 0), wide - cw))
+                    y0 = high - ch
+                    scale = W / cw
+                    panel = cv2.resize(frame[y0:, x0:x0 + cw], (W, HALF), interpolation=cv2.INTER_LANCZOS4)
+                    panel = cinema.light(cv2, np, panel, ((fx - x0) * scale, (fy - y0) * scale, fw * scale))
                 if img is None:
                     out = panel
                 else:                                          # the photo on top, slowly pushing in
@@ -357,7 +302,8 @@ def _frame(src: Path, dst: Path, models: Path, style: str, words: list, shots: l
             for start, end, path, kind in words:
                 if start <= n < end:
                     box, ink, a, rest = sticker(path)
-                    spot = (slice(TOPS[kind] + box[0].start, TOPS[kind] + box[0].stop), box[1])
+                    y = FULL_LABEL if kind == "Label" and style == "visual" and img is None else TOPS[kind]
+                    spot = (slice(y + box[0].start, y + box[0].stop), box[1])
                     out[spot] = ink if a is None else cv2.blendLinear(ink, out[spot], a, rest)
             encoder.stdin.write(out.tobytes())
             n += 1

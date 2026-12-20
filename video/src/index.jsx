@@ -2,6 +2,8 @@
 import React from "react";
 import { AbsoluteFill, Composition, registerRoot } from "remotion";
 import { Motion } from "./motion";
+import { Cinema } from "./cinema";
+import { Slide, Review } from "./carousel";
 
 const heavy = "'Segoe UI Black', 'Segoe UI', Arial, sans-serif";
 const serif = "Georgia, 'Times New Roman', serif";
@@ -50,6 +52,14 @@ registerRoot(() => (
     <Composition id="Motion" component={Motion} {...base} height={1920}
       calculateMetadata={({ props }) => ({ durationInFrames: props.frames })}
       defaultProps={{ video: "", x: 50, frames: 1, scenes: [], words: [] }} />
+    <Composition id="Cinema" component={Cinema} {...base} height={1920}
+      calculateMetadata={({ props }) => ({ durationInFrames: props.frames })}
+      defaultProps={{ video: "", frames: 1, scenes: [], captions: [] }} />
+    <Composition id="Slide" component={Slide} {...base} height={1350}
+      defaultProps={{ look: "classic", kind: "cover", label: "", heading: "", text: "", image: "", number: 1, total: 1, handle: "" }} />
+    <Composition id="Review" component={Review} {...base} height={1350}
+      defaultProps={{ title: "", author: "", cover: "", tagline: "", idea: "", moods: [], themes: [], review: "",
+        tryThis: "", rating: "", handle: "" }} />
     <Composition id="Caption" component={Caption} {...base} height={300}
       defaultProps={{ text: "", now: 0, colour: "#ffe14d" }} />
     <Composition id="Label" component={Label} {...base} height={140} defaultProps={{ text: "" }} />

@@ -8,6 +8,6 @@ import { selectComposition, renderMedia } from "@remotion/renderer";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const job = JSON.parse(fs.readFileSync(process.argv[2], "utf-8"));
 const serveUrl = await bundle({ entryPoint: path.join(here, "src", "index.jsx"), publicDir: job.publicDir });
-const composition = await selectComposition({ serveUrl, id: "Motion", inputProps: job.props });
+const composition = await selectComposition({ serveUrl, id: job.id || "Motion", inputProps: job.props });
 await renderMedia({ serveUrl, composition, inputProps: job.props, codec: "h264", crf: 20,
   outputLocation: job.output });
