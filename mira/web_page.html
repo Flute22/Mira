@@ -113,6 +113,8 @@
   .made .strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; }
   .made .strip img { width: 108px; }
   .empty { color: var(--muted); padding: 28px 0; }
+  .tick { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 500; }
+  .tick input { width: auto; margin: 0; }
   .today { margin-top: 22px; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .today > .grid { margin-top: 12px; }
   .grid .topic > .small { margin-top: 2px; }
@@ -819,7 +821,7 @@ function homeView() {
   return page;
 }
 
-let soulLook = "auto";
+let soulLook = "auto", alsoMain = false;   // alsoMain: off unless you tick it, every time Mira opens
 // This month's colour, as Mira picks it: December 2026 cream, then sage, then night, in turn.
 function monthLook() {
   const d = new Date(), n = ((d.getFullYear() * 12 + d.getMonth() + 1 - (2026 * 12 + 12)) % 3 + 3) % 3;
@@ -900,6 +902,12 @@ function soulIdeas(s) {
     button("New carousel ideas", () => act({ kind: "soulnity_topics", what: "carousel" }), "main"),
     button("New book review ideas", () => act({ kind: "soulnity_topics", what: "review" })),
     add(el("label", "Show "), kind), add(el("label", "Colour "), looks)));
+  if (s.connected) {
+    const tick = el("input");
+    tick.type = "checkbox"; tick.checked = alsoMain;
+    tick.addEventListener("change", () => { alsoMain = tick.checked; });
+    part.append(add(el("label", null, "small tick"), tick, " Also post to my main account (Khushal Sinhmar)"));
+  }
 
   const topics = s.topics.filter(t => t.for !== "daily" && (soulKind === "all" || (t.for || "carousel") === soulKind)).reverse();   // newest first
   if (!topics.length) return add(part, el("p", "No ideas yet. Ask Mira for some above.", "empty"));
@@ -915,9 +923,9 @@ function soulIdeas(s) {
       if (made === "review" && t.kind !== "book") continue;
       const again = (t.made || []).includes(made);
       row.append(button((again ? "Again: " : "Make ") + name, async () => {
-        if (await sure((s.connected ? "Make this " + name + " and post it to Instagram now?" : "Make this " + name + "?")
-          + " Mira checks every line against a trusted source first and cuts anything it can't check.", "Make it"))
-          act({ kind: "soulnity_make", id: t.id, what: made, look: soulLook });
+        const to = s.connected ? (alsoMain ? " and post it to Soulnity and your main account now?" : " and post it to Soulnity now?") : "?";
+      if (await sure("Make this " + name + to + " Mira checks every line against a trusted source first and cuts anything it can't check.", "Make it"))
+          act({ kind: "soulnity_make", id: t.id, what: made, look: soulLook, also_main: s.connected && alsoMain });
       }, made === (t.for || "carousel") ? "main" : ""));
     }
     grid.append(add(box, row));
@@ -943,6 +951,8 @@ function soulMade(s) {
     add(box, add(el("div", null, "head"), el("strong", p.topic), el("span", state[0], state[1])), strip);
     if (p.checked) box.append(el("p", "✓ " + p.checked, "small muted"));
     if (p.status === "failed") box.append(el("p", p.problem, "small muted"));
+    if (p.main_status === "posted") box.append(el("p", "Also on your main account.", "small muted"));
+    if (p.main_status === "failed") box.append(el("p", "Main account: " + p.main_problem, "small muted"));
     if (isLink(p.link)) box.append(link(p.link, "See the post"));
     const row = el("div", null, "row");
     const all = el("a", p.slides > 1 ? "Download all " + p.slides + " pictures" : "Download picture", "btn main");
@@ -952,6 +962,10 @@ function soulMade(s) {
     if (s.connected && p.status !== "posted") row.append(button("Post to Instagram", async () => {
       if (await sure("Post this to Instagram now? If it failed before, check Instagram first.", "Post it"))
         act({ kind: "soulnity_post", id: p.id });
+    }));
+    if (s.connected && s.main_ready && p.main_status !== "posted") row.append(button("Post to my main account too", async () => {
+      if (await sure("Post this same piece to your main account (Khushal Sinhmar) too?", "Post it"))
+        act({ kind: "soulnity_post_main", id: p.id });
     }));
     part.append(add(box, row));
   }

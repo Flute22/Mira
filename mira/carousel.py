@@ -162,6 +162,18 @@ def problem(env: dict[str, str]) -> str:
     return ""
 
 
+MAIN = "IG_USER_ID"                       # your main account: only when you choose "also post to my main account"
+
+
+def main_problem(env: dict[str, str]) -> str:
+    """Why a Soulnity piece can't also go to your main account, or "" when it can."""
+    if problem(env):
+        return problem(env)
+    if not (env.get(MAIN) or "").strip():
+        return f"Add {MAIN} (your main account) to .env, then restart Mira."
+    return ""
+
+
 def connected(env: dict[str, str]) -> bool:
     return not problem(env)
 
@@ -334,7 +346,8 @@ def draw(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None
 
 
 def make(o: Any, topic_id: str, look: str = "classic", painter: Callable[..., None] = draw,
-         facts: Callable[[str, str], dict[str, str]] = book_facts, what_to_make: str = "") -> str:
+         facts: Callable[[str, str], dict[str, str]] = book_facts, what_to_make: str = "",
+         also_main: bool = False) -> str:
     """A topic stays in the list after use, so a book can become both a carousel and a review."""
     data_dir = o.settings.data_dir
     state = load(data_dir)
@@ -412,10 +425,14 @@ def make(o: Any, topic_id: str, look: str = "classic", painter: Callable[..., No
     _save(data_dir, state)
     if not connected(o.env):
         return "Your post is ready. Instagram isn't connected yet, so download it and post it yourself."
-    return post(o, post_id)
+    said = post(o, post_id)
+    return said + (" " + post(o, post_id, to="main") if also_main else "")
 
 
-def post(o: Any, post_id: str, send: Callable[..., str] | None = None) -> str:
+def post(o: Any, post_id: str, send: Callable[..., str] | None = None, to: str = "soulnity") -> str:
+    """Post to the Soulnity account, or (to="main", only when you choose it) the same piece to your main one."""
+    if to == "main":
+        return _post_main(o, post_id, send)
     data_dir = o.settings.data_dir
     state = load(data_dir)
     item = next((p for p in state["posts"] if p["id"] == post_id), None)
@@ -434,14 +451,39 @@ def post(o: Any, post_id: str, send: Callable[..., str] | None = None) -> str:
     return "Posted to Instagram."
 
 
+def _post_main(o: Any, post_id: str, send: Callable[..., str] | None = None) -> str:
+    data_dir = o.settings.data_dir
+    state = load(data_dir)
+    item = next((p for p in state["posts"] if p["id"] == post_id), None)
+    if not item or item.get("main_status") == "posted":
+        raise ValueError("There is nothing to post to your main account.")
+    if main_problem(o.env):
+        raise ValueError(main_problem(o.env))
+    files = [folder(data_dir) / post_id / f"{i:02d}.jpg" for i in range(1, item["slides"] + 1)]
+    try:
+        link = (send or publish)(files, item["caption"], o.env, account=MAIN)
+        item.update(main_link=link, main_status="posted", main_problem="")
+    except (ClassifiedError, ValueError, KeyError, OSError) as exc:
+        item.update(main_status="failed", main_problem=str(exc)[:300])
+        _save(data_dir, state)
+        raise ValueError("It didn't go out on your main account. Check Instagram before trying again. "
+                         + item["main_problem"]) from exc
+    _save(data_dir, state)
+    return "Posted to your main account too."
+
+
 def publish(files: list[Path], caption: str, env: dict[str, str],
-            call: Callable[..., bytes] = request, sleep: Callable[[float], None] = time.sleep) -> str:
+            call: Callable[..., bytes] = request, sleep: Callable[[float], None] = time.sleep,
+            account: str = ACCOUNT) -> str:
     """Official Graph API carousel, to the Soulnity account only. Returns the post's link. The publish step is
     never retried by itself."""
-    if problem(env):                           # never fall back to the main account
-        raise ValueError(problem(env))
+    if account not in (ACCOUNT, MAIN):
+        raise ValueError("Unknown account.")
+    why = problem(env) if account == ACCOUNT else main_problem(env)
+    if why:                                    # never fall back to the other account
+        raise ValueError(why)
     base = f"https://graph.facebook.com/{env.get('IG_GRAPH_VERSION') or 'v26.0'}"
-    ig, page = env[ACCOUNT].strip(), env["FB_PAGE_ID"].strip()
+    ig, page = env[account].strip(), env["FB_PAGE_ID"].strip()
     auth = {"Authorization": f"Bearer {env['IG_ACCESS_TOKEN'].strip()}"}
 
     def api(path: str, headers: dict[str, str], **kw: Any) -> dict[str, Any]:

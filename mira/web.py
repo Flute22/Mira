@@ -161,7 +161,8 @@ class App:
         closed = [{"id": wf["workflow_id"], "subject": wf["subject"]} for wf in o.workflows(True)
                   if o.closed_by_you(wf["workflow_id"])]
         soulnity = {**carousel.load(o.settings.data_dir), "connected": carousel.connected(o.env),
-                    "problem": carousel.problem(o.env), "handle": (o.env.get("SOULNITY_HANDLE") or "").strip()}
+                    "problem": carousel.problem(o.env),
+                    "main_ready": not carousel.main_problem(o.env), "handle": (o.env.get("SOULNITY_HANDLE") or "").strip()}
         return {"job": job, "soulnity": soulnity, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending]}
 
     def _approval(self, o: Orchestrator, a: dict[str, Any]) -> dict[str, Any]:
@@ -242,11 +243,15 @@ class App:
         if kind == "soulnity_make":
             look = str(body.get("look", ""))
             made = "review" if body.get("what") == "review" else "carousel"
-            return self.start("Making your post", lambda o: carousel.make(o, ref, look, what_to_make=made))
+            main = body.get("also_main") is True
+            return self.start("Making your post", lambda o: carousel.make(o, ref, look, what_to_make=made,
+                                                                           also_main=main))
         if kind == "soulnity_pick":
             return self.start("Making today's book", lambda o: soulnity_daily.choose(o, ref))
         if kind == "soulnity_post":
             return self.start("Posting to Instagram", lambda o: carousel.post(o, ref))
+        if kind == "soulnity_post_main":
+            return self.start("Posting to your main account", lambda o: carousel.post(o, ref, to="main"))
         if kind == "discover":
             def discover(o: Orchestrator) -> str:
                 try:

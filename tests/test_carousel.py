@@ -166,3 +166,39 @@ def test_nothing_is_made_without_a_source_to_check_against(tmp_path: Path) -> No
     else:
         raise AssertionError("made a post with nothing to check it against")
     assert carousel.load(tmp_path)["posts"] == []
+
+
+def test_main_account_only_when_you_choose_it(tmp_path: Path) -> None:
+    sent: list[str] = []
+
+    def send(files: list[Path], caption: str, env: dict[str, str], account: str = carousel.ACCOUNT) -> str:
+        sent.append(account)
+        return "https://instagram.com/p/" + account
+
+    wiki = "Deep Work is a book by Cal Newport. " * 30
+    env = {"IG_USER_ID": "main", "IG_USER_ID_2": "soul", "IG_ACCESS_TOKEN": "t", "FB_PAGE_ID": "page"}
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key=""), env=env, gateway=Gateway(),
+                        fetch=lambda url: wiki)
+    carousel.topics(o, "carousel", articles=lambda: [])
+    book = carousel.load(tmp_path)["topics"][0]
+    real = carousel.publish
+    carousel.publish = send                     # type: ignore[assignment]
+    try:
+        carousel.make(o, book["id"], painter=_painter)                   # Soulnity only, by default
+        assert sent == ["IG_USER_ID_2"]
+        carousel.make(o, book["id"], painter=_painter, also_main=True)   # both, when you choose it
+        assert sent == ["IG_USER_ID_2", "IG_USER_ID_2", "IG_USER_ID"]
+        first = carousel.load(tmp_path)["posts"][0]
+        assert carousel.post(o, first["id"], to="main") == "Posted to your main account too."
+        post = carousel.load(tmp_path)["posts"][0]
+        assert (post["status"], post["main_status"]) == ("posted", "posted")
+    finally:
+        carousel.publish = real                 # type: ignore[assignment]
+    o.env = {k: v for k, v in env.items() if k != "IG_USER_ID"}
+    assert "IG_USER_ID" in carousel.main_problem(o.env)
+    try:
+        carousel.publish([tmp_path / "x.jpg"], "hi", o.env, call=lambda *a, **k: b"{}", account=carousel.MAIN)
+    except ValueError as exc:
+        assert "IG_USER_ID" in str(exc)
+    else:
+        raise AssertionError("posted without the main account's ID")
