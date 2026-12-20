@@ -5,8 +5,11 @@ You pick a topic; Mira writes it, designs it and posts it.
     make(o, id)      write -> design -> post. Nothing else is asked of you.
     post(o, id)      try the Instagram post again
 
+Soulnity posts go only to the Soulnity Instagram account (IG_USER_ID_2), never to your main account
+(IG_USER_ID). If IG_USER_ID_2 is missing, or is the same as the main one, nothing is posted.
+
 Instagram takes carousel pictures only from a public web address, so each slide is first put on your Facebook
-Page as an unpublished photo. That needs IG_USER_ID, IG_ACCESS_TOKEN and FB_PAGE_ID in .env; without them the
+Page as an unpublished photo. That needs IG_USER_ID_2, IG_ACCESS_TOKEN and FB_PAGE_ID in .env; without them the
 slides are kept for you to upload yourself.
 """
 
@@ -33,7 +36,8 @@ from .util import now
 
 log = logging.getLogger("mira.carousel")
 VIDEO_DIR = Path(__file__).resolve().parent.parent / "video"
-KEYS = ("IG_USER_ID", "IG_ACCESS_TOKEN", "FB_PAGE_ID")
+ACCOUNT = "IG_USER_ID_2"                 # the Soulnity Instagram account; IG_USER_ID is your main one
+KEYS = (ACCOUNT, "IG_ACCESS_TOKEN", "FB_PAGE_ID")
 LOOKS = ("classic", "sage", "night")
 
 TOPICS = Prompt("carousel.topics", "1", "pick carousel topics", """You plan an Instagram page that posts short
@@ -92,8 +96,19 @@ def _save(data_dir: Path, state: dict[str, Any]) -> None:
     tmp.replace(folder(data_dir) / "state.json")
 
 
+def problem(env: dict[str, str]) -> str:
+    """Why Soulnity can't post to its own account, or "" when it can."""
+    missing = [k for k in KEYS if not (env.get(k) or "").strip()]
+    if missing:
+        return "Add " + ", ".join(missing) + " to .env, then restart Mira."
+    if env[ACCOUNT].strip() == (env.get("IG_USER_ID") or "").strip():
+        return (f"{ACCOUNT} is the same as IG_USER_ID, your main account. Soulnity must post to its own "
+                f"account: put the Soulnity account's ID in {ACCOUNT}.")
+    return ""
+
+
 def connected(env: dict[str, str]) -> bool:
-    return all((env.get(k) or "").strip() for k in KEYS)
+    return not problem(env)
 
 
 def slide_path(data_dir: Path, post_id: str, number: int) -> Path | None:
@@ -315,8 +330,8 @@ def post(o: Any, post_id: str, send: Callable[..., str] | None = None) -> str:
     item = next((p for p in state["posts"] if p["id"] == post_id), None)
     if not item or item["status"] == "posted":
         raise ValueError("There is nothing to post.")
-    if not connected(o.env):
-        raise ValueError("Add " + ", ".join(KEYS) + " to .env, then restart Mira.")
+    if problem(o.env):
+        raise ValueError(problem(o.env))
     files = [folder(data_dir) / post_id / f"{i:02d}.jpg" for i in range(1, item["slides"] + 1)]
     try:
         item.update(link=(send or publish)(files, item["caption"], o.env), status="posted", problem="")
@@ -330,9 +345,12 @@ def post(o: Any, post_id: str, send: Callable[..., str] | None = None) -> str:
 
 def publish(files: list[Path], caption: str, env: dict[str, str],
             call: Callable[..., bytes] = request, sleep: Callable[[float], None] = time.sleep) -> str:
-    """Official Graph API carousel. Returns the post's link. The publish step is never retried by itself."""
+    """Official Graph API carousel, to the Soulnity account only. Returns the post's link. The publish step is
+    never retried by itself."""
+    if problem(env):                           # never fall back to the main account
+        raise ValueError(problem(env))
     base = f"https://graph.facebook.com/{env.get('IG_GRAPH_VERSION') or 'v26.0'}"
-    ig, page = env["IG_USER_ID"].strip(), env["FB_PAGE_ID"].strip()
+    ig, page = env[ACCOUNT].strip(), env["FB_PAGE_ID"].strip()
     auth = {"Authorization": f"Bearer {env['IG_ACCESS_TOKEN'].strip()}"}
     page_auth = {"Authorization": f"Bearer {(env.get('FB_PAGE_TOKEN') or env['IG_ACCESS_TOKEN']).strip()}"}
 

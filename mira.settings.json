@@ -19,10 +19,10 @@
     "instagram"
   ],
   "accounts": {
-    "instagram": "personal AI account",
+    "instagram": "Khushal Sinhmar",
     "youtube": "main channel"
   },
-  "publish_mode": "manual",
+  "publish_mode": "api",
   "sources": [
     "google_news",
     "official_blogs",

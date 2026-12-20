@@ -775,7 +775,8 @@ function soulnityView() {
   const s = data.soulnity, page = el("article", null, "page");
   add(page, el("h1", "Soulnity"),
       el("p", "Pick a topic. Mira writes it, designs it" + (s.connected ? " and posts it." : "."), "lead"));
-  if (!s.connected) page.append(el("p", "Instagram isn't connected yet, so you download the pictures and post them yourself.", "small muted"));
+  page.append(el("p", "Posts to: the Soulnity Instagram account" + (s.handle ? " (" + s.handle + ")" : "") + " only, never your main account.", "small"));
+  if (!s.connected) page.append(el("p", "Not connected yet, so you download the pictures and post them yourself. " + (s.problem || ""), "small muted"));
   page.append(add(el("div", null, "row"),
     button("Carousel", () => act({ kind: "soulnity_topics", what: "carousel" }), "main"),
     button("Book review", () => act({ kind: "soulnity_topics", what: "review" }), "main")));

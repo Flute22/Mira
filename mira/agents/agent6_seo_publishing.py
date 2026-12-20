@@ -11,7 +11,8 @@ keep metric definitions and feed your learning review (gate G6); they never
 change scoring on their own.
 
 Secrets only from environment variables / GitHub Secrets:
-  Instagram: IG_USER_ID, IG_ACCESS_TOKEN (Facebook Login for Business), optional IG_GRAPH_VERSION
+  Instagram: IG_USER_ID (your main account only), IG_ACCESS_TOKEN (Facebook Login for Business), optional
+  IG_GRAPH_VERSION. IG_USER_ID_2 is the Soulnity account and is never used here.
   YouTube:   YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN
 """
 
@@ -473,7 +474,11 @@ def _ig(env: dict[str, str]) -> tuple[str, str, str]:
     version = env.get("IG_GRAPH_VERSION", "v26.0")
     if not re.fullmatch(r"v\d+\.\d+", version):
         raise PublishError(FailureClass.VALIDATION, "IG_GRAPH_VERSION must look like v26.0")
-    return _env(env, "IG_USER_ID"), _env(env, "IG_ACCESS_TOKEN"), version
+    main = _env(env, "IG_USER_ID")              # your main account only; IG_USER_ID_2 is Soulnity's
+    if main == (env.get("IG_USER_ID_2") or "").strip():
+        raise PublishError(FailureClass.VALIDATION, "IG_USER_ID is the same as IG_USER_ID_2, the Soulnity "
+                           "account. Put your main account's ID in IG_USER_ID.")
+    return main, _env(env, "IG_ACCESS_TOKEN"), version
 
 
 def upload_instagram(video: Path, content: dict[str, Any], env: dict[str, str], note: Callable,

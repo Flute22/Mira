@@ -510,3 +510,14 @@ def test_video_note_times_map_back_to_the_recording() -> None:
     assert video_notes.to_source([{"from": 2.0, "to": 4.0}], timeline) == [["a", 4.0, 5.0], ["a", 8.0, 9.0]]
     assert video_notes.cut([(0.0, 5.0), (8.0, 11.0)], [(4.0, 5.0), (8.0, 9.0)]) == [(0.0, 4.0), (9.0, 11.0)]
     assert "1.0-2.5: hello there" in video_notes.subtitles("1\n00:00:01,000 --> 00:00:02,500\nhello there\n")
+
+
+def test_main_reels_go_only_to_the_main_account() -> None:
+    import pytest
+    from mira.agents import agent6_seo_publishing as a6
+    env = {"IG_USER_ID": "main", "IG_USER_ID_2": "soul", "IG_ACCESS_TOKEN": "t"}
+    assert a6._ig(env)[0] == "main"
+    with pytest.raises(a6.PublishError, match="IG_USER_ID is not set"):
+        a6._ig({"IG_USER_ID_2": "soul", "IG_ACCESS_TOKEN": "t"})       # never falls back to Soulnity
+    with pytest.raises(a6.PublishError, match="same as IG_USER_ID_2"):
+        a6._ig({**env, "IG_USER_ID": "soul"})

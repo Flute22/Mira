@@ -50,7 +50,7 @@ def test_pick_a_topic_and_the_rest_happens(tmp_path: Path) -> None:
     carousel.make(o, review["id"], painter=painter, facts=lambda *a: {"cover": "", "rating": ""})
     assert carousel.load(tmp_path)["posts"][-1]["slides"] == 1
 
-    o.env = {k: "1" for k in carousel.KEYS}
+    o.env = {k: "1" for k in carousel.KEYS} | {"IG_USER_ID": "main"}
     assert carousel.post(o, post["id"], send=lambda *a: "https://instagram.com/p/x") == "Posted to Instagram."
     assert carousel.load(tmp_path)["posts"][0]["status"] == "posted"
 
@@ -66,6 +66,27 @@ def test_publish_sends_each_slide_then_the_carousel(tmp_path: Path) -> None:
         return json.dumps({"id": str(len(calls)), "images": [{"source": "https://cdn/x.jpg"}],
                            "status_code": "FINISHED", "permalink": "https://instagram.com/p/y"}).encode()
 
-    env = {"IG_USER_ID": "ig", "FB_PAGE_ID": "page", "IG_ACCESS_TOKEN": "t"}
+    env = {"IG_USER_ID": "main", "IG_USER_ID_2": "ig", "FB_PAGE_ID": "page", "IG_ACCESS_TOKEN": "t"}
     assert carousel.publish(files, "hi", env, call=call) == "https://instagram.com/p/y"
     assert calls.count("page/photos") == 2 and calls.count("ig/media") == 3 and "ig/media_publish" in calls
+
+
+def test_soulnity_never_posts_to_the_main_account(tmp_path: Path) -> None:
+    sent: list[str] = []
+
+    def call(url: str, **kw: Any) -> bytes:
+        sent.append(url)
+        return b"{}"
+
+    files = [tmp_path / "01.jpg"]
+    files[0].write_bytes(b"jpg")
+    main_only = {"IG_USER_ID": "main", "IG_ACCESS_TOKEN": "t", "FB_PAGE_ID": "page"}
+    for env, why in ((main_only, "IG_USER_ID_2"), ({**main_only, "IG_USER_ID_2": "main"}, "same as IG_USER_ID")):
+        assert not carousel.connected(env) and why in carousel.problem(env)
+        try:
+            carousel.publish(files, "hi", env, call=call)
+        except ValueError as exc:
+            assert why in str(exc)
+        else:
+            raise AssertionError("posted without the Soulnity account")
+    assert sent == []                          # nothing was sent anywhere

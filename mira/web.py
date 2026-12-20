@@ -139,7 +139,8 @@ class App:
             job["seconds"] = round(time.monotonic() - self.began)
         closed = [{"id": wf["workflow_id"], "subject": wf["subject"]} for wf in o.workflows(True)
                   if o.closed_by_you(wf["workflow_id"])]
-        soulnity = {**carousel.load(o.settings.data_dir), "connected": carousel.connected(o.env)}
+        soulnity = {**carousel.load(o.settings.data_dir), "connected": carousel.connected(o.env),
+                    "problem": carousel.problem(o.env), "handle": (o.env.get("SOULNITY_HANDLE") or "").strip()}
         return {"job": job, "soulnity": soulnity, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending]}
 
     def _approval(self, o: Orchestrator, a: dict[str, Any]) -> dict[str, Any]:
