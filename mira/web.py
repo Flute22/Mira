@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import carousel, framing
+from . import carousel, framing, soulnity_daily
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -107,6 +107,27 @@ class App:
 
         threading.Thread(target=run, daemon=True).start()
         return True
+
+    def daily(self, every: float = 60.0) -> None:
+        """Soulnity's daily timer: 9 AM picks, then Mira's top pick at 11 AM. Runs while Mira is open."""
+        def loop() -> None:
+            tried: dict[str, float] = {}
+            while True:
+                time.sleep(every)
+                try:
+                    o = self.make()
+                    step = soulnity_daily.due(o)
+                    if step and time.monotonic() - tried.get(step, -1e9) < 1800:
+                        continue                        # failed lately: try again in half an hour, not every minute
+                    if step:
+                        tried[step] = time.monotonic()
+                    if step == "picks":
+                        self.start("Finding today's books", soulnity_daily.suggest)
+                    elif step == "post":
+                        self.start("Posting today's book", lambda o: soulnity_daily.choose(o, by="Mira"))
+                except Exception as exc:  # noqa: BLE001 - try again next minute
+                    log.warning("Daily Soulnity check failed: %s", exc)
+        threading.Thread(target=loop, daemon=True).start()
 
     # ---- reading
 
@@ -222,6 +243,8 @@ class App:
             look = str(body.get("look", ""))
             made = "review" if body.get("what") == "review" else "carousel"
             return self.start("Making your post", lambda o: carousel.make(o, ref, look, what_to_make=made))
+        if kind == "soulnity_pick":
+            return self.start("Making today's book", lambda o: soulnity_daily.choose(o, ref))
         if kind == "soulnity_post":
             return self.start("Posting to Instagram", lambda o: carousel.post(o, ref))
         if kind == "discover":
@@ -541,6 +564,7 @@ def main() -> int:
     except OSError as exc:
         print(f"Could not start on port {PORT} ({exc}). Is Mira already running?")
         return 1
+    app.daily()
     print("Mira is running. Keep this window open; close it to stop.\n")
     print(f"  On this laptop: http://localhost:{PORT}")
     for ip in home_addresses():

@@ -88,7 +88,34 @@
   .foot { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 8px; }
   .foot .nav { color: var(--muted); }
   .foot .nav:hover:not(:disabled) { color: var(--text); }
+  body.soul .foot { display: none; }
   #switch { display: none; }
+  .accounts { display: flex; gap: 4px; padding: 4px; margin: 2px 0 8px; background: var(--hover); border-radius: 12px; }
+  .accounts button { flex: 1; min-height: 32px; padding: 4px 8px; font-size: 13px; border: 0; background: transparent;
+                     box-shadow: none; border-radius: 9px; color: var(--muted); }
+  .accounts button[aria-pressed="true"] { background: var(--card); color: var(--text); font-weight: 650; box-shadow: var(--shadow); }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin: 26px 0 4px; }
+  .tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none;
+                 padding: 8px 2px; min-height: 0; color: var(--muted); font-weight: 600; }
+  .tabs button:hover:not(:disabled) { background: transparent; color: var(--text); }
+  .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .tabs small { font-weight: 500; margin-left: 4px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 18px; }
+  .tools label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; font-size: 13.5px; color: var(--muted); }
+  .tools select { width: auto; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+  .grid .topic { margin: 0; padding: 18px 20px; display: flex; flex-direction: column; }
+  .grid .topic strong { font-size: 16.5px; margin-top: 8px; }
+  .grid .topic p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+                   font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+  .grid .topic .row { margin-top: auto; padding-top: 14px; }
+  .grid .topic .row button { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+  .made .strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; }
+  .made .strip img { width: 108px; }
+  .empty { color: var(--muted); padding: 28px 0; }
+  .today { margin-top: 22px; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .today > .grid { margin-top: 12px; }
+  .grid .topic > .small { margin-top: 2px; }
 
   main { min-width: 0; }
   #job { display: flex; gap: 12px; align-items: flex-start; padding: 13px 64px;
@@ -184,7 +211,9 @@
             flex-direction: row; flex-wrap: wrap; align-items: center; }
     .brand { padding: 4px 0; margin-right: auto; }
     #list { display: none; }
+    .accounts { order: 2; flex-basis: 100%; }
     #switch { display: block; order: 3; flex-basis: 100%; }
+    body.soul #switch { display: none; }
     .foot { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; }
     .foot .nav { width: auto; font-size: 13px; }
     #job, .steps { padding-left: 20px; padding-right: 20px; }
@@ -211,12 +240,15 @@
 <div id="app" hidden>
   <aside>
     <button id="home" type="button" class="brand">Mira</button>
+    <div class="accounts" role="group" aria-label="Account">
+      <button id="acMain" type="button">Khushal Sinhmar</button>
+      <button id="acSoul" type="button">Soulnity</button>
+    </div>
     <nav id="list" aria-label="Your topics"></nav>
     <select id="switch" aria-label="Choose a topic"></select>
     <div class="foot">
       <button id="discover" type="button" class="nav">Find new topics</button>
       <button id="own" type="button" class="nav">Make my own topic</button>
-      <button id="soulnity" type="button" class="nav">Soulnity</button>
       <button id="openSettings" type="button" class="nav" aria-controls="settings">Search settings</button>
     </div>
   </aside>
@@ -556,6 +588,23 @@ function buildItems() {
 let closedOpen = false;
 
 function drawList() {
+  const soul = selected === "soulnity";
+  document.body.classList.toggle("soul", soul);
+  $("acMain").setAttribute("aria-pressed", !soul);
+  $("acSoul").setAttribute("aria-pressed", soul);
+  if (soul) {
+    const s = data.soulnity, nav = [el("div", "Soulnity", "label")];
+    for (const [key, name, count] of [["ideas", "Ideas", s.topics.length], ["made", "Made", s.posts.length]]) {
+      const b = el("button", null, "nav");
+      b.type = "button";
+      b.setAttribute("aria-current", soulTab === key);
+      add(b, add(el("span"), name, el("small", count + (key === "ideas" ? " ideas" : " made"))));
+      b.addEventListener("click", () => { soulTab = key; last = ""; draw(); });
+      nav.push(b);
+    }
+    $("list").replaceChildren(...nav);
+    return;
+  }
   const nav = [], picker = $("switch");
   picker.replaceChildren();
   if (!selected) picker.append(new Option(items.length ? "Choose a topic" : "No topics yet", ""));
@@ -770,58 +819,131 @@ function homeView() {
   return page;
 }
 
-let soulLook = "classic";
+let soulLook = "auto";
+// This month's colour, as Mira picks it: December 2026 cream, then sage, then night, in turn.
+function monthLook() {
+  const d = new Date(), n = ((d.getFullYear() * 12 + d.getMonth() + 1 - (2026 * 12 + 12)) % 3 + 3) % 3;
+  return ["Cream", "Sage", "Night"][n];
+}
+let soulTab = "ideas", soulKind = "all", soulMore = false, soulPosts = -1;
+const KINDS = [["all", "All"], ["carousel", "Carousels"], ["review", "Book reviews"]];
+
 function soulnityView() {
   const s = data.soulnity, page = el("article", null, "page");
+  // Something new was made: show it.
+  if (soulPosts >= 0 && s.posts.length > soulPosts) soulTab = "made";
+  soulPosts = s.posts.length;
   add(page, el("h1", "Soulnity"),
-      el("p", "Pick a topic. Mira writes it, designs it" + (s.connected ? " and posts it." : "."), "lead"));
-  page.append(el("p", "Posts to: the Soulnity Instagram account" + (s.handle ? " (" + s.handle + ")" : "") + " only, never your main account.", "small"));
+      el("p", "Posts only to the Soulnity Instagram account" + (s.handle ? " (" + s.handle + ")" : "") + ", never your main one.", "lead"));
   if (!s.connected) page.append(el("p", "Not connected yet, so you download the pictures and post them yourself. " + (s.problem || ""), "small muted"));
-  page.append(add(el("div", null, "row"),
-    button("Carousel", () => act({ kind: "soulnity_topics", what: "carousel" }), "main"),
-    button("Book review", () => act({ kind: "soulnity_topics", what: "review" }), "main")));
-  for (const [what, heading] of [["carousel", "Carousel topics"], ["review", "Book review topics"]]) {
-    const topics = s.topics.filter(t => (t.for || "carousel") === what);
-    if (!topics.length) continue;
-    page.append(el("h4", heading));
-    {
-      const looks = el("select");
-      for (const [value, name] of [["classic", "Cream"], ["sage", "Sage"], ["night", "Night"]]) {
-        const o = el("option", name); o.value = value; looks.append(o);
-      }
-      looks.value = soulLook;
-      looks.addEventListener("change", () => { soulLook = looks.value; });
-      page.append(add(el("label", "Carousel colour "), looks));
-    }
-    for (const t of topics) {
-      const box = el("section", null, "topic");
-      add(box, add(el("div", null, "head"), el("strong", t.title), el("span", t.kind + " · " + t.by, "small muted")),
-          el("p", t.why));
-      const row = el("div", null, "row");
-      for (const [made, name] of [["carousel", "carousel"], ["review", "book review"]]) {
-        if (made === "review" && t.kind !== "book") continue;
-        const again = (t.made || []).includes(made);
-        row.append(button("Make " + name + (again ? " again" : ""), async () => {
-          if (await sure(s.connected ? "Make this " + name + " and post it to Instagram now?" : "Make this " + name + "?", "Make it"))
-            act({ kind: "soulnity_make", id: t.id, what: made, look: soulLook });
-        }, made === what ? "main" : ""));
-      }
-      box.append(row);
-      page.append(box);
-    }
+
+  const tabs = el("div", null, "tabs");
+  tabs.setAttribute("role", "tablist");
+  for (const [key, name, count] of [["ideas", "Ideas", s.topics.length], ["made", "Made", s.posts.length]]) {
+    const b = add(el("button", name), el("small", String(count)));
+    b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", soulTab === key);
+    b.addEventListener("click", () => { soulTab = key; last = ""; draw(); });
+    tabs.append(b);
   }
-  for (const p of [...s.posts].reverse().slice(0, 5)) {
-    const box = el("section", null, "topic"), strip = el("div");
-    strip.style.cssText = "display:flex;gap:8px;overflow-x:auto;margin-top:12px";
+  const day = soulToday(s);
+  if (day) page.append(day);
+  page.append(tabs);
+  page.append(soulTab === "made" ? soulMade(s) : soulIdeas(s));
+  return page;
+}
+
+// Today's book: three picks at 9 AM; yours makes a review and a carousel. No pick by 11 AM: Mira uses its top pick.
+function soulToday(s) {
+  const d = s.daily, today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);   // India date
+  const box = el("section", null, "topic today");
+  if (!d || d.date !== today)
+    return add(box, el("strong", "Today's book"), el("p", "At 9 AM Mira suggests 3 books. Pick one and it makes a review and a matching carousel of it, checks every fact, and posts both. No pick by 11 AM: Mira posts its top pick. Mira must be running then.", "small muted"));
+  const picks = d.picks.map(id => s.topics.find(t => t.id === id)).filter(Boolean);
+  if (d.status === "waiting") {
+    const late = new Date(Math.max(new Date(d.date + "T11:00:00+05:30"), new Date(d.shown_at).getTime() + 2 * 3600000));
+    add(box, el("strong", "Pick today's book"),
+        el("p", "Pick one by " + late.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ", or Mira posts its top pick (the first one).", "small muted"));
+    const grid = el("div", null, "grid");
+    picks.forEach((t, i) => {
+      const card = el("section", null, "topic");
+      add(card, add(el("div"), i === 0 ? el("span", "Top pick", "chip ok") : null), el("strong", t.title),
+          el("span", t.by, "small muted"), el("p", t.why),
+          add(el("div", null, "row"), button("Pick this", async () => {
+            if (await sure("Make a review and a carousel of " + t.title + (s.connected ? " and post both?" : "?") + " Every fact is checked first.", "Pick it"))
+              act({ kind: "soulnity_pick", id: t.id });
+          }, "main")));
+      grid.append(card);
+    });
+    return add(box, grid);
+  }
+  const chosen = s.topics.find(t => t.id === d.chosen);
+  const name = chosen ? chosen.title : "today's book";
+  const said = d.status === "making" ? "Making the review and carousel of " + name + " now…"
+    : d.status === "done" ? (d.by === "Mira" ? "Mira posted its top pick: " : "Done: ") + name + ". See them in Made."
+    : "Not everything was made for " + name + ". " + d.problem;
+  return add(box, el("strong", "Today's book"), el("p", said, "small " + (d.status === "failed" ? "" : "muted")));
+}
+
+function soulIdeas(s) {
+  const part = el("div");
+  const looks = el("select");
+  for (const [value, name] of [["auto", "This month: " + monthLook()], ["classic", "Cream"], ["sage", "Sage"], ["night", "Night"]]) {
+    const o = el("option", name); o.value = value; looks.append(o);
+  }
+  looks.value = soulLook;
+  looks.addEventListener("change", () => { soulLook = looks.value; });
+  const kind = el("select");
+  for (const [value, name] of KINDS) { const o = el("option", name); o.value = value; kind.append(o); }
+  kind.value = soulKind;
+  kind.addEventListener("change", () => { soulKind = kind.value; soulMore = false; last = ""; draw(); });
+  part.append(add(el("div", null, "tools"),
+    button("New carousel ideas", () => act({ kind: "soulnity_topics", what: "carousel" }), "main"),
+    button("New book review ideas", () => act({ kind: "soulnity_topics", what: "review" })),
+    add(el("label", "Show "), kind), add(el("label", "Colour "), looks)));
+
+  const topics = s.topics.filter(t => t.for !== "daily" && (soulKind === "all" || (t.for || "carousel") === soulKind)).reverse();   // newest first
+  if (!topics.length) return add(part, el("p", "No ideas yet. Ask Mira for some above.", "empty"));
+  const shown = soulMore ? topics : topics.slice(0, 6);
+  const grid = el("div", null, "grid");
+  for (const t of shown) {
+    const box = el("section", null, "topic");
+    add(box, add(el("div"), el("span", (t.for || "carousel") === "review" ? "Book review" : "Carousel", "chip"),
+                 t.made && t.made.length ? el("span", "Made", "chip ok") : null),
+        el("strong", t.title), el("p", t.why));
+    const row = el("div", null, "row");
+    for (const [made, name] of [["carousel", "carousel"], ["review", "book review"]]) {
+      if (made === "review" && t.kind !== "book") continue;
+      const again = (t.made || []).includes(made);
+      row.append(button((again ? "Again: " : "Make ") + name, async () => {
+        if (await sure((s.connected ? "Make this " + name + " and post it to Instagram now?" : "Make this " + name + "?")
+          + " Mira checks every line against a trusted source first and cuts anything it can't check.", "Make it"))
+          act({ kind: "soulnity_make", id: t.id, what: made, look: soulLook });
+      }, made === (t.for || "carousel") ? "main" : ""));
+    }
+    grid.append(add(box, row));
+  }
+  part.append(grid);
+  if (topics.length > shown.length)
+    part.append(add(el("div", null, "row"), button("Show " + (topics.length - shown.length) + " older ideas", () => { soulMore = true; last = ""; draw(); })));
+  return part;
+}
+
+function soulMade(s) {
+  const part = el("div", null, "made");
+  if (!s.posts.length) return add(part, el("p", "Nothing made yet. Pick an idea and press Make.", "empty"));
+  for (const p of [...s.posts].reverse()) {
+    const box = el("section", null, "topic"), strip = el("div", null, "strip");
     for (let n = 1; n <= p.slides; n++) {
       const a = el("a"), img = el("img");
-      img.src = "/carousel?id=" + p.id + "&n=" + n; img.alt = "Slide " + n; img.style.width = "160px";
+      img.src = "/carousel?id=" + p.id + "&n=" + n; img.alt = "Slide " + n; img.loading = "lazy";
       a.href = img.src + "&download=1"; a.title = "Download slide " + n;
       add(strip, add(a, img));
     }
-    add(box, el("strong", p.topic),
-        el("p", p.status === "posted" ? "Posted to Instagram." : p.status === "failed" ? p.problem : "Ready. Tap a picture to download it.", "small muted"),
-        strip, isLink(p.link) ? link(p.link, "See the post") : null);
+    const state = p.status === "posted" ? ["Posted", "chip ok"] : p.status === "failed" ? ["Didn't post", "chip bad"] : ["Ready", "chip"];
+    add(box, add(el("div", null, "head"), el("strong", p.topic), el("span", state[0], state[1])), strip);
+    if (p.checked) box.append(el("p", "✓ " + p.checked, "small muted"));
+    if (p.status === "failed") box.append(el("p", p.problem, "small muted"));
+    if (isLink(p.link)) box.append(link(p.link, "See the post"));
     const row = el("div", null, "row");
     const all = el("a", p.slides > 1 ? "Download all " + p.slides + " pictures" : "Download picture", "btn main");
     all.href = p.slides > 1 ? "/carousel?id=" + p.id + "&all=1" : "/carousel?id=" + p.id + "&n=1&download=1";
@@ -831,9 +953,9 @@ function soulnityView() {
       if (await sure("Post this to Instagram now? If it failed before, check Instagram first.", "Post it"))
         act({ kind: "soulnity_post", id: p.id });
     }));
-    page.append(add(box, row));
+    part.append(add(box, row));
   }
-  return page;
+  return part;
 }
 
 // Redraw the topic only when it changed, so a playing video or a chosen file isn't reset.
@@ -971,7 +1093,8 @@ $("login").addEventListener("submit", async event => {
 });
 $("discover").addEventListener("click", discover);
 $("own").addEventListener("click", ownTopic);
-$("soulnity").addEventListener("click", () => open("soulnity"));
+$("acSoul").addEventListener("click", () => open("soulnity"));
+$("acMain").addEventListener("click", () => { if (selected === "soulnity") open(""); });
 $("home").addEventListener("click", () => { dismissed = ""; open(""); load(); });
 $("switch").addEventListener("change", () => open($("switch").value));
 const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
