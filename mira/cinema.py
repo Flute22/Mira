@@ -20,7 +20,7 @@ import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
 
-from . import pictures
+from . import pictures, speech
 from .http import request
 
 log = logging.getLogger("mira.cinema")
@@ -173,9 +173,8 @@ def plan(cues: list, shots: list[dict[str, Any]], seconds: float) -> dict[str, A
     words = []
     for start, end, text in cues:
         said = text.split()
-        for i, word in enumerate(said):
-            words.append((start + (end - start) * i / len(said), start + (end - start) * (i + 1) / len(said), word,
-                          i > 0 and not said[i - 1].endswith((".", "?", "!"))))
+        for i, (word, (a, b)) in enumerate(zip(said, speech.times(start, end, text))):
+            words.append((a, b, word, i > 0 and not said[i - 1].endswith((".", "?", "!"))))
     captions, line = [], []
 
     def flush() -> None:

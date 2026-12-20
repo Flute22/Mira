@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import contracts, framing
+from .. import contracts, framing, pictures, speech
 from ..db import Database, insert, transition
 from ..retry import ClassifiedError, FailureClass
 from ..util import checksum, new_id, now, ref_uri
@@ -159,20 +159,20 @@ def captions_from_script(narration: list[str], duration: float, size: int = 5) -
 
 
 def transcribe(path: Path, language: str) -> list[tuple[float, float, str]] | None:
-    """Speech to text with word timings, free and on your own computer (faster-whisper), if installed."""
+    """Speech to text with word timings, free and on your own computer (see speech.py)."""
     try:
-        from faster_whisper import WhisperModel
-    except ImportError:
-        return None
-    try:
-        model = WhisperModel("small", device="auto", compute_type="int8")
-        segments, _ = model.transcribe(str(path), language=language.lower(), word_timestamps=True)
-        words = [w for seg in segments for w in (seg.words or [])]
+        words = speech.words(path, language)
     except Exception as exc:                 # transcription failure must not stop the edit (doc 16 §11)
         log.warning("Transcription failed, using the script instead: %s", exc)
         return None
-    return [(g[0].start, g[-1].end, " ".join(w.word.strip() for w in g))
-            for g in (words[i:i + 5] for i in range(0, len(words), 5))]
+    if not words:
+        return None
+    lines: list[list] = [[]]
+    for word in words:                       # up to 5 words a line; a pause starts a new one
+        if lines[-1] and (len(lines[-1]) == 5 or word[0] - lines[-1][-1][1] > 0.6):
+            lines.append([])
+        lines[-1].append(word)
+    return [speech.line(group) for group in lines]
 
 
 # ------------------------------------------------------------------ intake and brief
@@ -360,8 +360,9 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
             parts.append(f"[{n}:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
                          f"scale={width}:{height}:force_original_aspect_ratio=increase,"
                          f"crop={width}:{height},setsar=1,fps=30[v{i}]")
-            parts.append(f"[{n}:a]atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,"
-                         f"aresample=48000,aformat=channel_layouts=stereo[a{i}]")
+            # first_pts=0 first: a webcam's sound often starts after its picture, and that gap must be kept
+            parts.append(f"[{n}:a]aresample=48000:first_pts=0,atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,"
+                         f"aformat=channel_layouts=stereo[a{i}]")
             labels.append(f"[v{i}][a{i}]")
         parts.append(f"{''.join(labels)}concat=n={len(timeline)}:v=1:a=1[v][araw]")
         parts.append(f"[araw]loudnorm=I={opt.loudness}:TP=-1.5:LRA=11,aresample=48000[a]")
@@ -375,6 +376,7 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
         cues = transcriber(rough, language) if opt.whisper else None
         caption_source = "transcript" if cues else "approved script"
         narration = [s["narration"] for s in body["segments"]]
+        cues = speech.spell(cues, " ".join(narration)) if cues and hasattr(cues[0][2], "times") else cues
         cues = cues or captions_from_script(narration, rough_len)
         pickups = pickup_list(body, cues if caption_source == "transcript" else None, rough_len)
 
@@ -392,7 +394,8 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
             try:
                 titled = framing.frame_person(rough, work / "framed.mp4", opt.models, opt.style,
                                               cues if opt.captions else [],
-                                              opt.shots(body, rough_len) if opt.shots and opt.style != "black" else [])
+                                              pictures.retime(opt.shots(body, rough_len), cues, rough_len)
+                                              if opt.shots and opt.style != "black" else [])
             except ValueError as exc:
                 raise VideoError(str(exc)) from exc
             rough, vf = titled, "null"        # the text is already drawn

@@ -217,7 +217,8 @@ class App:
             return self.start("Finding topics", lambda o: carousel.topics(o, what))
         if kind == "soulnity_make":
             look = str(body.get("look", ""))
-            return self.start("Making your post", lambda o: carousel.make(o, ref, look))
+            made = "review" if body.get("what") == "review" else "carousel"
+            return self.start("Making your post", lambda o: carousel.make(o, ref, look, what_to_make=made))
         if kind == "soulnity_post":
             return self.start("Posting to Instagram", lambda o: carousel.post(o, ref))
         if kind == "discover":

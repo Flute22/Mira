@@ -19,6 +19,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from . import speech
+
 W, H, FPS = 1080, 1920, 30
 HALF = H // 2
 VIDEO_DIR = Path(__file__).resolve().parents[1] / "video"
@@ -57,8 +59,8 @@ def plan_text(style: str, cues: list, cards: list[dict]) -> list[dict]:
                 stills.append({"id": "Proof", "props": shot["proof"], "from": a, "to": b})
     for c, (start, end, text) in enumerate(cues):
         words = text.split()
-        for i, word in enumerate(words):
-            a, b = _frames(start + (end - start) * i / len(words), start + (end - start) * (i + 1) / len(words))
+        for i, (word, when) in enumerate(zip(words, speech.times(start, end, text))):
+            a, b = _frames(*when)
             if b <= a:
                 continue
             if style == "visual":
@@ -133,8 +135,8 @@ def plan_motion(cues: list, shots: list[dict], seconds: float) -> dict:
     words = []
     for start, end, text in cues:
         said = text.split()
-        for i, word in enumerate(said):
-            a, b = _frames(start + (end - start) * i / len(said), start + (end - start) * (i + 1) / len(said))
+        for i, (word, when) in enumerate(zip(said, speech.times(start, end, text))):
+            a, b = _frames(*when)
             bare = word.strip(".,!?;:\"'")
             if bare and b > a:
                 words.append({"from": a, "to": b, "text": bare,

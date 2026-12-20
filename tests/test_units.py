@@ -473,3 +473,21 @@ def test_cinema_scenes_and_captions() -> None:
     assert [s["kind"] for s in plan["scenes"]] == ["cards", "paper", "talk"] and plan["scenes"][-1]["to"] == 270
     assert plan["scenes"][1]["number"] == "4"
     assert [w["text"] for c in plan["captions"] for w in c["words"] if w["key"]] == ["sued"]
+
+
+def test_subtitles_follow_the_voice():
+    from mira import framing, pictures, speech
+
+    cue = speech.line([(1.0, 1.2, "Four"), (2.0, 2.3, "states"), (2.4, 3.0, "sued")])
+    assert cue[:2] == (1.0, 3.0) and cue[2] == "Four states sued"
+    assert speech.times(*cue) == [(1.0, 2.0), (2.0, 2.4), (2.4, 3.0)]       # each word starts when it is said
+    assert speech.times(0.0, 4.0, "two words") == [(0.0, 2.0), (2.0, 4.0)]  # no timings: shared equally
+    words = framing.plan_text("visual", [cue], [])
+    assert [s["from"] for s in words] == [30, 60, 72]
+    shots = [{"start": 0.0, "end": 2.0}, {"start": 2.0, "end": 4.0}]
+    assert [s["start"] for s in pictures.retime(shots, [cue], 4.0)] == [0.0, 2.4]
+    late = speech.line([(0.2, 0.4, "a"), (3.0, 3.4, "b")])
+    assert [s["start"] for s in pictures.retime(shots, [late], 4.0)] == [0.0, 3.0]
+    heard = speech.line([(0.0, 0.4, "from"), (0.5, 0.9, "Royd"), (1.0, 1.4, "Island,"), (1.5, 2.0, "guys")])
+    fixed = speech.spell([heard], "Attorneys from Rhode Island sued")
+    assert fixed[0][2] == "from Rhode Island, guys" and fixed[0][2].times == heard[2].times

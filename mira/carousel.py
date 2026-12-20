@@ -264,7 +264,8 @@ def draw(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None
 
 
 def make(o: Any, topic_id: str, look: str = "classic", painter: Callable[..., None] = draw,
-         facts: Callable[[str, str], dict[str, str]] = book_facts) -> str:
+         facts: Callable[[str, str], dict[str, str]] = book_facts, what_to_make: str = "") -> str:
+    """A topic stays in the list after use, so a book can become both a carousel and a review."""
     data_dir = o.settings.data_dir
     state = load(data_dir)
     topic = next((t for t in state["topics"] if t["id"] == topic_id), None)
@@ -272,7 +273,10 @@ def make(o: Any, topic_id: str, look: str = "classic", painter: Callable[..., No
         raise ValueError("That topic is gone. Find topics again.")
     handle = (o.env.get("SOULNITY_HANDLE") or "").strip()
     post_id = secrets.token_hex(5)
-    if topic.get("for") == "review":
+    made = what_to_make or topic.get("for", "carousel")
+    if made == "review" and topic["kind"] != "book":
+        raise ValueError("A review needs a book. Make a carousel from this article instead.")
+    if made == "review":
         spec = o.gateway.run(REVIEW, title=topic["title"], author=topic["by"], validate=_checked_review)
         card = {k: v for k, v in spec.items() if k not in ("caption", "hashtags")}
         card.update(title=topic["title"], author=topic["by"], handle=handle, **facts(topic["title"], topic["by"]))
@@ -298,7 +302,7 @@ def make(o: Any, topic_id: str, look: str = "classic", painter: Callable[..., No
                                         " ".join(spec["hashtags"])]))
     state["posts"].append({"id": post_id, "topic": topic["title"], "slides": count, "caption": caption[:2200],
                            "status": "ready", "problem": "", "link": "", "made_at": now()})
-    state["topics"] = [t for t in state["topics"] if t["id"] != topic_id]
+    topic["made"] = sorted({*topic.get("made", []), "review" if made == "review" else "carousel"})
     _save(data_dir, state)
     if not connected(o.env):
         return "Your post is ready. Instagram isn't connected yet, so download it and post it yourself."

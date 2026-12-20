@@ -32,7 +32,7 @@ def test_pick_a_topic_and_the_rest_happens(tmp_path: Path) -> None:
     assert [(t["kind"], t["by"]) for t in topics] == [("article", "example.com"), ("book", "Cal Newport")]
 
     def painter(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None:
-        out.mkdir(parents=True)
+        out.mkdir(parents=True, exist_ok=True)
         for i, _ in enumerate(slides, 1):
             (out / f"{i:02d}.jpg").write_bytes(b"jpg")
 
@@ -40,6 +40,10 @@ def test_pick_a_topic_and_the_rest_happens(tmp_path: Path) -> None:
     post = carousel.load(tmp_path)["posts"][0]
     assert (post["slides"], post["status"]) == (5, "ready") and "#books" in post["caption"]
     assert carousel.slide_path(tmp_path, post["id"], 5) and not carousel.slide_path(tmp_path, "../x", 1)
+
+    nothing = {"cover": "", "rating": ""}                  # the same book topic makes both
+    carousel.make(o, topics[1]["id"], painter=painter, facts=lambda *a: nothing, what_to_make="review")
+    assert [t["made"] for t in carousel.load(tmp_path)["topics"] if t["id"] == topics[1]["id"]] == [["carousel", "review"]]
 
     carousel.topics(o, "review")
     review = [t for t in carousel.load(tmp_path)["topics"] if t["for"] == "review"][0]

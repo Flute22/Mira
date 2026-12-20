@@ -737,22 +737,29 @@ function soulnityView() {
     const topics = s.topics.filter(t => (t.for || "carousel") === what);
     if (!topics.length) continue;
     page.append(el("h4", heading));
-    if (what === "carousel") {
+    {
       const looks = el("select");
       for (const [value, name] of [["classic", "Cream"], ["sage", "Sage"], ["night", "Night"]]) {
         const o = el("option", name); o.value = value; looks.append(o);
       }
       looks.value = soulLook;
       looks.addEventListener("change", () => { soulLook = looks.value; });
-      page.append(add(el("label", "Colour "), looks));
+      page.append(add(el("label", "Carousel colour "), looks));
     }
     for (const t of topics) {
       const box = el("section", null, "topic");
       add(box, add(el("div", null, "head"), el("strong", t.title), el("span", t.kind + " · " + t.by, "small muted")),
-          el("p", t.why), add(el("div", null, "row"), button("Make this one", async () => {
-            if (await sure(s.connected ? "Make this and post it to Instagram now?" : "Make this post?", "Make it"))
-              act({ kind: "soulnity_make", id: t.id, look: soulLook });
-          })));
+          el("p", t.why));
+      const row = el("div", null, "row");
+      for (const [made, name] of [["carousel", "carousel"], ["review", "book review"]]) {
+        if (made === "review" && t.kind !== "book") continue;
+        const again = (t.made || []).includes(made);
+        row.append(button("Make " + name + (again ? " again" : ""), async () => {
+          if (await sure(s.connected ? "Make this " + name + " and post it to Instagram now?" : "Make this " + name + "?", "Make it"))
+            act({ kind: "soulnity_make", id: t.id, what: made, look: soulLook });
+        }, made === what ? "main" : ""));
+      }
+      box.append(row);
       page.append(box);
     }
   }

@@ -39,6 +39,17 @@ def shot_plan(body: dict[str, Any], seconds: float) -> list[dict[str, Any]]:
     return shots
 
 
+def retime(shots: list[dict[str, Any]], cues: list, seconds: float) -> list[dict[str, Any]]:
+    """Move each moment to when you actually reach it, so its picture arrives with your voice.
+    Without real word timings the moments stay as planned."""
+    said = [a for _, _, text in cues for a, _ in getattr(text, "times", [])]
+    if not said or seconds <= 0:
+        return shots
+    edges = [said[min(round(s["start"] / seconds * len(said)), len(said) - 1)] for s in shots]
+    edges = [0.0, *edges[1:], seconds]
+    return [{**s, "start": a, "end": b} for s, a, b in zip(shots, edges, edges[1:])]
+
+
 def _keywords(text: str) -> list[str]:
     words = [w for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in _DULL]
     return sorted(dict.fromkeys(words), key=len, reverse=True)[:2] or ["technology"]
