@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import contracts, framing, pictures, speech
+from .. import contracts, framing, pictures, speech, video_notes
 from ..db import Database, insert, transition
 from ..retry import ClassifiedError, FailureClass
 from ..util import checksum, new_id, now, ref_uri
@@ -54,6 +54,7 @@ class Options:
     models: Path | None = None     # face and person models; with them, reels get the framed Remotion edit
     style: str = "black"           # black: you on black; visual: photos and proof cards on top, you below
     shots: Callable[[dict, float], list] | None = None    # the visual look's photos and proof cards
+    remove: list | None = None     # [asset id, start, end]: parts of the recording you asked to cut
 
 
 # ------------------------------------------------------------------ FFmpeg helpers
@@ -331,7 +332,9 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
     # Edit planning: keep speech, cut long pauses; every output range maps to a source range.
     timeline, t = [], 0.0
     for a in originals:
-        for s, e in speech_segments(Path(a["path"]), a["meta"]["duration"], opt):
+        spans = speech_segments(Path(a["path"]), a["meta"]["duration"], opt)
+        spans = video_notes.cut(spans, [(s, e) for aid, s, e in opt.remove or [] if aid == a["asset_id"]])
+        for s, e in spans:
             timeline.append({"asset": a, "src": (s, e), "out": (t, t + e - s)})
             t += e - s
     _step(db, project_id, "EDIT_PLANNING", correlation_id)

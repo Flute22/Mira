@@ -482,7 +482,9 @@ function approvalView(a) {
     if (await sure(warn, approveLabel)) act({ ...base, verb: "approve" });
   }, "main"));
   if (a.gate !== "G6") row.append(button("Ask for changes", async () => {
-    const note = await askText("What should change?", "Send", "long");
+    const note = await askText(a.gate === "G4"
+      ? "What should change? Mira can cut parts out (\"remove where I repeat the first line\"), change the pictures, switch the look or turn subtitles on or off, then edits it again."
+      : "What should change?", "Send", "long");
     if (note) act({ ...base, verb: "revise", message: note });
   }));
   row.append(button("Reject", reject, "quiet risky"));

@@ -81,6 +81,8 @@ class FakeModel:
         self.script_prompts: list[str] = []
         self.script_mode = "good"
         self.fail_next: Exception | None = None
+        self.video_plan: dict[str, Any] = {"remove": [{"from": 0.0, "to": 0.4, "what": "the first word"}],
+                                           "summary": "Cut the first word."}
 
     def generate_json(self, prompt: str, *, temperature: float = 0.4, schema: dict | None = None) -> tuple[Any, dict[str, int]]:
         if self.fail_next:
@@ -96,6 +98,9 @@ class FakeModel:
         if "fact-checker for a video about" in prompt:
             self.calls.append("agent3.claims")
             return self._claims(prompt), usage
+        if prompt.startswith("A creator watched the edited version"):
+            self.calls.append("video.notes")
+            return dict(self.video_plan), usage
         if prompt.startswith("Write a"):
             self.calls.append("agent4")
             self.script_prompts.append(prompt)

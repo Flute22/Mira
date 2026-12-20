@@ -501,3 +501,12 @@ def test_hard_words_send_the_script_back_once() -> None:
     plain = {"segments": [{"narration": "AI is taking jobs.", "kind": "HOOK"},
                           {"narration": "The results are big for people like you.", "kind": "CONTEXT"}]}
     assert not any("hard words" in p for p in a4.style_check(plain, "SHORT")[0])
+
+
+def test_video_note_times_map_back_to_the_recording() -> None:
+    from mira import video_notes
+    timeline = [{"source_asset_id": "a", "source_start": 2.0, "output_start": 0.0, "output_end": 3.0},
+                {"source_asset_id": "a", "source_start": 8.0, "output_start": 3.0, "output_end": 6.0}]
+    assert video_notes.to_source([{"from": 2.0, "to": 4.0}], timeline) == [["a", 4.0, 5.0], ["a", 8.0, 9.0]]
+    assert video_notes.cut([(0.0, 5.0), (8.0, 11.0)], [(4.0, 5.0), (8.0, 9.0)]) == [(0.0, 4.0), (9.0, 11.0)]
+    assert "1.0-2.5: hello there" in video_notes.subtitles("1\n00:00:01,000 --> 00:00:02,500\nhello there\n")

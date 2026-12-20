@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import cinema, contracts, framing, pictures
+from . import cinema, contracts, framing, pictures, video_notes
 from .agents import agent1_trend_research as a1
 from .agents import agent2_topic_intelligence as a2
 from .agents import agent3_research_factcheck as a3
@@ -58,6 +58,7 @@ APPROVAL_STATE = {"SELECT": "APPROVED", "MORE_RESEARCH": "APPROVED", "ANGLE_REVI
 POST_STAGES = ("PLATFORM_PACKAGING", "PUBLISH_REVIEW", "PUBLISHING")
 REVIEW_STAGE = {"G1": "TOPIC_REVIEW", "G2": "RESEARCH_REVIEW", "G3": "SCRIPT_REVIEW", "G4": "VIDEO_REVIEW",
                 "G5": "PUBLISH_REVIEW", "G6": "ANALYTICS_REVIEW"}
+WENT_BACK = "You went back to recording."
 GATE_NAMES = {"G1": "topic", "G2": "fact sheet", "G3": "script", "G4": "edited video", "G5": "post",
               "G6": "lesson"}
 ENTITY_TABLES = {"shortlist": ("a2_shortlists", "shortlist_id"),
@@ -773,7 +774,7 @@ class Orchestrator:
         a = self.db.one("SELECT approval_id FROM orchestrator_approvals WHERE workflow_id = ? AND gate = 'G4' AND "
                         "state = 'PENDING' ORDER BY requested_at DESC, rowid DESC LIMIT 1", (wf_id,))
         if a:
-            self.decide(a["approval_id"], "REQUEST_REVISIONS", actor_id=actor_id, comments="You went back to recording.")
+            self.decide(a["approval_id"], "REQUEST_REVISIONS", actor_id=actor_id, comments=WENT_BACK)
         else:
             self._move(wf_id, "RECORDING_PRODUCTION", "you went back to recording", actor_type="human",
                        actor_id=actor_id)
@@ -837,21 +838,58 @@ class Orchestrator:
                     key=f"script:back:{script['version_id']}:{made}")
         return "A new script is ready for you to check."
 
+    def revise_video(self, wf_id: str, master: str, notes: str) -> str:
+        """Your notes on the video, read by Mira and turned into a new edit of the same recording."""
+        m = self.db.get("a5_render_outputs", "master_version_id", master)
+        srt = self.db.one("SELECT path FROM a5_assets WHERE kind = 'SUBTITLE' AND parent_asset_id = ?", (m["asset_id"],))
+        try:
+            text = Path(srt["path"]).read_text(encoding="utf-8") if srt else ""
+        except OSError:
+            text = ""
+        options = json.loads(self._wf(wf_id)["options_json"] or "{}")
+        look = options.get("video_look") or self.profile["video_style"]
+        captions = options.get("video_captions", True)
+        plan = video_notes.plan(self.gateway, notes, text, look, captions, workflow_id=wf_id)
+        timeline = self.db.all("SELECT source_asset_id, source_start, output_start, output_end FROM "
+                               "a5_timeline_segments WHERE project_id = ? ORDER BY position", (m["project_id"],))
+        remove = options.get("video_remove", []) + video_notes.to_source(plan["remove"], timeline)
+        look = plan["look"] or look
+        captions = captions if plan["captions"] is None else plan["captions"]
+        pictures_note = "\n".join(filter(None, [options.get("video_pictures", ""), plan["pictures"]]))[-800:]
+        with self.db.tx() as con:
+            con.execute("UPDATE orchestrator_workflows SET options_json = ? WHERE workflow_id = ?", (json.dumps(
+                {**options, "video_look": look, "video_captions": captions, "video_remove": remove,
+                 "video_pictures": pictures_note}), wf_id))
+        if not (plan["look"] or plan["captions"] is not None or plan["remove"] or plan["pictures"]):
+            return ("Mira couldn't turn your note into a change it can make: "
+                    + ("; ".join(plan["cannot"]) or "it can change the look, the subtitles, the pictures, or cut parts")
+                    + ". You're back on the recording step: record again or edit again.")
+        self._guard(wf_id, "produce", script_version=self._approved_script(wf_id)["version_id"],
+                    asset_ids=self.last_recording(wf_id), captions=captions, style=look, remove=remove,
+                    pictures_note=pictures_note)
+        done = plan["summary"] or "Your changes are made."
+        if plan["cannot"]:
+            done += " Mira can't do this part: " + "; ".join(plan["cannot"]) + "."
+        return done + " Watch the new video."
+
     def _act_produce(self, wf_id: str, script_version: str, asset_ids: list[str], captions: bool,
-                     style: str = "black") -> str:
+                     style: str = "black", remove: list | None = None, pictures_note: str = "") -> str:
         wf = self._wf(wf_id)
         redo = self.db.one("SELECT COUNT(*) AS n FROM a5_render_outputs o JOIN a5_edit_projects p ON p.project_id = "
                            "o.project_id WHERE p.script_version_id = ? AND o.state IN ('REVISION_REQUESTED',"
                            "'SUPERSEDED')", (script_version,))["n"]
         key = f"produce:{script_version}:{checksum(asset_ids)[:16]}:{captions}:{style}:{redo}"
+        if remove or pictures_note:
+            key += ":" + checksum({"remove": remove or [], "pictures": pictures_note})[:12]
         extra = {"transcriber": self.transcriber} if self.transcriber else {}
         master = self._task(wf_id, "RECORDING_PRODUCTION", "agent5", key, lambda: a5.produce(
             self.db, script_version, asset_ids, self.settings.output_dir / wf_id[:8], workflow_id=wf_id,
             correlation_id=wf["correlation_id"], opt=a5.Options(
-                captions=captions, models=self.settings.data_dir / "models", style=style,
+                captions=captions, models=self.settings.data_dir / "models", style=style, remove=remove,
                 shots=lambda body, seconds: (cinema.build if (style or self.profile["video_style"]) == "cinema"
                                              else pictures.build)(self.db, self.gateway.model, self.settings.pixabay_api_key, body,
-                                                           seconds, self.settings.data_dir / "pictures")), **extra))
+                                                           seconds, self.settings.data_dir / "pictures",
+                                                           pictures_note)), **extra))
         m = self.db.get("a5_render_outputs", "master_version_id", master)
         with self.db.tx() as con:
             for old in con.execute("SELECT o.master_version_id FROM a5_render_outputs o JOIN a5_edit_projects p ON "
@@ -893,6 +931,8 @@ class Orchestrator:
             self._move(wf_id, "CANCELLED", "video rejected", actor_type="human", actor_id=actor)
             return "Rejected. This topic is closed."
         self._move(wf_id, "RECORDING_PRODUCTION", "video revision", actor_type="human", actor_id=actor)
+        if a["comments"] != WENT_BACK and self.last_recording(wf_id):
+            return self.revise_video(wf_id, master, a["comments"])
         return (f"Noted: {a['comments']}\nRecord again if needed, then: mira produce {wf_id[:8]} <video files>"
                 " (add --no-captions to skip captions).")
 

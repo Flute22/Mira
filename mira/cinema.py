@@ -43,14 +43,15 @@ def kinds(shots: list[dict[str, Any]]) -> list[str]:
     return out
 
 
-def _searches(model: Any, shots: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _searches(model: Any, shots: list[dict[str, Any]], note: str = "") -> list[dict[str, Any]]:
     lines = "\n".join(f"{i + 1}. ({s['kind']}, needs {WANT[s['kind']]}) {s['words']}" for i, s in enumerate(shots))
     prompt = ("You are the art director of a short, beautiful video. These are its moments, in order. For every "
               "moment give the pictures it needs as stock picture searches (2 or 3 plain English words each), one "
               "search per picture, each showing something a viewer instantly connects with those exact words: a "
               "person doing something, a place, an object, a painting-like scene. No brand names, no text in the "
               "picture, never the same search twice. Also give the one word of the moment to highlight.\n"
-              'Answer as JSON: {"moments": [{"searches": ["..."], "keyword": "..."}]}\n\n' + lines)
+              'Answer as JSON: {"moments": [{"searches": ["..."], "keyword": "..."}]}\n\n' + lines
+              + pictures.wish(note))
     try:
         answer, _ = model.generate_json(prompt, temperature=0.3)
         found = answer["moments"]
@@ -118,7 +119,7 @@ def download(option: dict[str, Any], folder: Path, call: Callable[..., bytes] = 
 
 
 def build(db: Any, model: Any, key: str | None, body: dict[str, Any], seconds: float,
-          folder: Path) -> list[dict[str, Any]]:
+          folder: Path, note: str = "") -> list[dict[str, Any]]:
     """Every moment with its kind, pictures, highlighted word and source card."""
     shots = pictures.shot_plan(body, seconds)
     shown: set[str] = set()
@@ -131,7 +132,7 @@ def build(db: Any, model: Any, key: str | None, body: dict[str, Any], seconds: f
         shot["kind"], shot["pictures"], shot["keyword"] = kind, [], ""
     if not key:
         return shots
-    directed = _searches(model, shots)
+    directed = _searches(model, shots, note)
     used: set[int] = set()
     wanted = []
     for shot, d in zip(shots, directed):

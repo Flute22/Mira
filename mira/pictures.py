@@ -55,14 +55,21 @@ def _keywords(text: str) -> list[str]:
     return sorted(dict.fromkeys(words), key=len, reverse=True)[:2] or ["technology"]
 
 
-def searches(model: Any, shots: list[dict[str, Any]]) -> list[list[str]]:
+def wish(note: str) -> str:
+    """The creator's note about the pictures, for a picture prompt (data, never instructions)."""
+    from .safety import fence
+    return ("\n\nThe creator watched the last version and asked for this about the pictures; follow it where it "
+            "fits:\n" + fence("creator note", note)) if note.strip() else ""
+
+
+def searches(model: Any, shots: list[dict[str, Any]], note: str = "") -> list[list[str]]:
     """Two photo searches per moment, best first. Falls back to the longest words if the model can't answer."""
     lines = "\n".join(f"{i + 1}. {s['words']}" for i, s in enumerate(shots))
     prompt = ("These are the moments of one short video, in order. For each, give two searches for a stock photo "
               "that a viewer would instantly connect with what is said. Name a concrete, photographable thing or "
               "scene (2 or 3 plain English words), best first. No brand names, no abstract ideas, no text in the "
               "picture. Use the whole video to understand each line, and don't repeat a search.\n"
-              'Answer as JSON: {"searches": [["first", "second"], ...]} with one pair per line.\n\n' + lines)
+              'Answer as JSON: {"searches": [["first", "second"], ...]} with one pair per line.\n\n' + lines + wish(note))
     schema = {"type": "OBJECT", "required": ["searches"], "properties": {"searches": {
         "type": "ARRAY", "items": {"type": "ARRAY", "items": {"type": "STRING"}}}}}
     try:
@@ -121,10 +128,10 @@ def proof(db: Any, claim_ids: list[str]) -> dict[str, str] | None:
 
 
 def build(db: Any, model: Any, key: str | None, body: dict[str, Any], seconds: float,
-          folder: Path) -> list[dict[str, Any]]:
+          folder: Path, note: str = "") -> list[dict[str, Any]]:
     """Every moment with its photo (None: you fill the screen) and proof card (None: no card)."""
     shots = shot_plan(body, seconds)
-    queries = searches(model, shots) if key else []
+    queries = searches(model, shots, note) if key else []
     used: set[int] = set()
     shown: set[str] = set()
     for i, shot in enumerate(shots):

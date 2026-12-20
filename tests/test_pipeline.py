@@ -348,11 +348,21 @@ def test_changed_video_file_cannot_be_approved(world: World) -> None:
 
 
 @needs_ffmpeg
-def test_video_revision_then_new_recording(world: World) -> None:
+def test_video_notes_are_read_and_the_video_is_edited_again(world: World) -> None:
     wf = world.to_g4()
-    world.orch.decide(world.pending("G4")["approval_id"], "REQUEST_REVISIONS", actor_id="creator",
-                      comments="redo the intro")
-    assert world.state(wf) == "RECORDING_PRODUCTION"
+    first = world.pending("G4")["approval_id"]
+    said = world.orch.decide(first, "REQUEST_REVISIONS", actor_id="creator", comments="cut my first word")
+    assert "Cut the first word" in said and world.state(wf) == "VIDEO_REVIEW"
+    assert world.pending("G4")["approval_id"] != first
+    starts = world.orch.db.all("SELECT t.source_start FROM a5_timeline_segments t JOIN a5_edit_projects p ON "
+                               "p.project_id = t.project_id WHERE p.workflow_id = ? AND t.position = 0 "
+                               "ORDER BY p.created_at", (wf,))
+    assert starts[-1]["source_start"] > starts[0]["source_start"]     # the cut part is gone
+
+    world.model.video_plan = {"cannot": ["add music"]}                  # nothing it can do: says so
+    said = world.orch.decide(world.pending("G4")["approval_id"], "REQUEST_REVISIONS", actor_id="creator",
+                             comments="add music")
+    assert "add music" in said and world.state(wf) == "RECORDING_PRODUCTION"
     world.orch.produce(wf[:8], [world.recording("take2.mp4")])
     assert world.state(wf) == "VIDEO_REVIEW"
 
