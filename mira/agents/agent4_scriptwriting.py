@@ -44,10 +44,19 @@ FILLER = re.compile(r"(\bhey guys\b|\bhello everyone\b|\bhi everyone\b|in today'
                     r"game[- ]?changer|revolutioni[sz]|\blandscape\b|\bdelve|unlock the power|"
                     r"in the world of|cutting[- ]edge|\bseamless(ly)?\b|it'?s important to note|"
                     r"in conclusion|stay tuned)", re.I)
-WEAK_OPENER = re.compile(r"^\s*(did you know|have you ever wondered|hey|hello|hi\b|so,|welcome)", re.I)
+HARD_WORDS = re.compile(r"\b(approximately|significant(ly)?|transparency|unprecedented|regulations?|regulatory|"
+                        r"consequences?|phenomen(on|a)|depart(ed|s)?|utili[sz](e|ed|es|ing)|demonstrat(e|ed|es)|"
+                        r"individuals|implement(ed|s|ing|ation)?|substantial(ly)?|eliminat(e|ed|es|ing)|"
+                        r"furthermore|moreover|nevertheless|subsequently|consequently|predominantly|"
+                        r"comprehensive|facilitat(e|ed|es)|leverag(e|ed|es|ing)|paradigm|ubiquitous|"
+                        r"exacerbat(e|ed|es)|mitigat(e|ed|es)|proliferat(e|ed|ion)|catastrophic|"
+                        r"unequivocal(ly)?|imminent|inevitabl[ey]|commence[sd]?|endeavou?r|"
+                        r"shocking|insane|mind[- ]?blowing|revolutionary)\b", re.I)
+WEAK_OPENER = re.compile(r"^\s*(did you know|have you ever wondered|hey|hello|hi\b|so,|welcome|news reports say|"
+                         r"reports say|according to)", re.I)
 SENTENCE = re.compile(r"[^.!?।]+[.!?।]?")
 HOOK_MAX_WORDS = 14
-SENTENCE_MAX_WORDS = 22
+SENTENCE_MAX_WORDS = 15
 GUIDE_MAX_BYTES = 40_000
 GUIDE_START, GUIDE_END = "<!-- prompt:start -->", "<!-- prompt:end -->"
 
@@ -79,7 +88,7 @@ class ScriptQAFailed(LLMError):
         self.problems = problems
 
 
-PROMPT = Prompt("agent4.script", "2.0", "Write a claim-linked story script from an approved dossier", """\
+PROMPT = Prompt("agent4.script", "2.1", "Write a claim-linked story script from an approved dossier", """\
 Write a {fmt_name} script of about {seconds} seconds (about {words} words) in {language_name} for a creator to
 record on camera. The channel is about {niche}. Style: {style}.
 Narrative question to answer: {angle}
@@ -99,9 +108,11 @@ Limitations from the research: {limitations}
 Exact quotes you may use (only these, word for word): {quotes}
 {format_rules}
 {revision}
-Rules: tell it as a story, not a list of facts; short, speakable sentences; explain new words; no clickbait that
-misleads; don't turn correlation into cause; analogies must be marked as illustrative and must not add facts.
-"hook_options" are three different first lines in the guide's style; the first segment uses the best one.
+Rules: tell it as a story, not a list of facts; basic words a Class 8 student knows and can say easily; short
+lines; explain new words; no clickbait that misleads; don't turn correlation into cause; comparisons must be marked
+as illustrative and must not add facts.
+"hook_options" are three different first lines (bold claim, curiosity gap, direct question); the first segment
+uses the best one.
 
 Return JSON only:
 {{"narrative_question": text,
@@ -118,11 +129,11 @@ Return JSON only:
 """)
 
 FORMAT_RULES = {
-    "SHORT": "Format SHORT: one central idea told as a story that explains, not a news bulletin. Use the guide's reel "
-             "beats in order, one segment per beat: HOOK (the promise, first 3 seconds), CONTEXT (setup), EXPLANATION "
-             "or EVIDENCE (build: what happened and how it works, in everyday words), a turn, IMPLICATIONS (what it "
-             "could mean for people in India, said as your view unless a claim states it), CTA (what the viewer "
-             "now does better, and a save-this line; no question). Don't squeeze a documentary into a short.",
+    "SHORT": "Format SHORT: one core idea told as a story, not a news bulletin. Follow the guide's hook, body and "
+             "end: HOOK (first 3 seconds, opens a loop), body beats as CONTEXT, EXPLANATION or EVIDENCE with one "
+             "everyday comparison, a re-hook and the turn, IMPLICATIONS (what it means for India, said as a view "
+             "unless a claim states it), CLOSE (close the loop, the smart line), CTA (one natural line tied to the "
+             "topic; no question). Word count: 30 s about 80 words, 45 s about 120, 60 s about 150.",
     "DOCUMENTARY": "Format DOCUMENTARY: tell it as a story in chapters. Opening premise and stakes (open a question "
                    "the ending answers), context and definitions, evidence-backed explanation, different "
                    "perspectives or contradictions, India and global impact only when the claims support it, "
@@ -178,6 +189,9 @@ def style_check(script: dict[str, Any], fmt: str) -> tuple[list[str], list[str]]
     found = sorted({m.group(0).lower() for t in texts for m in FILLER.finditer(t)})
     if found:
         fix.append("flat filler or buzzwords the guide bans: " + ", ".join(found))
+    hard_words = sorted({m.group(0).lower() for seg in segs for m in HARD_WORDS.finditer(seg["narration"])})
+    if hard_words:
+        fix.append("hard words a viewer would trip on; use basic, easy-to-say words instead: " + ", ".join(hard_words))
     long_ones = [s for seg in segs for s in _sentences(seg["narration"]) if len(s.split()) > SENTENCE_MAX_WORDS]
     if long_ones:
         warn.append(f"{len(long_ones)} sentence(s) over {SENTENCE_MAX_WORDS} words; split them so each fits one "
@@ -189,8 +203,9 @@ def style_check(script: dict[str, Any], fmt: str) -> tuple[list[str], list[str]]
 
 
 def add_care(script: dict[str, Any], labels: dict[str, dict]) -> int:
-    """Say "News reports say" before any line that states a not-fully-verified claim, prediction or opinion as
-    certain. It only makes a line more careful, so it is safer than stopping the whole script. Returns lines changed."""
+    """Add ", reports say" to the first sentence of any line that states a not-fully-verified claim, prediction or
+    opinion as certain. Said at the end, it stays careful without sounding like a news bulletin, and it is safer
+    than stopping the whole script. Returns lines changed."""
     changed = 0
     for seg in script["segments"]:
         text = seg["narration"]
@@ -198,10 +213,9 @@ def add_care(script: dict[str, Any], labels: dict[str, dict]) -> int:
                    or labels[r]["claim_type"] in ("PREDICTION", "OPINION")
                    for r in seg.get("claims") or [] if r in labels)
         if weak and not HEDGES.search(text):
-            first = text.split(" ", 1)[0]
-            if first in ("The", "A", "An", "This", "These", "Some", "Four", "It", "There", "Now", "So", "But", "And"):
-                text = text[0].lower() + text[1:]
-            seg["narration"] = f"News reports say {text}"
+            first = (_sentences(text) or [text])[0]
+            end = first[-1] if first[-1] in ".!?।" else ""
+            seg["narration"] = text.replace(first, f"{first.rstrip('.!?।')}, reports say{end or '.'}", 1)
             changed += 1
     return changed
 

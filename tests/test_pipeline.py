@@ -175,7 +175,7 @@ def test_clickbait_script_stops_and_resumes_after_fix(world: World) -> None:
 def test_script_prompt_carries_the_script_guide(world: World) -> None:
     world.to_g3()
     prompt = world.model.script_prompts[-1]
-    assert "Six rules" in prompt and "Fill-in template" in prompt
+    assert "Think first" in prompt and "Words: the most important rule" in prompt
     assert "Example 1" not in prompt                   # examples are for reading, never copied into scripts
 
 

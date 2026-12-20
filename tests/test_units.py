@@ -248,7 +248,7 @@ LABELS = {"C1": {"statement": "1,200 villages joined the pilot", "status": "VERI
 
 def test_script_guide_loads_only_the_prompt_part(tmp_path: Path) -> None:
     text = a4.load_guide()
-    assert "Six rules" in text and "Never do this" in text
+    assert "Think first" in text and "Words: the most important rule" in text
     assert "Example 1" not in text and "prompt:start" not in text
     own = tmp_path / "my_guide.md"
     own.write_text("intro\n<!-- prompt:start -->\nTell it like a campfire story.\n<!-- prompt:end -->\nnotes", "utf-8")
@@ -407,7 +407,7 @@ def test_uncertain_lines_are_made_careful_instead_of_stopping_the_script() -> No
                            {"narration": "Reportedly, more may follow.", "claims": ["C1"]},
                            {"narration": "Save this.", "claims": []}]}
     assert a4.add_care(script, labels) == 1
-    assert script["segments"][0]["narration"] == "News reports say four states sued."
+    assert script["segments"][0]["narration"] == "Four states sued, reports say."
     assert script["segments"][2]["narration"] == "Save this."
 
 
@@ -491,3 +491,13 @@ def test_subtitles_follow_the_voice():
     heard = speech.line([(0.0, 0.4, "from"), (0.5, 0.9, "Royd"), (1.0, 1.4, "Island,"), (1.5, 2.0, "guys")])
     fixed = speech.spell([heard], "Attorneys from Rhode Island sued")
     assert fixed[0][2] == "from Rhode Island, guys" and fixed[0][2].times == heard[2].times
+
+
+def test_hard_words_send_the_script_back_once() -> None:
+    script = {"segments": [{"narration": "AI is taking jobs.", "kind": "HOOK"},
+                           {"narration": "The consequences are significant for individuals.", "kind": "CONTEXT"}]}
+    fix, _ = a4.style_check(script, "SHORT")
+    assert any("consequences" in p and "significant" in p and "individuals" in p for p in fix)
+    plain = {"segments": [{"narration": "AI is taking jobs.", "kind": "HOOK"},
+                          {"narration": "The results are big for people like you.", "kind": "CONTEXT"}]}
+    assert not any("hard words" in p for p in a4.style_check(plain, "SHORT")[0])
