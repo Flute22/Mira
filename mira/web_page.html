@@ -679,14 +679,16 @@ function approvalView(a) {
 
   const approveLabel = { G2: "Facts look right", G3: "Approve script", G4: "Approve video",
                          G5: "Approve post", G6: "Keep this lesson" }[a.gate] || "Approve";
+  const askLabel = a.gate === "G5" ? "Change the caption" : "Ask for changes";   // the video has its own buttons
   const row = el("div", null, "row bar");
   row.append(button(approveLabel, async () => {
     const warn = a.gate === "G5" ? "Approve this post? Mira may publish it now." : "Approve this " + a.name + "?";
     if (await sure(warn, approveLabel)) act({ ...base, verb: "approve" });
   }, "main"));
-  if (a.gate !== "G6") row.append(button("Ask for changes", async () => {
+  if (a.gate !== "G6") row.append(button(askLabel, async () => {
     const note = await askText(a.gate === "G4"
       ? "What should change? Mira can cut parts out (\"remove where I repeat the first line\"), change the pictures, switch the look or turn subtitles on or off, then edits it again."
+      : a.gate === "G5" ? "What should change in the caption? (To change pictures, use the buttons under the post.)"
       : "What should change?", "Send", "long");
     if (note) act({ ...base, verb: "revise", message: note });
   }));
@@ -873,6 +875,10 @@ async function goRecord(wf) {
   if (await sure("Go back to recording? This edited video is set aside. You can upload a new recording, or edit your last one again in either look.", "Go back"))
     act({ kind: "back", to: "record", id: wf.id });
 }
+async function goPictures(wf) {
+  const note = await askText("Which pictures should change, and to what? Mira makes the faceless video again (AI voice and stock clips) with your note.", "Make it again", "long");
+  if (note) act({ kind: "faceless", id: wf.id, message: note });
+}
 async function goScript(wf) {
   const note = await askText("Go back to the script: what should change? Mira writes a new one for you to check, then you record again.", "Write a new script", "long");
   if (note) act({ kind: "back", to: "script", id: wf.id, message: note });
@@ -971,6 +977,7 @@ function topicView(item) {
     const hint = wf.state === "RECORDING_PRODUCTION" ? "Film yourself reading the script below and upload it, or let Mira make a faceless video with no recording at all."
       : wf.manual_operation ? "Your video is approved and ready. Mira doesn't post by itself, so post it on Instagram with these four steps."
       : wf.state === "PUBLISHED" ? "This one is posted."
+      : wf.state === "PLATFORM_PACKAGING" ? "Your video is saved. Write a new caption below to get your post back, or change the video."
       : item.label + ". Nothing for you to do right now; this page updates by itself.";
     page.append(el("p", hint, "lead"));
   }
@@ -988,6 +995,12 @@ function topicView(item) {
         add(el("div", null, "row"), ...(wf.has_recording ? reeditButtons(wf, false) : []),
             button("Record again", () => goRecord(wf)), button("Change the script", () => goScript(wf))));
   if (wf.state === "VIDEO_REVIEW" && !wf.problem) page.append(facelessCard(wf, true));
+
+  // At the post step the picture itself can still change, as long as nothing is posted.
+  if ((wf.state === "PLATFORM_PACKAGING" || wf.state === "PUBLISH_REVIEW") && !wf.problem)
+    add(page, el("h4", "Want to change the video?"), el("p", "Mira makes the whole video again, so it can take over an hour.", "muted"),
+        add(el("div", null, "row"), ...(wf.has_recording ? reeditButtons(wf, false) : [button("Change the pictures", () => goPictures(wf))]),
+            button("Record again", () => goRecord(wf)), button("Change the script", () => goScript(wf))));
 
   const row = el("div", null, "row");
   if (wf.state === "PLATFORM_PACKAGING") for (const p of wf.platforms) row.append(button("Write a new " + words(p) + " caption", async () => {

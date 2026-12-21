@@ -242,6 +242,19 @@ def test_notes_on_a_faceless_video_make_a_new_one(world, tmp_path, monkeypatch):
 
 
 @needs_ffmpeg
+def test_pictures_can_still_change_at_the_post_step(world, tmp_path, monkeypatch):
+    wf = _world(world, tmp_path, monkeypatch=monkeypatch)
+    world.orch.faceless(wf[:8], actor_id="creator")
+    world.orch.decide(world.pending("G4")["approval_id"], "APPROVED", actor_id="creator")
+    world.orch.decide(world.pending("G5")["approval_id"], "REQUEST_REVISIONS", actor_id="creator",
+                      comments="change the very first image")
+    assert world.state(wf) == "PLATFORM_PACKAGING"          # a caption change waits here
+    world.orch.faceless(wf[:8], actor_id="creator", note="change the very first image")
+    assert world.state(wf) == "VIDEO_REVIEW"
+    assert "change the very first image" in world.model.faceless_prompts[-1]
+
+
+@needs_ffmpeg
 def test_motion_graphics_render_gets_a_complete_job(world, tmp_path, monkeypatch):
     jobs = []
 
