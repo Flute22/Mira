@@ -616,7 +616,7 @@ function buildItems() {
   return list;
 }
 
-let closedOpen = false;
+let closedOpen = false, needsOpen = false;       // both folded each time Mira opens
 
 function cardsNav(label) {
   const s = data.spaces[space], c = cs[space], nav = [el("div", label, "label")];
@@ -641,19 +641,19 @@ function drawList() {
   picker.replaceChildren();
   if (!selected) picker.append(new Option(items.length ? "Choose a topic" : "No topics yet", ""));
   picker.append(new Option("Carousels & book reviews", "cards"));
-  for (const group of ["Needs you", "In progress", "Done", "Closed"]) {
-    const found = items.filter(i => i.group === group);
+  // Two folded lists, both closed when Mira opens: everything not closed yet ("Needs you"), and "Closed".
+  for (const group of ["Needs you", "Closed"]) {
+    const found = items.filter(i => group === "Closed" ? i.group === "Closed" : i.group !== "Closed");
     if (!found.length) continue;
-    // Closed topics pile up, so they sit folded under one line.
-    let into = null;                                  // null: straight into the list
-    if (group === "Closed") {
-      const fold = el("details"), title = el("summary", "Closed (" + found.length + ")", "label");
-      fold.open = closedOpen || found.some(i => i.key === selected);
-      title.addEventListener("click", () => { closedOpen = !fold.open; });
-      fold.append(title);
-      nav.push(fold);
-      into = fold;
-    } else nav.push(el("div", group, "label"));
+    const isOpen = group === "Closed" ? closedOpen : needsOpen;
+    const fold = el("details"), title = el("summary", group + " (" + found.length + ")", "label");
+    fold.open = isOpen || found.some(i => i.key === selected);
+    title.addEventListener("click", () => {
+      if (group === "Closed") closedOpen = !fold.open; else needsOpen = !fold.open;
+    });
+    fold.append(title);
+    nav.push(fold);
+    const into = fold;
     const set = el("optgroup"); set.label = group;
     for (const item of found) {
       const b = el("button", null, "nav");
@@ -864,8 +864,9 @@ function topicView(item) {
 function homeView() {
   const page = el("article", null, "page");
   const waiting = items.filter(i => i.needs).length;
-  add(page, el("h1", waiting ? waiting + (waiting === 1 ? " thing needs you" : " things need you") : "Nothing is waiting"),
-      el("p", waiting ? "Choose a topic from the list to carry on." : "Find new topics when you're ready. It takes a few minutes and uses some of today's free limits.", "lead"),
+  add(page, el("h1", "Start something new"),
+      el("p", "Find new topics, or make your own. It takes a few minutes and uses some of today's free limits."
+              + (waiting ? " Earlier work is kept under Needs you in the list." : ""), "lead"),
       add(el("div", null, "row"), button("Find new topics", discover, "main"), button("Make my own topic", ownTopic)),
       el("h4", "How it works"));
   const how = el("ol", null, "muted");
@@ -925,7 +926,7 @@ function todayBox(s) {
     : bt.recheck_on ? " One more check on " + day(bt.recheck_on) + ": Mira switches only if another hour is clearly better." : "";
   const timing = add(el("p", null, "small muted"),
                      el("strong", "Auto-post time: " + at + (fixed ? ", fixed on " + fixed + ". " : " for now. ")),
-                     fixed ? (bt.why || "") + check : "Mira posts at 11 AM for the first 2 weeks while it collects your insights, then fixes the best hour. " + (bt.why || ""),
+                     fixed ? (bt.why || "") + check : "Mira posts at 11 AM until it can read your Instagram insights, then learns for 2 weeks and fixes the best hour. " + (bt.why || ""),
                      bt.problem ? el("span", " " + bt.problem, "warn") : null);
   if (!d || d.date !== today)
     return add(box, el("strong", "Today's book"), el("p", "At 9 AM Mira suggests 3 books. Pick one and it makes a review and a matching carousel of it, checks every fact, and posts both to your main account. No pick by " + at + ": Mira posts its top pick. Mira must be running then.", "small muted"), timing);
@@ -1131,8 +1132,8 @@ async function load() {
       let item = items.find(i => i.key === selected);
       const gone = !!selected && selected !== "cards" && !item;
       if (gone) selected = "";
-      // Open what needs you: on arrival, and when a step has just finished.
-      if (space === "main" && selected !== "cards" && (first || (wasBusy && !busy) || gone)) {
+      // Mira opens on a fresh, empty page. Later, when a step has just finished, open what needs you.
+      if (space === "main" && selected !== "cards" && !first && ((wasBusy && !busy) || gone)) {
         const next = items.find(i => i.needs);
         if (next && !(item && item.needs)) selected = next.key;
       }

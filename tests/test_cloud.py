@@ -380,3 +380,14 @@ def test_the_laptop_learns_and_keeps_it_local(tmp_path: Path) -> None:
     assert len(seen["posts"]) == 6 and not learner.due(o, at(21, 15)) and learner.due(o, at(22, 9))
     text = (data / "LEARNED.md").read_text()
     assert "stays on your laptop" in text and "post_hour" in text
+
+
+def test_the_cloud_posts_at_8_am_ist(tmp_path: Path) -> None:
+    """mira.settings.json sets 8 AM; the workflow runs hourly from 02:30 UTC (8 AM IST)."""
+    o = world(tmp_path)
+    o.settings.profile["cloud"] = {"post_hour": 8}
+    assert cloud.choices(o)[0] == 8
+    assert cloud.plan(o, at(21, 7, 30), call=o.api)[0] is False and cloud.plan(o, at(21, 8, 30), call=o.api)[0]
+    root = Path(__file__).resolve().parents[1]
+    assert json.loads((root / "mira.settings.json").read_text(encoding="utf-8"))["cloud"]["post_hour"] == 8
+    assert 'cron: "30 2-16 * * *"' in (root / ".github/workflows/daily-post.yml").read_text(encoding="utf-8")

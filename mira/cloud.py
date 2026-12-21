@@ -134,7 +134,7 @@ def choices(o: Any) -> tuple[int, str]:
     c = o.settings.profile.get("cloud") or {}
     hour = c.get("post_hour", DEFAULT_HOUR)
     fmt = c.get("format", DEFAULT_FORMAT)
-    hour = hour if isinstance(hour, int) and not isinstance(hour, bool) and 9 <= hour <= 22 else DEFAULT_HOUR
+    hour = hour if isinstance(hour, int) and not isinstance(hour, bool) and 8 <= hour <= 22 else DEFAULT_HOUR
     return hour, fmt if fmt in learner.MAKEABLE else DEFAULT_FORMAT
 
 

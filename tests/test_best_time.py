@@ -71,7 +71,7 @@ def test_missing_permission_is_named_and_nothing_breaks(tmp_path: Path) -> None:
 
 def _fixed_at_seven(tmp_path: Path) -> SimpleNamespace:
     o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path), env=ENV)
-    best_time.update(o, instagram([(1, 19, 900)] * 3), NOW)          # first days: not enough yet
+    best_time.update(o, instagram([(1, 19, 900)] * 3), NOW - dt.timedelta(days=13))   # insights readable
     assert best_time.current(o)["hour"] == 11 and not best_time.current(o).get("locked_at")
     fixed = best_time.update(o, instagram([(d, 19, 1000) for d in range(1, 15)]), NOW + dt.timedelta(days=1))
     assert (fixed["hour"], fixed["locked_at"]) == (19, "2027-01-21")
@@ -135,3 +135,44 @@ def test_the_daily_auto_post_uses_the_chosen_hour(tmp_path: Path) -> None:
     assert "7:00 PM" in daily_book.suggest(o, nine)
     assert daily_book.due(o, nine.replace(hour=18, minute=59)) == ""
     assert daily_book.due(o, nine.replace(hour=19)) == "post"
+
+
+def test_likes_alone_never_choose_a_time(tmp_path: Path) -> None:
+    """The cloud-run case: no insights permission, plenty of posts with likes. Mira keeps 11 AM."""
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path), env=ENV)
+    lots = [(d, 12, 5000) for d in range(1, 30)]
+    for days in (0, 20, 40):
+        got = best_time.update(o, instagram(lots, permission=False), NOW + dt.timedelta(days=days))
+        assert got["hour"] == 11 and not got.get("locked_at") and not got.get("insights_since")
+        assert "instagram_manage_insights" in got["problem"] and "Likes alone" in got["why"]
+    assert best_time.due(o, NOW + dt.timedelta(days=41))                  # it keeps checking for insights
+
+    def likes_only(url: str, **kw: Any) -> bytes:                       # permission there, but no insight data
+        if "insights" in url:
+            raise ValueError("no insights")
+        return instagram(lots)(url, **kw)
+
+    assert best_time.update(o, likes_only, NOW + dt.timedelta(days=42))["hour"] == 11
+    assert not best_time.current(o).get("insights_since")
+
+
+def test_two_weeks_of_learning_start_when_insights_can_be_read(tmp_path: Path) -> None:
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path), env=ENV)
+    good = [(d, 19, 1000) for d in range(1, 30)]                          # lots of history already
+    first = best_time.update(o, instagram(good), NOW)
+    assert first["hour"] == 11 and first["insights_since"] == "2027-01-20" and "learns" in first["why"]
+    day13 = best_time.update(o, instagram(good), NOW + dt.timedelta(days=13))
+    assert day13["hour"] == 11 and not day13.get("locked_at")
+    fixed = best_time.update(o, instagram(good), NOW + dt.timedelta(days=14))
+    assert (fixed["hour"], fixed["locked_at"], fixed["insights_since"]) == (19, "2027-02-03", "2027-01-20")
+
+
+def test_a_time_fixed_from_likes_by_older_code_is_ignored(tmp_path: Path) -> None:
+    state = carousel.load(tmp_path, "main")
+    state["best_time"] = {"hour": 12, "locked_at": "2026-12-21", "checked_at": "2026-12-21T11:36:49+05:30",
+                          "problem": "no insights permission", "why": "12 PM: posts did best"}
+    carousel._save(tmp_path, state, "main")
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path), env=ENV)
+    assert best_time.current(o)["hour"] == 11 and best_time.due(o, NOW)
+    got = best_time.update(o, instagram([(d, 19, 1000) for d in range(1, 15)], permission=False), NOW)
+    assert got["hour"] == 11 and not got.get("locked_at")

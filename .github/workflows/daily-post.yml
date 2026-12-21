@@ -1,12 +1,12 @@
 name: daily post
 
-# Mira in the cloud: every hour from 9 AM to 10 PM (India time) it checks whether today's post is due.
-# At the posting time (cloud.post_hour, 11 AM by default) it picks a fresh topic, makes the carousel, checks every
+# Mira in the cloud: every hour from 8 AM to 10 PM (India time) it checks whether today's post is due.
+# At the posting time (cloud.post_hour: 8 AM; 11 AM if unset) it picks a fresh topic, makes the carousel, checks every
 # line and posts it to your main account. Laptop off is fine. It never reads insights and saves no numbers:
 # learning runs only on your laptop.
 on:
   schedule:
-    - cron: "30 3-16 * * *"   # 03:30-16:30 UTC = 9 AM-10 PM IST, on the hour
+    - cron: "30 2-16 * * *"   # 02:30-16:30 UTC = 8 AM-10 PM IST, on the hour (later runs retry a missed 8 AM)
   workflow_dispatch:
     inputs:
       force:

@@ -4,8 +4,8 @@ Mira reads, through the official Graph API and your IG_ACCESS_TOKEN (needs insta
   - when your followers are online, by hour
   - how each recent post did (reach, likes, saves, shares), by the hour it went out
 and scores each hour from 9 AM to 10 PM (India time), recent posts counting more. For the first two weeks
-the daily auto-post stays at 11 AM while Mira collects data (checked once a day). Once there are two weeks of
-posts, Mira fixes the time to the best hour. It checks once more, three months after that: if another hour is
+Likes alone are never enough: the daily auto-post stays at 11 AM until Mira can actually read your insights.
+From that day it learns for two weeks (checked once a day), then fixes the time to the best hour. It checks once more, three months after that: if another hour is
 now clearly better (at least 15% higher score), it switches to it; otherwise the time stays. No checks after that.
 
 Nothing here can stop a post: any insights error just keeps the time Mira already had.
@@ -38,7 +38,7 @@ def _hour(h: int) -> str:
 def read(env: dict[str, str], call: Callable[..., bytes] = request, now: dt.datetime | None = None) -> dict[str, Any]:
     """What Instagram says. Never raises: what can't be read is left out and named in "problem"."""
     now = now or dt.datetime.now(IST)
-    out: dict[str, Any] = {"online": {}, "posts": [], "problem": ""}
+    out: dict[str, Any] = {"online": {}, "posts": [], "problem": "", "insights": False}
     ig, token = (env.get("IG_USER_ID") or "").strip(), (env.get("IG_ACCESS_TOKEN") or "").strip()
     if not (ig and token):
         out["problem"] = "Add IG_USER_ID and IG_ACCESS_TOKEN to .env to learn the best time."
@@ -81,15 +81,33 @@ def read(env: dict[str, str], call: Callable[..., bytes] = request, now: dt.date
                 key = {"reach": "reach", "saved": "saves", "shares": "shares"}.get(item.get("name"))
                 if key:
                     post[key] = int((item.get("values") or [{}])[0].get("value") or 0)
+                    out["insights"] = True          # real insights, not just likes
         except (ClassifiedError, ValueError, KeyError, TypeError):
             pass                                    # likes alone still count
         out["posts"].append(post)
+    if out["online"]:
+        out["insights"] = True
+    if out["problem"]:
+        out["insights"] = False                     # without the permission, nothing here counts as insights
     return out
 
 
-def choose(seen: dict[str, Any], now: dt.datetime | None = None) -> dict[str, Any]:
-    """The best hour between 9 AM and 10 PM, and why. 11 AM until there are about two weeks of posts."""
+def choose(seen: dict[str, Any], now: dt.datetime | None = None, since: str = "") -> dict[str, Any]:
+    """The best hour between 9 AM and 10 PM, and why. 11 AM until Mira can read real insights, and for the two
+    weeks after that (since: the day insights could first be read)."""
     now = now or dt.datetime.now(IST)
+    if not seen.get("insights"):
+        return {"hour": DEFAULT_HOUR, "checked_at": now.isoformat(), "posts": 0,
+                "problem": seen.get("problem") or "Mira couldn't read your Instagram insights today.",
+                "why": f"{_hour(DEFAULT_HOUR)}, the default: Mira waits until it can read your Instagram insights. "
+                       "Likes alone aren't enough to choose a time."}
+    if since:
+        ready = dt.date.fromisoformat(since) + dt.timedelta(days=ENOUGH_DAYS)
+        if now.date() < ready:
+            return {"hour": DEFAULT_HOUR, "checked_at": now.isoformat(), "posts": 0, "problem": "",
+                    "insights_since": since,
+                    "why": f"{_hour(DEFAULT_HOUR)} while Mira learns from your insights (since "
+                           f"{dt.date.fromisoformat(since):%d %b}). It picks the best hour on {ready:%d %b}."}
     posts = [p for p in seen.get("posts", []) if EARLIEST <= p["hour"] <= LATEST]
     span = 0.0
     if posts:
@@ -128,7 +146,7 @@ def choose(seen: dict[str, Any], now: dt.datetime | None = None) -> dict[str, An
 def _recheck(o: Any, before: dict[str, Any], call: Callable[..., bytes], now: dt.datetime) -> dict[str, Any]:
     """The three-month check: switch only if another hour is now clearly better."""
     try:
-        new = choose(read(o.env, call, now), now)
+        new = choose(read(o.env, call, now), now)            # needs real insights to give scores
     except Exception as exc:  # noqa: BLE001 - never let insights stop posting
         log.warning("Three-month check failed: %s", exc)
         new = {}
@@ -145,7 +163,12 @@ def _recheck(o: Any, before: dict[str, Any], call: Callable[..., bytes], now: dt
 
 
 def current(o: Any) -> dict[str, Any]:
-    return carousel.load(o.settings.data_dir, SPACE).get("best_time") or {
+    found = carousel.load(o.settings.data_dir, SPACE).get("best_time")
+    if found and found.get("locked_at") and not found.get("insights_since"):
+        # fixed by older code from likes alone: not a real choice, so back to 11 AM until insights can be read
+        return {"hour": DEFAULT_HOUR, "checked_at": "", "problem": found.get("problem", ""),
+                "why": f"{_hour(DEFAULT_HOUR)}, the default: Mira waits until it can read your Instagram insights."}
+    return found or {
         "hour": DEFAULT_HOUR, "why": f"{_hour(DEFAULT_HOUR)}, the default, until Mira has checked your insights.",
         "checked_at": "", "problem": ""}
 
@@ -184,7 +207,9 @@ def update(o: Any, call: Callable[..., bytes] = request, now: dt.datetime | None
         carousel._save(o.settings.data_dir, state, SPACE)
         return found
     try:
-        found = choose(read(o.env, call, now), now)
+        seen = read(o.env, call, now)
+        since = before.get("insights_since") or (now.date().isoformat() if seen.get("insights") else "")
+        found = {**choose(seen, now, since), **({"insights_since": since} if since else {})}
     except Exception as exc:  # noqa: BLE001 - never let insights stop posting
         log.warning("Best time check failed: %s", exc)
         found = {**before, "hour": DEFAULT_HOUR, "checked_at": now.isoformat(),
