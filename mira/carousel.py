@@ -22,6 +22,7 @@ from __future__ import annotations
 import base64
 import json
 import logging
+import os
 import re
 import secrets
 import shutil
@@ -36,6 +37,7 @@ from .agents import agent3_research_factcheck as a3
 from .http import get_json, request
 from .llm import LLMError, Prompt
 from .retry import ClassifiedError
+from .safety import without_secrets
 from .util import now
 
 log = logging.getLogger("mira.carousel")
@@ -412,6 +414,7 @@ def draw(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None
         job.write_text(json.dumps([{"id": design, "props": p, "output": str((out / f"{i:02d}.jpg").resolve())}
                                    for i, p in enumerate(slides, 1)]), encoding="utf-8")
         done = subprocess.run([shutil.which("node") or "node", "stills.mjs", str(job)], cwd=VIDEO_DIR,
+                              env=without_secrets(dict(os.environ)),     # the slide maker never sees a key
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         if done.returncode:
             raise ValueError(f"Drawing the slides failed: {(done.stderr or done.stdout)[-500:]}")

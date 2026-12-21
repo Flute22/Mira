@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import best_time, carousel, daily_book, framing
+from . import best_time, carousel, daily_book, framing, learner
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -121,6 +121,11 @@ class App:
                             best_time.update(o)
                         except Exception as exc:  # noqa: BLE001
                             log.warning("Best time check failed: %s", exc)
+                    if learner.due(o):                  # once a day: insights -> data/LEARNED.md (stays here)
+                        try:
+                            learner.run_local(o)
+                        except Exception as exc:  # noqa: BLE001
+                            log.warning("Learning step failed: %s", exc)
                     step = daily_book.due(o)
                     if step and time.monotonic() - tried.get(step, -1e9) < 1800:
                         continue                        # failed lately: try again in half an hour, not every minute
