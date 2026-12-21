@@ -45,6 +45,9 @@ is idempotent, so running a command twice never repeats a side effect.
 | Reddit trends | Reddit's public search feed | Free, no key |
 | Reddit and YouTube through Apify (optional) | Apify free plan | Small free monthly credit; Mira caps it, see below |
 | Video editing | FFmpeg | Free, runs on your laptop |
+| Faceless videos: voice | Microsoft Edge's online voices through `edge-tts`, or the voice built into Windows | Free, no key. `edge-tts` is not an official Microsoft API, so it can stop working; Mira then uses the Windows voice |
+| Faceless videos: stock clips and pictures | Pixabay API (your existing `PIXABAY_API_KEY`), Pexels API (optional `PEXELS_API_KEY`) | Free. Pixabay: 100 requests a minute; Pexels: 200 an hour, 20,000 a month |
+| Faceless videos: motion graphics | Remotion (already in `video/`) | Free for individuals and small teams |
 | Captions | Your script, or faster-whisper if you install it | Free, runs on your laptop |
 | Instagram posting | Instagram Graph API | Needs a Creator or Business account |
 | YouTube posting (off for now) | YouTube Data API v3 | Uploads count against the same 10,000-unit daily quota |
@@ -118,6 +121,46 @@ Useful commands:
 | `reconcile` | Checks posts whose result was unclear; never uploads twice |
 | `recheck <topic>` | Checks the fact sheet's sources again before you post |
 | `backup`, `restore-check` | Copies the database and tests that the copy restores |
+
+## Option 2: a faceless video (no recording)
+
+At the recording step the app now offers two options. **Option 1** is the same as before: record yourself and
+upload. **Option 2, Faceless video,** needs no camera: press **Make a faceless video** and Mira
+
+1. reads your approved script aloud with a free AI voice and notes when each word is said,
+2. cuts the script into shots of about three seconds and asks Gemini (one call) what each shot should show:
+   a stock clip, a photo, an illustration, an animated headline or a big counting number,
+3. finds a free clip or picture for each shot on Pixabay (and Pexels, if you add its key),
+4. renders a 1080x1920 reel with Remotion: slow camera moves, a warm film look with grain and dark corners,
+   soft light flashes between shots, animated headlines, the fact-check source card, a progress line and
+   word-by-word captions in sync with the voice. If Node or Remotion isn't set up, or the render fails, FFmpeg
+   makes a simpler version (fades and slides between shots, the same captions and headlines),
+5. checks it like any other video (size, sound, loudness, black frames) and asks you to watch it (G4).
+
+Your notes on a faceless video ("more city shots at night") make a new faceless video with your notes.
+**Record again** still takes you back to option 1. The post caption says that the voice is AI-generated and
+names the stock sites. Command line: `python -m mira faceless <topic-id> --note "what you want to see"`.
+
+Setup on your laptop, once:
+
+```powershell
+python -m pip install edge-tts           # the natural free voice (needs internet while it reads)
+cd video
+npm install                              # only if you haven't already: Remotion for the motion graphics
+cd ..
+```
+
+- `PIXABAY_API_KEY` in `.env` is the one you already have. Without any stock key the video is animated text only.
+- Optional: a free Pexels key from https://www.pexels.com/api/ as `PEXELS_API_KEY` in `.env` adds tall
+  (phone-shaped) clips. Pexels asks that you credit it; Mira's caption does.
+- Optional music: put your own royalty-free music files (mp3, m4a or wav) in `data\music\`. Mira picks one and
+  plays it quietly under the voice. Without files there is no music.
+- Settings in `mira.settings.json` (all optional):
+  `"faceless": {"voice": "en-IN-PrabhatNeural", "rate": "+5%", "music_volume": 0.12, "renderer": "auto"}`.
+  Empty `voice` picks an Indian English voice (or a Hindi one for Hindi scripts); `en-GB-RyanNeural` is a British
+  one. `renderer` is `auto`, `remotion` or `ffmpeg`.
+
+Stock clips and search results are kept in `data\stock\` (search results for 24 hours, as Pixabay asks).
 
 ## Research with Apify (optional)
 
@@ -214,8 +257,12 @@ by an unverified Google Cloud app may stay private until Google reviews the app.
   rules, revisions at each step, sources going down, quota running out, a broken
   message, an unclear upload, a refused token, scheduling, backups and the
   evidence and script rules.
+- Faceless videos: 19 tests, with a fake voice, fake Pixabay answers and real FFmpeg renders, through review,
+  notes and posting.
 - **Not tested yet:** real Gemini answers, live news feeds, live Apify runs, and real posting to
-  Instagram and YouTube. These need your keys and accounts.
+  Instagram and YouTube. These need your keys and accounts. For faceless videos: the real Edge and Windows voices,
+  real Pixabay and Pexels searches, and the Remotion render itself (its design compiles, but it was never drawn
+  in the cloud test machine, which has no browser).
 
 ## Known limits
 

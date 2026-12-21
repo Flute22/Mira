@@ -45,6 +45,9 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "reel_seconds": 45,
     "youtube_seconds": 480,
     "video_style": "black",            # black, visual (photos on top, you below) or motion (animated graphics)
+    # Faceless videos (no recording): the free voice (empty: an Indian English or Hindi voice that fits the script),
+    # how fast it reads, how loud your own music from data/music is, and remotion, ffmpeg or auto (best available).
+    "faceless": {"voice": "", "rate": "+0%", "music_volume": 0.12, "renderer": "auto"},
     "script_style": "friendly, clear and simple",
     "default_hashtags": [],
     "youtube_privacy": "private",
@@ -194,6 +197,17 @@ def load_profile(path: Path) -> dict[str, Any]:
         _positive_int(profile, key)
     if profile["video_style"] not in ("black", "visual", "motion", "cinema"):
         raise ConfigError("video_style must be \"black\", \"visual\", \"motion\" or \"cinema\".")
+    fl = profile["faceless"]
+    if not isinstance(fl, dict) or set(fl) - {"voice", "rate", "music_volume", "renderer"}:
+        raise ConfigError("faceless takes voice, rate, music_volume and renderer.")
+    if not re.fullmatch(r"[A-Za-z]{2,3}-[A-Za-z]{2,4}-[A-Za-z]+Neural|", str(fl["voice"])):
+        raise ConfigError("faceless voice must be an Edge voice name like en-IN-PrabhatNeural, or empty.")
+    if not re.fullmatch(r"[+-]\d{1,2}%", str(fl["rate"])):
+        raise ConfigError("faceless rate must look like +0%, +10% or -5%.")
+    if not isinstance(fl["music_volume"], (int, float)) or not 0 <= fl["music_volume"] <= 0.5:
+        raise ConfigError("faceless music_volume must be between 0 and 0.5.")
+    if fl["renderer"] not in ("auto", "remotion", "ffmpeg"):
+        raise ConfigError("faceless renderer must be auto, remotion or ffmpeg.")
     for gate, hours in profile["approval_hours"].items():
         if gate not in ("G1", "G5") or not isinstance(hours, (int, float)) or hours <= 0:
             raise ConfigError("approval_hours takes G1 and G5 with a positive number of hours.")
@@ -228,6 +242,7 @@ class Settings:
     gemini_fallback_model: str = "gemini-3.1-flash-lite"    # used when the main model is busy
 
     pixabay_api_key: str | None = None                      # free photos for the "With visuals" videos
+    pexels_api_key: str | None = None                       # free stock clips for faceless videos (optional)
 
     @property
     def niche(self) -> str: return self.profile["niche"]
@@ -261,6 +276,7 @@ def load_settings(root: Path | None = None) -> Settings:
         gemini_fallback_model=opt("MIRA_GEMINI_FALLBACK_MODEL") or "gemini-3.1-flash-lite",
         youtube_api_key=opt("YOUTUBE_API_KEY"),
         pixabay_api_key=opt("PIXABAY_API_KEY"),
+        pexels_api_key=opt("PEXELS_API_KEY"),
         data_dir=data_dir,
         output_dir=output_dir,
         profile=load_profile(root / "mira.settings.json"),

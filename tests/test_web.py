@@ -216,3 +216,15 @@ def test_all_carousel_slides_download_as_one_zip(tmp_path, monkeypatch):
     assert sent["kind"] == "application/zip"
     assert sorted(zipfile.ZipFile(io.BytesIO(sent["body"])).namelist()) == [
         "soulnity-01.jpg", "soulnity-02.jpg", "soulnity-03.jpg"]
+
+
+@needs_ffmpeg
+def test_faceless_option_from_the_app(client: Client, world: World, tmp_path, monkeypatch) -> None:
+    from test_faceless import _world
+    wf = _world(world, tmp_path, monkeypatch=monkeypatch)
+    client.login()
+    item = client.state()["workflows"][0]
+    assert "faceless" in item and isinstance(item["faceless"]["notes"], list)
+    state = client.act(kind="faceless", id=wf)
+    assert state["job"]["ok"], state["job"]
+    assert state["approvals"][0]["gate"] == "G4" and state["approvals"][0]["has_video"]

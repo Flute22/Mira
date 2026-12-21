@@ -103,6 +103,10 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--rights", default="CREATOR_OWNED",
                    help="Who owns the footage: CREATOR_OWNED (default), LICENSED, PERMISSION, ...")
 
+    c = sub.add_parser("faceless", help="Agent 5: make a faceless video from the approved script (no recording)")
+    c.add_argument("workflow")
+    c.add_argument("--note", default="", help="What you want in the pictures, like 'more city shots at night'")
+
     c = sub.add_parser("package", help="Agent 6: make a new post version (changes or scheduling)")
     c.add_argument("workflow")
     c.add_argument("platform", choices=["instagram", "youtube"])
@@ -172,6 +176,8 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
         print(orch.dispatch())
     elif cmd == "produce":
         print(orch.produce(args.workflow, args.files, rights=args.rights, captions=not args.no_captions))
+    elif cmd == "faceless":
+        print(orch.faceless(args.workflow, actor_id=who, note=args.note))
     elif cmd == "package":
         print(orch.repackage(args.workflow, args.platform, caption=args.caption, title=args.title,
                              description=args.description, hashtags=args.hashtags, schedule=args.schedule))

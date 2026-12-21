@@ -80,6 +80,7 @@ class FakeModel:
         self.calls: list[str] = []
         self.script_prompts: list[str] = []
         self.script_mode = "good"
+        self.faceless_prompts: list[str] = []
         self.fail_next: Exception | None = None
         self.video_plan: dict[str, Any] = {"remove": [{"from": 0.0, "to": 0.4, "what": "the first word"}],
                                            "summary": "Cut the first word."}
@@ -98,6 +99,14 @@ class FakeModel:
         if "fact-checker for a video about" in prompt:
             self.calls.append("agent3.claims")
             return self._claims(prompt), usage
+        if prompt.startswith("You direct a faceless short video"):
+            self.calls.append("faceless.direct")
+            self.faceless_prompts.append(prompt)
+            count = len(re.findall(r"(?m)^\d+\. ", prompt.split("The video is about:")[1]))
+            kinds = ["title", "clip", "number", "photo", "illustration"]
+            return {"moments": [{"kind": kinds[i % 5], "searches": [f"farm field {i}", "farmer phone"],
+                                 "keyword": "AI", "headline": "Free AI for farmers" if i % 5 in (0, 2) else "",
+                                 "number": "90%" if i % 5 == 2 else ""} for i in range(count)]}, usage
         if prompt.startswith("A creator watched the edited version"):
             self.calls.append("video.notes")
             return dict(self.video_plan), usage
@@ -241,6 +250,7 @@ class World:
         self.obs_fn = observations
         self.broken: set[str] = set()
         self.settings = make_settings(tmp, **overrides)
+        self.faceless_tools: dict[str, Any] = {}
         self.orch = self.new_orchestrator()
 
     def collectors(self) -> dict[str, Any]:
@@ -256,7 +266,8 @@ class World:
         return Orchestrator(self.settings, db=db, model=self.model, env={}, collectors=self.collectors(),
                             fetch=fetch, search=search, uploaders={"INSTAGRAM": self.ig.upload},
                             checkers={"INSTAGRAM": self.ig.check}, fetchers={"INSTAGRAM": self.ig.metrics},
-                            transcriber=lambda path, lang: None, sleep=lambda s: None)
+                            transcriber=lambda path, lang: None, faceless_tools=self.faceless_tools,
+                            sleep=lambda s: None)
 
     # ---- helpers that walk the pipeline
 

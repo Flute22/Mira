@@ -3,6 +3,7 @@ import React from "react";
 import { AbsoluteFill, Composition, registerRoot } from "remotion";
 import { Motion } from "./motion";
 import { Cinema } from "./cinema";
+import { Faceless } from "./faceless";
 import { Slide, Review } from "./carousel";
 
 const heavy = "'Segoe UI Black', 'Segoe UI', Arial, sans-serif";
@@ -55,6 +56,9 @@ registerRoot(() => (
     <Composition id="Cinema" component={Cinema} {...base} height={1920}
       calculateMetadata={({ props }) => ({ durationInFrames: props.frames })}
       defaultProps={{ video: "", frames: 1, scenes: [], captions: [] }} />
+    <Composition id="Faceless" component={Faceless} {...base} height={1920}
+      calculateMetadata={({ props }) => ({ durationInFrames: props.frames })}
+      defaultProps={{ audio: "", frames: 1, scenes: [], captions: [], overlap: 12 }} />
     <Composition id="Slide" component={Slide} {...base} height={1350}
       defaultProps={{ look: "classic", kind: "cover", label: "", heading: "", text: "", image: "", number: 1, total: 1, handle: "" }} />
     <Composition id="Review" component={Review} {...base} height={1350}
