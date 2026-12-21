@@ -3,20 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f2eb">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6ead4">
 <title>Mira</title>
 <style>
-  :root { color-scheme: light dark;
+  :root { color-scheme: light;
           --bg:#f6f2eb; --card:#fffdf9; --side:#efe9df; --line:#e3dacb; --text:#211c17; --muted:#7b7166;
           --hover:#e9e1d4; --accent:#c0532d; --accent-t:#fff; --soft:#f7e4d9; --btn:#211c17; --btnt:#fdf9f3;
           --ok:#2f7d4f; --warn:#b7660f; --bad:#b4372f; --shadow:0 1px 2px rgba(60,40,20,.05), 0 6px 22px rgba(60,40,20,.06);
           --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#14110e; --card:#1c1814; --side:#181511; --line:#2e2822; --text:#f1ebe2; --muted:#9e9488;
-            --hover:#26201a; --accent:#e9825a; --accent-t:#1a0f08; --soft:#3a2418; --btn:#f1ebe2; --btnt:#17130f;
-            --ok:#6fcf93; --warn:#f0a443; --bad:#f2786d; --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 26px rgba(0,0,0,.25); }
-  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font: 15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
          background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
@@ -244,17 +239,13 @@
   }
 
   /* ===== Mira's clean look: airy white, a soft glow, one big rounded input ===== */
-  :root { --bg:#fcfcfe; --card:#ffffff; --side:#f6f6f9; --line:#ebebf2; --text:#16161d; --muted:#6f6f7d;
-          --hover:#f0f0f5; --accent:#6c5ce7; --accent-t:#fff; --soft:#efedfd; --btn:#16161d; --btnt:#fff;
-          --glow1:rgba(141,118,255,.30); --glow2:rgba(255,145,190,.22); --glow3:rgba(110,200,255,.22);
-          --shadow:0 1px 2px rgba(20,20,40,.04), 0 8px 30px rgba(20,20,40,.06);
+  :root { color-scheme: light;
+          --bg:#f6ead4; --card:#fff9ed; --side:#efe0c8; --line:#e3cfae; --text:#35261a; --muted:#73593f;
+          --hover:#ead8ba; --accent:#8c5527; --accent-t:#fff8ec; --soft:#f2dcba; --btn:#4a3120; --btnt:#fff6e4;
+          --ok:#3f6b3a; --warn:#96580a; --bad:#a63a28;
+          --glow1:rgba(232,160,94,.30); --glow2:rgba(244,197,120,.34); --glow3:rgba(146,156,112,.20);
+          --shadow:0 1px 2px rgba(90,60,30,.06), 0 8px 30px rgba(90,60,30,.09);
           --serif:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0f0f14; --card:#17171e; --side:#13131a; --line:#25252f; --text:#efeff5; --muted:#9a9aab;
-            --hover:#1e1e27; --accent:#9d8cff; --accent-t:#120f24; --soft:#221f3a;
-            --glow1:rgba(141,118,255,.22); --glow2:rgba(255,120,180,.12); --glow3:rgba(90,170,255,.12);
-            --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35); }
-  }
   body { font-size: 15px; }
   h1 { font: 650 32px/1.2 var(--serif); letter-spacing: -.02em; }
   h3, .topic strong, .choices strong { font-family: var(--serif); letter-spacing: -.01em; }
@@ -268,7 +259,7 @@
                              radial-gradient(30vw 24vh at 70% 46%, var(--glow3), transparent 70%);
                  filter: blur(10px); opacity: .9; }
   .orb { display: inline-block; width: 18px; height: 18px; border-radius: 50%; flex: none;
-         background: radial-gradient(circle at 35% 30%, #fff 0 12%, #b9a9ff 30%, var(--accent) 62%, #ff8fc0 100%);
+         background: radial-gradient(circle at 35% 30%, #fffaf0 0 12%, #f4cf98 32%, #c08650 66%, #7a4a26 100%);
          box-shadow: 0 0 14px var(--glow1), 0 0 26px var(--glow2); }
   .orb.big { width: 46px; height: 46px; box-shadow: 0 0 30px var(--glow1), 0 0 60px var(--glow2), 0 0 90px var(--glow3); }
   #login h1::before, .brand::before, #spaces h1::before { display: none; }
@@ -305,10 +296,10 @@
   .hero h1 { font-size: 40px; margin: 22px 0 8px; }
   .hero .lead { margin: 0 0 30px; font-size: 16px; }
   .composer { width: 100%; display: flex; align-items: flex-end; gap: 8px; padding: 10px 10px 10px 12px; background: var(--card);
-              border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 2px 6px rgba(20,20,40,.04), 0 18px 50px rgba(80,60,180,.10);
+              border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 2px 6px rgba(90,60,30,.04), 0 18px 50px rgba(120,80,40,.10);
               transition: border-color .15s, box-shadow .15s; }
   .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-                           box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), 0 18px 50px rgba(80,60,180,.14); }
+                           box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), 0 18px 50px rgba(120,80,40,.14); }
   .composer textarea { flex: 1; border: 0; background: transparent; box-shadow: none !important; margin: 0; padding: 10px 4px;
                        resize: none; min-height: 44px; max-height: 180px; font-size: 16px; line-height: 1.5; }
   .round { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50% !important; flex: none; display: grid;
@@ -331,6 +322,7 @@
   .ideas button::before { content: "↗"; color: color-mix(in srgb, var(--accent) 70%, var(--muted)); font-size: 14px; }
   .ideas button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .waiting { margin-top: 26px; font-size: 13.5px; }
+  .ideas .kind { margin-left: auto; flex: none; font-size: 11.5px; color: var(--muted); opacity: .75; }
   .hint { margin-top: 12px; }
   .accounts button { white-space: nowrap; font-size: 12.5px; }
   .waiting button { min-height: 0; padding: 2px 6px; border: 0; background: transparent; box-shadow: none; color: var(--accent); }
@@ -343,14 +335,27 @@
   #call.speaking .orb { animation: breathe .55s ease-in-out infinite; }
   #call.thinking .orb { animation: spin 2.4s linear infinite; }
   @keyframes breathe { 50% { transform: scale(1.08); } }
+  /* Mira herself: she breathes and sways, leans in to listen, tilts to think. Blinks and lips are drawn on. */
+  #faceBox { width: min(330px, 74vw, 40vh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; flex: none;
+             background: #fcefcb; border: 4px solid var(--card); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgba(120,80,40,.22);
+             transition: box-shadow .4s; }
+  #faceMove { width: 100%; height: 100%; transform-origin: 50% 100%; transition: translate .15s linear, rotate .25s ease, scale .6s ease; }
+  #face { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+  #call.has-face .orb { display: none; }
+  #call.listening #faceMove { rotate: -2.5deg; scale: 1.06; translate: 0 1%; }
+  #call.listening #faceBox { box-shadow: 0 0 0 1px var(--line), 0 0 0 10px var(--glow2), 0 18px 50px rgba(120,80,40,.22); }
+  #call.listening.hearing #faceMove { scale: 1.09; }
+  #call.thinking #faceMove { rotate: 2.5deg; scale: 1.02; }
+  #call.speaking #face { animation-duration: 3.2s; }
+  @keyframes sway { 0%, 100% { transform: rotate(-.6deg) scale(1.015, 1.01); } 50% { transform: rotate(.6deg) scale(1.022, 1.026); } }
   #callState { font: 600 20px/1.3 var(--serif); }
   #callLines { max-width: 560px; width: 100%; max-height: 34vh; overflow: auto; display: grid; gap: 8px; }
   #callLines p { margin: 0; padding: 8px 14px; border-radius: 16px; text-align: left; font-size: 15px; }
   #callLines .you { justify-self: end; background: var(--soft); }
   #callLines .mira { justify-self: start; background: var(--card); border: 1px solid var(--line); }
   #call .row { justify-content: center; }
-  #endCall { background: #e5484d; border-color: #e5484d; color: #fff; }
-  @media (prefers-reduced-motion: reduce) { #call .orb { animation: none !important; } }
+  #endCall { background: #a63a28; border-color: #a63a28; color: #fff; }
+  @media (prefers-reduced-motion: reduce) { #call .orb, #face { animation: none !important; } }
 
   @media (max-width: 760px) {
     aside { backdrop-filter: none; }
@@ -431,6 +436,7 @@
 
 <section id="call" hidden aria-live="polite" aria-label="Talking with Mira">
   <i class="orb big"></i>
+  <div id="faceBox" hidden><div id="faceMove"><canvas id="face" width="735" height="734" role="img" aria-label="Mira"></canvas></div></div>
   <div id="callState">Listening…</div>
   <div id="callLines"></div>
   <div class="row"><button type="button" id="muteCall">Pause</button><button type="button" id="endCall">End</button></div>
@@ -1065,10 +1071,16 @@ function homeView() {
     .map(t => [t.title + (t.kind === "book" && t.by ? " by " + t.by : ""), t.kind === "book" ? (t.for === "review" ? "review" : "carousel") : "carousel"]);
   const starters = soul ? [["The Power of Now by Eckhart Tolle", "review"], ["Man's Search for Meaning by Viktor Frankl", "carousel"]]
     : [["The AI tool everyone is talking about this week", "reel"], ["How to use ChatGPT to plan your day", "reel"],
-       ["Atomic Habits by James Clear", "carousel"]];
+       ["Atomic Habits by James Clear", "carousel"], ["Deep Work by Cal Newport", "review"]];
   const list = el("ul", null, "ideas");
-  for (const [text, kind] of (fresh.length ? fresh : starters).slice(0, 4)) {
-    const b = add(el("button"), el("span", text));
+  // main account: reel topics saved by research sit beside the carousel and book review ideas
+  const reels = soul ? [] : (data.reel_ideas || []).map(t => [t, "reel"]);
+  const cards = (fresh.length ? fresh : starters).filter(f => f[1] !== "reel");
+  const shown = reels.length
+    ? reels.slice(0, cards.length > 1 ? 2 : 3).concat(cards.slice(0, 2))
+    : (fresh.length ? fresh : starters).slice(0, 4);
+  for (const [text, kind] of shown) {
+    const b = add(el("button"), el("span", text), el("small", MAKE[kind][0], "kind"));
     b.type = "button";
     b.addEventListener("click", () => { draft = text; making = soul && kind === "reel" ? "carousel" : kind; last = ""; draw();
                                          const t = document.querySelector(".composer textarea"); if (t) t.focus(); });
@@ -1100,12 +1112,168 @@ function callLine(who, text) {
   const p = el("p", text, who); $("callLines").append(p); p.scrollIntoView({ block: "end" });
   talkState.history.push({ who, text }); talkState.history = talkState.history.slice(-12);
 }
-function callMode(mode) { $("call").className = mode; }
+function callMode(mode) {
+  const c = $("call"); c.classList.remove("listening", "thinking", "speaking", "hearing"); if (mode) c.classList.add(mode);
+}
+/* Mira's face: one picture with brows, eyes and lips moved on top of it, and the whole picture for her head
+   movements. Her expression follows the sentence she is saying. Without the picture the orb stays. */
+const EYES = [{ x: 339, y: 231, rx: 31, ry: 18, tilt: -.06 }, { x: 451, y: 229, rx: 25, ry: 18, tilt: -.1 }];
+const BROWS = [{ x: 346, y: 186, rx: 36, ry: 13 }, { x: 450, y: 179, rx: 31, ry: 13 }];
+const CHEEKS = [{ x: 325, y: 284 }, { x: 458, y: 280 }];
+const MOUTH = { x: 404, y: 327 };
+// brow: up (+) or down · smile: mouth corners · lid: half-closed eyes · happy: cheeks pushing the eyes · look: gaze
+const MOODS = {
+  calm:      { brow: 0,  smile: .25, lid: 0,   happy: 0,   look: [0, 0],   head: "still" },
+  listening: { brow: 3,  smile: .4,  lid: 0,   happy: 0,   look: [0, 0],   head: "still" },
+  thinking:  { brow: 2,  smile: 0,   lid: .15, happy: 0,   look: [4, -4],  head: "still" },
+  happy:     { brow: 4,  smile: 1,   lid: 0,   happy: .3,  look: [0, 0],   head: "bounce" },
+  asking:    { brow: 7,  smile: .5,  lid: 0,   happy: 0,   look: [0, 0],   head: "tilt" },
+  concerned: { brow: 3,  smile: -.15, lid: .12, happy: 0,  look: [0, 1],   head: "soft", knit: .27 },
+  telling:   { brow: 1,  smile: .35, lid: 0,   happy: 0,   look: [0, 0],   head: "nod" },
+};
+function moodOf(line) {
+  if (/\b(sorry|oh no|oops|mistake|can't|cannot|couldn't|didn't|won't|not able|failed|error|busy|sad|unfortunately)\b/i.test(line)) return "concerned";
+  if (/\?\s*$/.test(line)) return "asking";
+  if (/!|\b(hi|hello|hey|great|awesome|love|nice|done|sure|yay|glad|happy|congrat\w*|perfect|good)\b/i.test(line)) return "happy";
+  return "telling";
+}
+// Which sentence she is on, judged by how far the sound has played.
+// tone is the mood Mira chose for the reply; without one (her fixed lines) each sentence is read for it.
+function sentenceMoods(text, tone) {
+  const lines = text.match(/[^.!?…]+[.!?…]*/g) || [text], total = lines.join("").length;
+  let at = 0;
+  return lines.map(l => ({ from: at / total, to: (at += l.length) / total, mood: !tone || tone === "calm" ? moodOf(l.trim()) : tone === "happy" && /\?\s*$/.test(l.trim()) ? "asking" : tone }));
+}
+const face = { img: null, sound: null, ear: null, open: 0, blinkAt: 0, frame: 0, said: [], nodAt: -1e9,
+               now: { brow: 0, knit: 0, smile: .25, lid: 0, happy: 0, lx: 0, ly: 0 } };
+function loadFace() {
+  if (face.img) return;
+  const img = face.img = new Image();
+  img.onload = () => { $("faceBox").hidden = false; $("call").classList.add("has-face"); face.skin = EYES.map(e => skinAt(img, e)); };
+  img.onerror = () => { face.img = null; };
+  img.src = "/mira/face.jpg";
+}
+function skinAt(img, e) {                                  // the colour of each eyelid
+  const c = document.createElement("canvas"); c.width = c.height = 1;
+  const g = c.getContext("2d"); g.drawImage(img, e.x - 4, e.y - e.ry - 8, 8, 5, 0, 0, 1, 1);
+  const [r, gr, b] = g.getImageData(0, 0, 1, 1).data; return "rgb(" + r + "," + gr + "," + b + ")";
+}
+function loudness() {                                      // how loud her voice is right now, 0 to 1
+  if (!face.ear) return Math.abs(Math.sin(performance.now() / 90) * Math.sin(performance.now() / 217));
+  const a = face.wave || (face.wave = new Uint8Array(face.ear.fftSize));
+  face.ear.getByteTimeDomainData(a);
+  let sum = 0; for (const v of a) sum += (v - 128) * (v - 128);
+  return Math.min(1, Math.max(0, Math.sqrt(sum / a.length) / 128 - .015) * 6);
+}
+function moodNow() {
+  const c = $("call").classList, audio = talkState.audio;
+  if (c.contains("listening")) return "listening";
+  if (c.contains("thinking")) return "thinking";
+  if (!c.contains("speaking")) return "calm";
+  const part = audio && audio.duration ? audio.currentTime / audio.duration : 0;
+  return (face.said.find(x => part >= x.from && part < x.to) || { mood: "telling" }).mood;
+}
+function drawFace(now) {
+  if (!talkState.on) { face.frame = 0; return; }
+  face.frame = requestAnimationFrame(drawFace);
+  const img = face.img; if (!img || !img.complete || !face.skin) return;
+  const g = $("face").getContext("2d"), name = moodNow(), want = MOODS[name], is = face.now;
+  const glide = (key, to) => { is[key] += (to - is[key]) * .12; };          // expressions change softly
+  ["brow", "smile", "lid", "happy"].forEach(k => glide(k, want[k])); glide("knit", want.knit || 0); glide("lx", want.look[0]); glide("ly", want.look[1]);
+  const talking = talkState.audio && !talkState.audio.paused;
+  face.open += ((talking ? loudness() : 0) - face.open) * .45;
+  g.drawImage(img, 0, 0, 735, 734);
+  BROWS.forEach((b, i) => patch(g, img, b, 0, -is.brow - (talking ? face.open * 2 : 0), (i ? 1 : -1) * is.knit));   // inner ends up: concern
+  EYES.forEach(e => patch(g, img, { x: e.x, y: e.y, rx: e.rx * .8, ry: e.ry * .85 }, is.lx, is.ly));
+  if (!face.blinkAt) face.blinkAt = now + 1800;
+  const t = (now - face.blinkAt) / 190;                    // one blink: down and up again
+  if (t > 1) face.blinkAt = now + (Math.random() < .15 ? 260 : 2200 + Math.random() * 3200);
+  const blink = t > 0 && t <= 1 ? Math.sin(Math.PI * t) : 0;
+  EYES.forEach((e, i) => eyelid(g, e, face.skin[i], Math.max(blink, is.lid), is.happy));
+  if (is.happy > .05) CHEEKS.forEach(c => blush(g, c, is.happy));
+  lips(g, img, face.open > .06 ? face.open : 0, is.smile);
+  moveHead(now, want.head, talking);
+}
+function patch(g, img, p, dx, dy, turn = 0) {              // the same bit of the picture, moved or turned, soft edged
+  if (Math.abs(dx) < .4 && Math.abs(dy) < .4 && Math.abs(turn) < .02) return;
+  const w = Math.ceil(p.rx * 2 + 12), h = Math.ceil(p.ry * 2 + 16);
+  const c = face.bit || (face.bit = document.createElement("canvas")); c.width = w; c.height = h;
+  const b = c.getContext("2d");
+  b.translate(w / 2 + dx, h / 2 + dy); b.rotate(turn); b.drawImage(img, -p.x, -p.y, 735, 734);
+  b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = "destination-in";
+  b.translate(w / 2, h / 2); b.scale(1, h / w);              // fade out towards the rim of an oval
+  const fade = b.createRadialGradient(0, 0, 0, 0, 0, w / 2);
+  fade.addColorStop(.7, "#000"); fade.addColorStop(1, "rgba(0,0,0,0)");
+  b.fillStyle = fade; b.fillRect(-w / 2, -w / 2, w, w);
+  g.drawImage(c, p.x - w / 2, p.y - h / 2);
+}
+function eyelid(g, e, skin, shut, happy) {
+  if (shut < .03 && happy < .03) return;
+  g.save();
+  g.translate(e.x, e.y); g.rotate(e.tilt);
+  g.beginPath(); g.ellipse(0, 0, e.rx - 1, e.ry - 1, 0, 0, Math.PI * 2); g.clip();
+  g.filter = "blur(.8px)";
+  g.fillStyle = skin; g.strokeStyle = "#3a2013"; g.lineCap = "round";
+  if (happy >= .03) {                                      // smiling eyes: the lower lid comes up in an arc
+    const low = e.ry - happy * e.ry * 1.3;
+    g.beginPath(); g.moveTo(-e.rx, e.ry); g.lineTo(-e.rx, low + 6); g.quadraticCurveTo(0, low - 8, e.rx, low + 6);
+    g.lineTo(e.rx, e.ry); g.fill();
+  }
+  if (shut >= .03) {
+    const edge = -e.ry + shut * e.ry * 1.55;
+    g.fillRect(-e.rx, -e.ry, e.rx * 2, edge + e.ry);
+    g.lineWidth = 3.5; g.beginPath(); g.moveTo(-e.rx * .9, edge - 4); g.quadraticCurveTo(0, edge + 5, e.rx * .9, edge - 5); g.stroke();
+  }
+  g.restore();
+}
+function blush(g, c, strength) {
+  const r = g.createRadialGradient(c.x, c.y, 2, c.x, c.y, 26);
+  r.addColorStop(0, "rgba(240,100,70," + strength * .5 + ")"); r.addColorStop(1, "rgba(240,100,70,0)");
+  g.fillStyle = r; g.fillRect(c.x - 26, c.y - 26, 52, 52);
+}
+function lips(g, img, open, smile) {
+  const gap = open * 11, x = MOUTH.x, y = MOUTH.y, W = 34;
+  g.save(); g.beginPath(); g.ellipse(x, y + 4 + gap / 2, W, 24 + gap / 2, 0, 0, Math.PI * 2); g.clip();
+  for (let i = -W; i < W; i += 2) {                        // thin columns: corners lift or drop, the jaw opens
+    const bend = -smile * 7 * (i / W) ** 2 * (1 - Math.max(0, Math.abs(i) / W - .7) * 3), drop = gap * .75 * (1 - (i / W) ** 2);
+    g.drawImage(img, x + i, y - 20, 2, 20, x + i, y - 20 + bend, 2, 20.5);
+    g.drawImage(img, x + i, y, 2, 30, x + i, y + bend + drop, 2, 30);
+  }
+  g.restore();
+  if (!open) return;
+  const lift = -smile * 3.5;
+  g.fillStyle = "#6e2a1f";
+  g.beginPath(); g.moveTo(x - 17, y + lift); g.quadraticCurveTo(x, y - 2 - gap * .15, x + 17, y - 1 + lift);
+  g.quadraticCurveTo(x, y + gap * 1.5, x - 17, y + lift); g.fill();
+  if (open > .45) { g.fillStyle = "#c96a58"; g.beginPath(); g.ellipse(x, y + gap * .55, 8, gap * .18, 0, 0, Math.PI * 2); g.fill(); }
+}
+function moveHead(now, how, talking) {                     // gestures with her whole head and shoulders
+  const el = $("faceMove"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still || (!talking && !$("call").classList.contains("listening"))) { el.style.rotate = el.style.translate = ""; return; }
+  const s = now / 1000, nod = Math.max(0, 1 - (now - face.nodAt) / 450);
+  let turn = 0, drop = Math.sin(Math.PI * nod) * 2.2;      // percent of the picture
+  if (!talking) turn = -2.5;
+  else if (how === "tilt") turn = 3.2 + Math.sin(s * 2) * .5;
+  else if (how === "bounce") { turn = Math.sin(s * 5) * 1.6; drop -= Math.abs(Math.sin(s * 6)) * 1.4; }
+  else if (how === "soft") { turn = 3 + Math.sin(s * 1.1) * .4; drop += .6; }
+  else { turn = Math.sin(s * 1.7) * 1.2; drop += face.open * 1.6; }
+  el.style.rotate = turn.toFixed(2) + "deg"; el.style.translate = "0 " + drop.toFixed(2) + "%";
+}
+function listenToVoice(audio) {                            // send her voice through a meter for the lips
+  const sound = face.sound;
+  if (!sound || sound.state !== "running") { face.ear = null; return; }
+  const ear = sound.createAnalyser(); ear.fftSize = 512;
+  sound.createMediaElementSource(audio).connect(ear); ear.connect(sound.destination);
+  face.ear = ear; face.wave = null;
+}
 async function startCall() {
   if (!Hear) return tell("This browser can't listen. Open Mira in Chrome or Edge to talk to it.");
   talkState.on = true; talkState.paused = false; talkState.history = [];
   $("callLines").replaceChildren(); $("muteCall").textContent = "Pause";
   show("call", true);
+  loadFace();
+  try { face.sound = face.sound || new AudioContext(); face.sound.resume(); } catch {}
+  if (!face.frame) face.frame = requestAnimationFrame(drawFace);
   await mira("Hi! I'm listening. What should we make today?");
 }
 function endCall() {
@@ -1124,6 +1292,8 @@ function listen() {
   rec.onresult = e => {
     heard = [...e.results].map(r => r[0].transcript).join(" ").trim();
     callSay(heard || "Listening…");
+    $("call").classList.toggle("hearing", !!heard);
+    if (heard && performance.now() - face.nodAt > 1600) face.nodAt = performance.now();   // she nods along
   };
   rec.onerror = e => { if (e.error === "not-allowed") { endCall(); tell("Mira needs your microphone. Allow it in the browser, then press the mic again."); } };
   rec.onend = () => {
@@ -1138,21 +1308,23 @@ async function answer(said) {
   let got;
   try {
     got = await call("/api/talk", { method: "POST", body: JSON.stringify({ text: said, history: talkState.history.slice(0, -1) }) });
-  } catch (err) { got = { say: err.message, action: "none" }; }
+  } catch (err) { got = { say: err.message, action: "none", mood: "concerned" }; }
   if (!talkState.on) return;
-  await mira(got.say, true);
+  await mira(got.say, true, got.mood);
   if (got.action && got.action !== "none") await doTalkAction(got.action, got.topic || "");
   if (talkState.on) listen();
 }
 // Speak Mira's words, then go back to listening (the caller decides).
-async function mira(text, quiet) {
+async function mira(text, quiet, mood) {
   callLine("mira", text);
   callMode("speaking"); callSay("Mira");
+  face.said = sentenceMoods(text, mood);
   try {
-    const res = await fetch("/api/speak", { method: "POST", headers: { "X-Mira": "1" }, body: JSON.stringify({ text }) });
+    const res = await fetch("/api/speak", { method: "POST", headers: { "X-Mira": "1" }, body: JSON.stringify({ text, mood: mood || face.said[0].mood }) });
     if (res.ok && talkState.on) {
       const url = URL.createObjectURL(await res.blob());
       const audio = new Audio(url); talkState.audio = audio;
+      try { listenToVoice(audio); } catch { face.ear = null; }
       await new Promise(done => { audio.onended = audio.onerror = done; audio.play().catch(done); });
       URL.revokeObjectURL(url); talkState.audio = null;
     }

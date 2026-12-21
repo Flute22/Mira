@@ -67,6 +67,9 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--research", choices=["default", "apify"], type=str.lower,
                    help="default: free sources, Apify only as backup. apify: Reddit and YouTube through Apify. "
                         "Overrides research_mode in mira.settings.json (or MIRA_RESEARCH_MODE).")
+    c = sub.add_parser("learn-reels", help="Study how top AI reels are made (research notes, videos deleted)")
+    c.add_argument("--anyvideo", type=Path, help="Your AnyVideo folder (with cli.py); remembered after the first time")
+    c.add_argument("--count", type=int, default=3, help="How many videos (at most 5)")
     c = sub.add_parser("import", help="Load a shortlist file made by the daily GitHub run")
     c.add_argument("path", type=Path)
 
@@ -153,6 +156,11 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
             if saved:
                 print(f"Saved: {saved}")
         print(orch.next_step(wf))
+    elif cmd == "learn-reels":
+        from . import top_reels
+        if args.anyvideo:
+            top_reels.set_anyvideo(orch.settings.data_dir, args.anyvideo)
+        print(top_reels.run(orch, count=max(1, args.count)))
     elif cmd == "import":
         print(orch.next_step(orch.import_shortlist(args.path)))
     elif cmd == "show":

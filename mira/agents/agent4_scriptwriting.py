@@ -303,10 +303,13 @@ def _story_facts(labels: dict[str, dict], content: dict[str, Any]) -> str:
 
 def write_reel(gateway: ModelGateway, labels: dict[str, dict], quotes: list[str], content: dict[str, Any], *,
                topic: str, target_seconds: int, language: str, revision_notes: str | None,
-               workflow_id: str) -> tuple[dict[str, Any], list[str], list[str], list[dict[str, Any]]]:
+               workflow_id: str, lessons: str = "") -> tuple[dict[str, Any], list[str], list[str], list[dict[str, Any]]]:
     """A reel script with the creator's prompt: checks, one rewrite with the exact problems, then warnings."""
     revision = ("\nYour editor asked for these changes (keep every fact tied to FACTS):\n"
                 + fence("editor notes", revision_notes)) if revision_notes else ""
+    if lessons:                                      # from mira/top_reels.py
+        revision = ("\nNotes on technique from popular reels. Use them for hook, order and pacing only, never for "
+                    "facts or wording; the rules above win:\n" + fence("reel notes", lessons) + "\n") + revision
     values = dict(topic=fence("topic", topic), facts=_story_facts(labels, content), target_seconds=target_seconds,
                   language="English" if language == "EN" else
                   "Hindi, simple everyday Hindi as people speak it (keep names and technical terms as they are)",
@@ -442,7 +445,7 @@ def qa(script: dict[str, Any], labels: dict[str, dict], quotes: list[str], fmt: 
 def run(db: Database, gateway: ModelGateway, dossier_version_id: str, *, workflow_id: str, correlation_id: str,
         fmt: str = "SHORT", target_seconds: int = 60, language: str = "EN", niche: str = "AI and technology",
         style: str = "friendly, clear, like talking to a friend", revision_notes: str | None = None,
-        expected_checksum: str | None = None, topic: str | None = None) -> str:
+        expected_checksum: str | None = None, topic: str | None = None, lessons: str = "") -> str:
     """Write, QA and submit a new script version for your review. Returns the script version ID."""
     if fmt not in DURATION or language not in WORDS_PER_SECOND:
         raise ValueError("format must be SHORT or DOCUMENTARY; language EN or HI")
@@ -457,7 +460,7 @@ def run(db: Database, gateway: ModelGateway, dossier_version_id: str, *, workflo
         script, hard, warn, checks = write_reel(
             gateway, labels, quotes, content, topic=topic or content["executive_summary"]["what_happened"],
             target_seconds=target_seconds, language=language, revision_notes=revision_notes,
-            workflow_id=workflow_id)
+            workflow_id=workflow_id, lessons=lessons)
         gaps = [str(q) for q in script.get("needs_research") or [] if str(q).strip()]
         if hard and gaps:
             raise NeedsMoreResearch(gaps)

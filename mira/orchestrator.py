@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import cinema, contracts, faceless, framing, pictures, video_notes
+from . import cinema, contracts, faceless, framing, pictures, top_reels, video_notes
 from .agents import agent1_trend_research as a1
 from .agents import agent2_topic_intelligence as a2
 from .agents import agent3_research_factcheck as a3
@@ -659,7 +659,8 @@ class Orchestrator:
                 self.db, self.gateway, dossier_version, workflow_id=wf_id, correlation_id=wf["correlation_id"],
                 fmt=fmt, target_seconds=seconds, language=opts.get("language") or self.profile["script_language"],
                 niche=self.profile["niche"], style=self.profile["script_style"], revision_notes=notes,
-                expected_checksum=expected, topic=wf["subject"]))
+                expected_checksum=expected, topic=wf["subject"],
+                lessons=top_reels.lessons(self.settings.data_dir)))
         except a4.NeedsMoreResearch as exc:          # unsupported claim: back to Agent 3 with the open questions
             request_id, _ = self._request_of_dossier(dossier_version)
             self._move(wf_id, "RESEARCHING", "script needs more research")

@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import best_time, carousel, daily_book, faceless, framing, learner, talk
+from . import best_time, carousel, daily_book, faceless, framing, learner, talk, top_reels
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -126,6 +126,11 @@ class App:
                             learner.run_local(o)
                         except Exception as exc:  # noqa: BLE001
                             log.warning("Learning step failed: %s", exc)
+                    # weekly, after `mira learn-reels` was set up once; on its own thread so posting isn't held up
+                    if top_reels.due(o.settings.data_dir, o.env) and not any(
+                            t.name == "top-reels" for t in threading.enumerate()):
+                        threading.Thread(target=lambda: log.info("%s", top_reels.run(self.make())),
+                                         name="top-reels", daemon=True).start()
                     step = daily_book.due(o)
                     if step and time.monotonic() - tried.get(step, -1e9) < 1800:
                         continue                        # failed lately: try again in half an hour, not every minute
@@ -176,7 +181,26 @@ class App:
                          "problem": carousel.problem(o.env, name)} for name in carousel.SPACES}
         spaces["soulnity"]["handle"] = (o.env.get("SOULNITY_HANDLE") or "").strip()
         spaces["main"]["best_time"] = {**best_time.current(o), "recheck_on": best_time.recheck_on(best_time.current(o))}
-        return {"job": job, "spaces": spaces, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending]}
+        return {"job": job, "spaces": spaces, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending],
+                "reel_ideas": self.reel_ideas(o)}
+
+    @staticmethod
+    def reel_ideas(o: Orchestrator, limit: int = 4) -> list[str]:
+        """Reel topics Mira's research already ranked and saved, newest search first. Reading only: no new calls.
+        Subjects you have already started are left out."""
+        started = {str(w["subject"]).casefold() for w in o.workflows()}
+        out: list[str] = []
+        words: list[set[str]] = []
+        for row in o.db.all("SELECT title_en FROM a2_shortlist_items ORDER BY created_at DESC, rank LIMIT 60"):
+            title = str(row["title_en"] or "").strip()
+            own = {w for w in re.findall(r"\w{4,}", title.casefold())}
+            if title and title.casefold() not in started and not any(len(own & w) >= 2 for w in words) \
+                    and title not in out:
+                out.append(title)
+                words.append(own)
+            if len(out) >= limit:
+                break
+        return out
 
     def _approval(self, o: Orchestrator, a: dict[str, Any]) -> dict[str, Any]:
         item: dict[str, Any] = {"id": a["approval_id"], "gate": a["gate"], "name": GATE_NAMES[a["gate"]],
@@ -485,6 +509,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, self.app.search_settings())
             if url.path == "/carousel":
                 return self._carousel(url)
+            if url.path == "/mira/face.jpg":          # your picture of Mira, kept on this computer only
+                face = self.app.make().settings.data_dir / "character" / "face.jpg"
+                if face.is_file():
+                    return self._send(200, face.read_bytes(), "image/jpeg")
+                return self._json(404, {"error": "No picture."})
             if url.path == "/video":
                 query = parse_qs(url.query)
                 return self._video(query.get("id", [""])[0], query.get("download", [""])[0] == "1")
@@ -527,7 +556,8 @@ class Handler(BaseHTTPRequestHandler):
                                                      + str(exc)[:160]})
             if url.path == "/api/speak":
                 try:
-                    audio = talk.speak(str(self._body().get("text", "")))
+                    body = self._body()
+                    audio = talk.speak(str(body.get("text", "")), mood=str(body.get("mood", "")))
                 except RuntimeError as exc:
                     return self._json(503, {"error": str(exc)})
                 return self._send(200, audio, "audio/mpeg")

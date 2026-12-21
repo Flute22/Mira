@@ -47,3 +47,7 @@ cloud/backups/
 cloud/carousels-main/*/
 cloud/*.tmp
 cloud/carousels-main/*.tmp
+
+# Research notes on other people's reels, and the rest of local state: never on GitHub
+data/top_reels/
+data/

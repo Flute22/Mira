@@ -89,7 +89,7 @@ def borrowed() -> tuple[Path, Path] | None:
 
 def words(path: Path, language: str) -> list | None:
     """[(start, end, word), ...], or None when there is no speech recognition on this computer."""
-    code = LANGUAGES.get(language.lower(), language.lower()[:2])
+    code = "auto" if language == "auto" else LANGUAGES.get(language.lower(), language.lower()[:2])
     if importlib.util.find_spec("faster_whisper"):
         return _listen(str(path), code)
     found = borrowed()
@@ -126,7 +126,7 @@ def _listen(path: str, language: str) -> list:
     for model, device, compute in (("large-v3-turbo", "cuda", "int8_float16"), ("small", "cpu", "int8")):
         try:
             segments, _ = WhisperModel(model, device=device, compute_type=compute).transcribe(
-                sound, language=language, word_timestamps=True, vad_filter=True, condition_on_previous_text=False)
+                sound, language=None if language == "auto" else language, word_timestamps=True, vad_filter=True, condition_on_previous_text=False)
             words: list = []
             for w in (w for seg in segments for w in (seg.words or []) if w.word.strip()):
                 if words and not w.word.startswith(" "):                   # "entry" + "-level" is one word

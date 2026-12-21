@@ -28,7 +28,9 @@ class Gateway:
 def test_reply_is_short_and_only_suggests_known_steps() -> None:
     g = Gateway({"say": "Sure!  I can find   new topics.", "action": "find_topics"})
     got = talk.reply(g, "find me something new", [{"who": "you", "text": "hi"}, {"who": "mira", "text": "Hello"}], "Nothing waiting.")
-    assert got == {"say": "Sure! I can find new topics.", "action": "find_topics", "topic": ""}
+    assert got == {"say": "Sure! I can find new topics.", "action": "find_topics", "topic": "", "mood": "calm"}
+    assert talk.reply(Gateway({"say": "Oh.", "action": "none", "mood": "concerned"}), "oops", [], "")["mood"] == "concerned"
+    assert talk.MOODS["concerned"] != talk.MOODS["happy"]                # she sounds different too
     assert "Khushal: hi\nMira: Hello" in g.asked[0]["history"] and g.asked[0]["temperature"] == 0.6
     assert talk.reply(Gateway({"say": "ok", "action": "post_everything"}), "post it", [], "")["action"] == "none"
     with pytest.raises(ValueError):
@@ -40,11 +42,11 @@ def test_talk_and_speak_from_the_app(client: Client, monkeypatch) -> None:  # no
     monkeypatch.setattr(talk, "reply", lambda g, said, h, st: {"say": "Heard: " + said, "action": "none", "topic": ""})
     status, _, out = client.request("POST", "/api/talk", {"text": "hello", "history": []})
     assert status == 200 and json.loads(out)["say"] == "Heard: hello"
-    monkeypatch.setattr(talk, "speak", lambda text: b"ID3fake-mp3")
+    monkeypatch.setattr(talk, "speak", lambda text, mood="": b"ID3fake-mp3")
     status, headers, out = client.request("POST", "/api/speak", {"text": "Hello"})
     assert status == 200 and headers["Content-Type"] == "audio/mpeg" and out == b"ID3fake-mp3"
 
-    def no_voice(text: str) -> bytes:
+    def no_voice(text: str, mood: str = "") -> bytes:
         raise RuntimeError("No voice is set up. Run: pip install edge-tts")
 
     monkeypatch.setattr(talk, "speak", no_voice)
@@ -70,3 +72,12 @@ def test_start_page_keeps_every_feature_reachable() -> None:
         assert chip in PAGE, chip
     # talk never starts work without asking
     assert "if (await sure(step[0]" in PAGE
+
+
+def test_start_page_offers_saved_reel_topics(client: Client, world: World) -> None:  # noqa: F811
+    client.login()
+    assert client.state()["reel_ideas"] == []                       # nothing researched yet
+    client.act(kind="discover")
+    ideas = client.state()["reel_ideas"]
+    assert ideas and all(isinstance(t, str) and t for t in ideas)
+    assert "data.reel_ideas" in PAGE
