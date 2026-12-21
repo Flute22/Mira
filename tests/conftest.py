@@ -110,6 +110,10 @@ class FakeModel:
         if prompt.startswith("A creator watched the edited version"):
             self.calls.append("video.notes")
             return dict(self.video_plan), usage
+        if prompt.startswith("# Mira — Script Agent Prompt"):
+            self.calls.append("agent4")
+            self.script_prompts.append(prompt)
+            return self._story(prompt), usage
         if prompt.startswith("Write a"):
             self.calls.append("agent4")
             self.script_prompts.append(prompt)
@@ -170,6 +174,40 @@ class FakeModel:
                                   "uncertain": "How answers are checked."},
             "gaps": [],
         }
+
+    def _story(self, prompt: str) -> dict[str, Any]:
+        """A reel script in the shape the creator's prompt asks for, sized to the word budget."""
+        facts = re.findall(r"(?m)^(C\d+) \| ([a-z_]+)", prompt)
+        fact = next(lbl for lbl, status in facts if status in ("verified", "partially_verified"))
+        seconds = int(re.search(r"TARGET LENGTH: (\d+) seconds", prompt).group(1))
+        if self.script_mode == "needs_research":
+            return {"hook": "A farm tool reached ninety farmers. Nobody expected that.",
+                    "body": ["It reaches 90 percent of farmers."], "ending": ["Would you use it?"],
+                    "fact_map": [{"line": "It reaches 90 percent of farmers.", "fact_ids": [fact]}],
+                    "needs_research": ["How many farmers can use it?"]}
+        hook = "Farmers asked for help. They got a free AI that speaks Hindi."
+        body = ["This really happened. The government shared it this week.",
+                "Farmers can now get free AI advice tools that work in Hindi.",
+                "You ask about your crops or the weather… and it answers."]
+        filler = "It is meant to help, like a friend who knows a lot about farming."
+        ending = ["What is still unclear is how the answers are checked.",
+                  "Would you trust an AI with your crops? Tell me in the comments."]
+        budget = seconds * 2.5
+        while sum(len(x.split()) for x in [hook, *body, filler, *ending]) < budget * 0.95:
+            body.append(filler)
+        fact_map = [{"line": hook, "fact_ids": [fact]}, {"line": body[0], "fact_ids": [fact]},
+                    {"line": body[1], "fact_ids": [fact]}, {"line": body[2], "fact_ids": [fact]},
+                    {"line": filler, "fact_ids": []}] + [{"line": e, "fact_ids": []} for e in ending]
+        out = {"hook": hook, "body": body, "ending": ending, "word_count": 0, "estimated_seconds": seconds,
+               "alt_hooks": ["Free AI advice for farmers, in Hindi.", "Your crops, an AI, and your phone."],
+               "on_screen_text": ["Free AI for farmers", "Works in Hindi", "Ask anything", "Is it checked?"],
+               "show": ["Farmer with a phone in a field", "Phone screen in Hindi", "Crops and sky",
+                        "Question mark over a field"],
+               "fact_map": fact_map, "caption": "Free AI advice for farmers, in Hindi. #AI #farming #India",
+               "youtube_title": "Free AI advice for Indian farmers"}
+        if self.script_mode == "clickbait":
+            out["youtube_title"] = "You won't believe this AI"
+        return out
 
     def _script(self, prompt: str) -> dict[str, Any]:
         labels = re.findall(r"(?m)^(C\d+) \| ([A-Z_]+) \| ([A-Z]+) \|", prompt)

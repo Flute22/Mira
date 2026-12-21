@@ -24,17 +24,19 @@ _DULL = set("about after against also been being could every from have here into
 
 
 def shot_plan(body: dict[str, Any], seconds: float) -> list[dict[str, Any]]:
-    """The script cut into moments, timed by how many words come before: start, end, words, claim_ids."""
-    parts = [(s["narration"].split(), s.get("claim_ids") or [], s.get("on_screen_text") or "")
+    """The script cut into moments, timed by how many words come before: start, end, words, claim_ids, and the
+    script's own idea of what to show (its "show" line, if it has one)."""
+    parts = [(s["narration"].split(), s.get("claim_ids") or [], s.get("on_screen_text") or "",
+              str(s.get("visual_direction") or "").strip())
              for s in body["segments"] if s["narration"].strip()]
     total, said, shots = sum(len(p[0]) for p in parts) or 1, 0, []
-    for words, claims, headline in parts:
+    for words, claims, headline, show in parts:
         count = max(1, round(len(words) / SHOT_WORDS))
         for i in range(count):
             piece = words[len(words) * i // count:len(words) * (i + 1) // count]
             shots.append({"start": seconds * said / total, "end": seconds * (said + len(piece)) / total,
                           "words": " ".join(piece), "claim_ids": claims if i == 0 else [],
-                          "headline": headline if i == 0 else ""})
+                          "headline": headline if i == 0 else "", "show": show})
             said += len(piece)
     return shots
 
@@ -62,9 +64,15 @@ def wish(note: str) -> str:
             "fits:\n" + fence("creator note", note)) if note.strip() else ""
 
 
+def show_hint(shot: dict[str, Any]) -> str:
+    """The script's idea for this moment's picture, as a hint for the picture search."""
+    show = str(shot.get("show") or "").strip()
+    return f" (the script suggests showing: {show[:120]})" if show else ""
+
+
 def searches(model: Any, shots: list[dict[str, Any]], note: str = "") -> list[list[str]]:
     """Two photo searches per moment, best first. Falls back to the longest words if the model can't answer."""
-    lines = "\n".join(f"{i + 1}. {s['words']}" for i, s in enumerate(shots))
+    lines = "\n".join(f"{i + 1}. {s['words']}" + show_hint(s) for i, s in enumerate(shots))
     prompt = ("These are the moments of one short video, in order. For each, give two searches for a stock photo "
               "that a viewer would instantly connect with what is said. Name a concrete, photographable thing or "
               "scene (2 or 3 plain English words), best first. No brand names, no abstract ideas, no text in the "

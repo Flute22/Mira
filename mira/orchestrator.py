@@ -659,7 +659,7 @@ class Orchestrator:
                 self.db, self.gateway, dossier_version, workflow_id=wf_id, correlation_id=wf["correlation_id"],
                 fmt=fmt, target_seconds=seconds, language=opts.get("language") or self.profile["script_language"],
                 niche=self.profile["niche"], style=self.profile["script_style"], revision_notes=notes,
-                expected_checksum=expected))
+                expected_checksum=expected, topic=wf["subject"]))
         except a4.NeedsMoreResearch as exc:          # unsupported claim: back to Agent 3 with the open questions
             request_id, _ = self._request_of_dossier(dossier_version)
             self._move(wf_id, "RESEARCHING", "script needs more research")
