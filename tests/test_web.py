@@ -201,7 +201,7 @@ def test_all_carousel_slides_download_as_one_zip(tmp_path, monkeypatch):
     for n in (1, 2, 3):
         (folder / f"{n:02d}.jpg").write_bytes(b"jpg")
     monkeypatch.setattr(carousel, "slide_path",
-                        lambda d, post, n: folder / f"{n:02d}.jpg" if post == "p1" and 1 <= n <= 3 else None)
+                        lambda d, post, n, space="soulnity": folder / f"{n:02d}.jpg" if post == "p1" and 1 <= n <= 3 else None)
     sent = {}
 
     class Fake(web.Handler):

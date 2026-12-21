@@ -68,6 +68,19 @@
   #login button { width: 100%; margin-top: 18px; }
   #loginError { color: var(--bad); margin-top: 8px; }
 
+  #spaces { max-width: 640px; margin: 14vh auto; padding: 0 24px; text-align: center; }
+  #spaces h1 { font-size: 34px; }
+  #spaces h1::before { content: ""; display: inline-block; width: .5em; height: .5em; border-radius: 50%;
+           background: var(--accent); margin-right: .4em; vertical-align: .08em; }
+  .subs { list-style: none; padding: 0; margin: 6px 0 10px; display: grid; gap: 6px; }
+  .subs li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 30px 0 18px; }
+  .choices button { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 24px; min-height: 150px;
+           background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+  .choices button:hover:not(:disabled) { border-color: var(--accent); background: var(--card); }
+  .choices strong { font: 600 21px/1.3 var(--serif); }
+  .choices span { color: var(--muted); font-weight: 400; font-size: 14.5px; line-height: 1.5; }
+  @media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
   #app { display: grid; grid-template-columns: 286px minmax(0, 1fr); min-height: 100vh; }
   aside { background: var(--side); border-right: 1px solid var(--line); padding: 20px 14px; display: flex;
           flex-direction: column; position: sticky; top: 0; height: 100vh; }
@@ -113,10 +126,9 @@
   .made .strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 12px; }
   .made .strip img { width: 108px; }
   .empty { color: var(--muted); padding: 28px 0; }
-  .tick { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-weight: 500; }
-  .tick input { width: auto; margin: 0; }
   .today { margin-top: 22px; border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
   .today > .grid { margin-top: 12px; }
+  .today .warn { color: var(--warn); }
   .grid .topic > .small { margin-top: 2px; }
 
   main { min-width: 0; }
@@ -239,6 +251,16 @@
   <p id="loginError" role="alert"></p>
 </form>
 
+<section id="spaces" hidden>
+  <h1>Mira</h1>
+  <p class="lead">Where are you working today?</p>
+  <div class="choices">
+    <button id="pickMain" type="button"><strong>Khushal Sinhmar</strong><span>Your main account: reels, carousels, book reviews and the daily book.</span></button>
+    <button id="pickSoul" type="button"><strong>Soulnity</strong><span>The Soulnity account: its own carousels and book reviews.</span></button>
+  </div>
+  <p class="small muted">Mira remembers your choice. Switch any time at the top left.</p>
+</section>
+
 <div id="app" hidden>
   <aside>
     <button id="home" type="button" class="brand">Mira</button>
@@ -268,6 +290,10 @@
       <textarea id="terms" rows="8"></textarea>
       <label>Where to look</label>
       <div id="sources"></div>
+      <label for="subAdd">Substack newsletters</label>
+      <span class="small muted">Mira reads each one's public feed for new posts to use as topic ideas. Nothing is posted there and no login is needed.</span>
+      <ul id="subs" class="subs"></ul>
+      <div class="row"><input id="subAdd" placeholder="Name or address, like oneusefulthing.substack.com"><button type="button" id="subAddBtn">Add</button></div>
       <div class="row"><button class="main">Save</button><button type="button" id="closeSettings">Back</button></div>
       <p id="settingsNote" role="status"></p>
     </form>
@@ -589,27 +615,29 @@ function buildItems() {
 
 let closedOpen = false;
 
+function cardsNav(label) {
+  const s = data.spaces[space], c = cs[space], nav = [el("div", label, "label")];
+  for (const [key, name, count] of [["ideas", "Ideas", s.topics.filter(t => t.for !== "daily").length], ["made", "Made", s.posts.length]]) {
+    const b = el("button", null, "nav");
+    b.type = "button";
+    b.setAttribute("aria-current", selected === "cards" && c.tab === key);
+    add(b, add(el("span"), name, el("small", count + (key === "ideas" ? " ideas" : " made"))));
+    b.addEventListener("click", () => { c.tab = key; open("cards"); });
+    nav.push(b);
+  }
+  return nav;
+}
+
 function drawList() {
-  const soul = selected === "soulnity";
+  const soul = space === "soulnity";
   document.body.classList.toggle("soul", soul);
   $("acMain").setAttribute("aria-pressed", !soul);
   $("acSoul").setAttribute("aria-pressed", soul);
-  if (soul) {
-    const s = data.soulnity, nav = [el("div", "Soulnity", "label")];
-    for (const [key, name, count] of [["ideas", "Ideas", s.topics.length], ["made", "Made", s.posts.length]]) {
-      const b = el("button", null, "nav");
-      b.type = "button";
-      b.setAttribute("aria-current", soulTab === key);
-      add(b, add(el("span"), name, el("small", count + (key === "ideas" ? " ideas" : " made"))));
-      b.addEventListener("click", () => { soulTab = key; last = ""; draw(); });
-      nav.push(b);
-    }
-    $("list").replaceChildren(...nav);
-    return;
-  }
-  const nav = [], picker = $("switch");
+  if (soul) { $("list").replaceChildren(...cardsNav("Soulnity")); return; }
+  const nav = cardsNav("Carousels & book reviews"), picker = $("switch");
   picker.replaceChildren();
   if (!selected) picker.append(new Option(items.length ? "Choose a topic" : "No topics yet", ""));
+  picker.append(new Option("Carousels & book reviews", "cards"));
   for (const group of ["Needs you", "In progress", "Done", "Closed"]) {
     const found = items.filter(i => i.group === group);
     if (!found.length) continue;
@@ -635,7 +663,7 @@ function drawList() {
     }
     picker.append(set);
   }
-  if (!items.length) nav.push(el("div", "No topics yet", "label"));
+  if (!items.length) nav.push(el("div", "No reel topics yet", "label"));
   $("list").replaceChildren(...nav);
   picker.value = selected;
 }
@@ -821,48 +849,63 @@ function homeView() {
   return page;
 }
 
-let soulLook = "auto", alsoMain = false;   // alsoMain: off unless you tick it, every time Mira opens
+// Two spaces, kept apart: "main" (your account: reels, carousels, book reviews, the daily book) and "soulnity".
+let space = localStorage.getItem("mira.space") || "";
+const SPACE_NAME = { main: "Khushal Sinhmar", soulnity: "Soulnity" };
+const cs = { main: { tab: "ideas", kind: "all", more: false, look: "auto", posts: -1 },
+             soulnity: { tab: "ideas", kind: "all", more: false, look: "auto", posts: -1 } };
 // This month's colour, as Mira picks it: December 2026 cream, then sage, then night, in turn.
 function monthLook() {
   const d = new Date(), n = ((d.getFullYear() * 12 + d.getMonth() + 1 - (2026 * 12 + 12)) % 3 + 3) % 3;
   return ["Cream", "Sage", "Night"][n];
 }
-let soulTab = "ideas", soulKind = "all", soulMore = false, soulPosts = -1;
 const KINDS = [["all", "All"], ["carousel", "Carousels"], ["review", "Book reviews"]];
+function pic(p, n) { return "/carousel?space=" + space + "&id=" + p.id + (n ? "&n=" + n : ""); }
 
-function soulnityView() {
-  const s = data.soulnity, page = el("article", null, "page");
+function cardsView() {
+  const s = data.spaces[space], c = cs[space], page = el("article", null, "page");
   // Something new was made: show it.
-  if (soulPosts >= 0 && s.posts.length > soulPosts) soulTab = "made";
-  soulPosts = s.posts.length;
-  add(page, el("h1", "Soulnity"),
-      el("p", "Posts only to the Soulnity Instagram account" + (s.handle ? " (" + s.handle + ")" : "") + ", never your main one.", "lead"));
+  if (c.posts >= 0 && s.posts.length > c.posts) c.tab = "made";
+  c.posts = s.posts.length;
+  add(page, el("h1", space === "soulnity" ? "Soulnity" : "Carousels & book reviews"),
+      el("p", space === "soulnity"
+        ? "Posts only to the Soulnity Instagram account" + (s.handle ? " (" + s.handle + ")" : "") + ", never your main one."
+        : "Posts only to your main account.", "lead"));
   if (!s.connected) page.append(el("p", "Not connected yet, so you download the pictures and post them yourself. " + (s.problem || ""), "small muted"));
 
   const tabs = el("div", null, "tabs");
   tabs.setAttribute("role", "tablist");
-  for (const [key, name, count] of [["ideas", "Ideas", s.topics.length], ["made", "Made", s.posts.length]]) {
+  for (const [key, name, count] of [["ideas", "Ideas", s.topics.filter(t => t.for !== "daily").length], ["made", "Made", s.posts.length]]) {
     const b = add(el("button", name), el("small", String(count)));
-    b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", soulTab === key);
-    b.addEventListener("click", () => { soulTab = key; last = ""; draw(); });
+    b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", c.tab === key);
+    b.addEventListener("click", () => { c.tab = key; last = ""; draw(); });
     tabs.append(b);
   }
-  const day = soulToday(s);
-  if (day) page.append(day);
+  if (space === "main") page.append(todayBox(s));
   page.append(tabs);
-  page.append(soulTab === "made" ? soulMade(s) : soulIdeas(s));
+  page.append(c.tab === "made" ? madeList(s) : ideasList(s, c));
   return page;
 }
 
-// Today's book: three picks at 9 AM; yours makes a review and a carousel. No pick by 11 AM: Mira uses its top pick.
-function soulToday(s) {
+// Today's book (main account): three picks at 9 AM; yours makes a review and a carousel. No pick by 11 AM: Mira uses its top pick.
+function todayBox(s) {
   const d = s.daily, today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);   // India date
-  const box = el("section", null, "topic today");
+  const box = el("section", null, "topic today"), bt = s.best_time || {};
+  const at = new Date(2000, 0, 1, bt.hour || 11).toLocaleTimeString([], { hour: "numeric" });
+  const day = iso => new Date(iso + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+  const fixed = bt.locked_at ? day(bt.locked_at) : "";
+  const check = bt.rechecked_at ? " Checked again on " + day(bt.rechecked_at) + "; no more checks."
+    : bt.recheck_on ? " One more check on " + day(bt.recheck_on) + ": Mira switches only if another hour is clearly better." : "";
+  const timing = add(el("p", null, "small muted"),
+                     el("strong", "Auto-post time: " + at + (fixed ? ", fixed on " + fixed + ". " : " for now. ")),
+                     fixed ? (bt.why || "") + check : "Mira posts at 11 AM for the first 2 weeks while it collects your insights, then fixes the best hour. " + (bt.why || ""),
+                     bt.problem ? el("span", " " + bt.problem, "warn") : null);
   if (!d || d.date !== today)
-    return add(box, el("strong", "Today's book"), el("p", "At 9 AM Mira suggests 3 books. Pick one and it makes a review and a matching carousel of it, checks every fact, and posts both. No pick by 11 AM: Mira posts its top pick. Mira must be running then.", "small muted"));
+    return add(box, el("strong", "Today's book"), el("p", "At 9 AM Mira suggests 3 books. Pick one and it makes a review and a matching carousel of it, checks every fact, and posts both to your main account. No pick by " + at + ": Mira posts its top pick. Mira must be running then.", "small muted"), timing);
   const picks = d.picks.map(id => s.topics.find(t => t.id === id)).filter(Boolean);
   if (d.status === "waiting") {
-    const late = new Date(Math.max(new Date(d.date + "T11:00:00+05:30"), new Date(d.shown_at).getTime() + 2 * 3600000));
+    const hh = String(d.post_hour || 11).padStart(2, "0");
+    const late = new Date(Math.max(new Date(d.date + "T" + hh + ":00:00+05:30"), new Date(d.shown_at).getTime() + 2 * 3600000));
     add(box, el("strong", "Pick today's book"),
         el("p", "Pick one by " + late.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ", or Mira posts its top pick (the first one).", "small muted"));
     const grid = el("div", null, "grid");
@@ -871,48 +914,43 @@ function soulToday(s) {
       add(card, add(el("div"), i === 0 ? el("span", "Top pick", "chip ok") : null), el("strong", t.title),
           el("span", t.by, "small muted"), el("p", t.why),
           add(el("div", null, "row"), button("Pick this", async () => {
-            if (await sure("Make a review and a carousel of " + t.title + (s.connected ? " and post both?" : "?") + " Every fact is checked first.", "Pick it"))
-              act({ kind: "soulnity_pick", id: t.id });
+            if (await sure("Make a review and a carousel of " + t.title + (s.connected ? " and post both to your main account?" : "?") + " Every fact is checked first.", "Pick it"))
+              act({ kind: "daily_pick", id: t.id });
           }, "main")));
       grid.append(card);
     });
-    return add(box, grid);
+    return add(box, grid, timing);
   }
   const chosen = s.topics.find(t => t.id === d.chosen);
   const name = chosen ? chosen.title : "today's book";
   const said = d.status === "making" ? "Making the review and carousel of " + name + " now…"
     : d.status === "done" ? (d.by === "Mira" ? "Mira posted its top pick: " : "Done: ") + name + ". See them in Made."
     : "Not everything was made for " + name + ". " + d.problem;
-  return add(box, el("strong", "Today's book"), el("p", said, "small " + (d.status === "failed" ? "" : "muted")));
+  return add(box, el("strong", "Today's book"), el("p", said, "small " + (d.status === "failed" ? "" : "muted")), timing);
 }
 
-function soulIdeas(s) {
+function ideasList(s, c) {
   const part = el("div");
   const looks = el("select");
   for (const [value, name] of [["auto", "This month: " + monthLook()], ["classic", "Cream"], ["sage", "Sage"], ["night", "Night"]]) {
     const o = el("option", name); o.value = value; looks.append(o);
   }
-  looks.value = soulLook;
-  looks.addEventListener("change", () => { soulLook = looks.value; });
+  looks.value = c.look;
+  looks.addEventListener("change", () => { c.look = looks.value; });
   const kind = el("select");
   for (const [value, name] of KINDS) { const o = el("option", name); o.value = value; kind.append(o); }
-  kind.value = soulKind;
-  kind.addEventListener("change", () => { soulKind = kind.value; soulMore = false; last = ""; draw(); });
+  kind.value = c.kind;
+  kind.addEventListener("change", () => { c.kind = kind.value; c.more = false; last = ""; draw(); });
   part.append(add(el("div", null, "tools"),
-    button("New carousel ideas", () => act({ kind: "soulnity_topics", what: "carousel" }), "main"),
-    button("New book review ideas", () => act({ kind: "soulnity_topics", what: "review" })),
+    button("New carousel ideas", () => act({ kind: "cards_topics", space, what: "carousel" }), "main"),
+    button("New book review ideas", () => act({ kind: "cards_topics", space, what: "review" })),
     add(el("label", "Show "), kind), add(el("label", "Colour "), looks)));
-  if (s.connected) {
-    const tick = el("input");
-    tick.type = "checkbox"; tick.checked = alsoMain;
-    tick.addEventListener("change", () => { alsoMain = tick.checked; });
-    part.append(add(el("label", null, "small tick"), tick, " Also post to my main account (Khushal Sinhmar)"));
-  }
 
-  const topics = s.topics.filter(t => t.for !== "daily" && (soulKind === "all" || (t.for || "carousel") === soulKind)).reverse();   // newest first
+  const topics = s.topics.filter(t => t.for !== "daily" && (c.kind === "all" || (t.for || "carousel") === c.kind)).reverse();   // newest first
   if (!topics.length) return add(part, el("p", "No ideas yet. Ask Mira for some above.", "empty"));
-  const shown = soulMore ? topics : topics.slice(0, 6);
+  const shown = c.more ? topics : topics.slice(0, 6);
   const grid = el("div", null, "grid");
+  const where = space === "soulnity" ? " and post it to Soulnity now?" : "? It won't be posted: you post it from Made with Post to Instagram.";
   for (const t of shown) {
     const box = el("section", null, "topic");
     add(box, add(el("div"), el("span", (t.for || "carousel") === "review" ? "Book review" : "Carousel", "chip"),
@@ -923,27 +961,26 @@ function soulIdeas(s) {
       if (made === "review" && t.kind !== "book") continue;
       const again = (t.made || []).includes(made);
       row.append(button((again ? "Again: " : "Make ") + name, async () => {
-        const to = s.connected ? (alsoMain ? " and post it to Soulnity and your main account now?" : " and post it to Soulnity now?") : "?";
-      if (await sure("Make this " + name + to + " Mira checks every line against a trusted source first and cuts anything it can't check.", "Make it"))
-          act({ kind: "soulnity_make", id: t.id, what: made, look: soulLook, also_main: s.connected && alsoMain });
+        if (await sure("Make this " + name + (s.connected ? where : "?") + " Mira checks every line against a trusted source first and cuts anything it can't check.", "Make it"))
+          act({ kind: "cards_make", space, id: t.id, what: made, look: c.look });
       }, made === (t.for || "carousel") ? "main" : ""));
     }
     grid.append(add(box, row));
   }
   part.append(grid);
   if (topics.length > shown.length)
-    part.append(add(el("div", null, "row"), button("Show " + (topics.length - shown.length) + " older ideas", () => { soulMore = true; last = ""; draw(); })));
+    part.append(add(el("div", null, "row"), button("Show " + (topics.length - shown.length) + " older ideas", () => { c.more = true; last = ""; draw(); })));
   return part;
 }
 
-function soulMade(s) {
+function madeList(s) {
   const part = el("div", null, "made");
   if (!s.posts.length) return add(part, el("p", "Nothing made yet. Pick an idea and press Make.", "empty"));
   for (const p of [...s.posts].reverse()) {
     const box = el("section", null, "topic"), strip = el("div", null, "strip");
     for (let n = 1; n <= p.slides; n++) {
       const a = el("a"), img = el("img");
-      img.src = "/carousel?id=" + p.id + "&n=" + n; img.alt = "Slide " + n; img.loading = "lazy";
+      img.src = pic(p, n); img.alt = "Slide " + n; img.loading = "lazy";
       a.href = img.src + "&download=1"; a.title = "Download slide " + n;
       add(strip, add(a, img));
     }
@@ -951,25 +988,27 @@ function soulMade(s) {
     add(box, add(el("div", null, "head"), el("strong", p.topic), el("span", state[0], state[1])), strip);
     if (p.checked) box.append(el("p", "✓ " + p.checked, "small muted"));
     if (p.status === "failed") box.append(el("p", p.problem, "small muted"));
-    if (p.main_status === "posted") box.append(el("p", "Also on your main account.", "small muted"));
-    if (p.main_status === "failed") box.append(el("p", "Main account: " + p.main_problem, "small muted"));
     if (isLink(p.link)) box.append(link(p.link, "See the post"));
     const row = el("div", null, "row");
     const all = el("a", p.slides > 1 ? "Download all " + p.slides + " pictures" : "Download picture", "btn main");
-    all.href = p.slides > 1 ? "/carousel?id=" + p.id + "&all=1" : "/carousel?id=" + p.id + "&n=1&download=1";
+    all.href = p.slides > 1 ? pic(p) + "&all=1" : pic(p, 1) + "&download=1";
     row.append(all);
     row.append(button("Copy caption", () => navigator.clipboard.writeText(p.caption).catch(() => tell(p.caption))));
     if (s.connected && p.status !== "posted") row.append(button("Post to Instagram", async () => {
-      if (await sure("Post this to Instagram now? If it failed before, check Instagram first.", "Post it"))
-        act({ kind: "soulnity_post", id: p.id });
-    }));
-    if (s.connected && s.main_ready && p.main_status !== "posted") row.append(button("Post to my main account too", async () => {
-      if (await sure("Post this same piece to your main account (Khushal Sinhmar) too?", "Post it"))
-        act({ kind: "soulnity_post_main", id: p.id });
+      if (await sure("Post this to " + (space === "soulnity" ? "Soulnity" : "your main account") + " now? If it failed before, check Instagram first.", "Post it"))
+        act({ kind: "cards_post", space, id: p.id });
     }));
     part.append(add(box, row));
   }
   return part;
+}
+
+// The start screen and the switch at the top: pick a space; Mira remembers it.
+function pickSpace(name) {
+  space = name; localStorage.setItem("mira.space", name);
+  show("spaces", false); show("app", true);
+  open(name === "soulnity" ? "cards" : "");
+  load();
 }
 
 // Redraw the topic only when it changed, so a playing video or a chosen file isn't reset.
@@ -979,10 +1018,10 @@ function draw() {
   drawList();
   if (settingsOpen) return;
   const item = items.find(i => i.key === selected);
-  const snapshot = JSON.stringify([busy, selected, selected === "soulnity" ? data.soulnity : item || items.filter(i => i.needs).length]);
+  const snapshot = JSON.stringify([busy, space, selected, selected === "cards" ? data.spaces[space] : item || items.filter(i => i.needs).length]);
   if (snapshot === last) return;
   last = snapshot;
-  $("view").replaceChildren(selected === "soulnity" ? soulnityView() : item ? topicView(item) : homeView());
+  $("view").replaceChildren(selected === "cards" ? cardsView() : item ? topicView(item) : homeView());
 }
 
 function open(key) {
@@ -1051,7 +1090,10 @@ async function load() {
   clearTimeout(timer);
   try {
     data = await call("/api/state");
-    show("login", false); show("app", true);
+    show("login", false);
+    if (!space) { show("app", false); show("spaces", true); return; }      // first, pick a space
+    show("app", true);
+    if (space === "soulnity" && selected !== "cards") selected = "cards";
     busy = data.job.running;
     showJob(data.job);
     $("discover").disabled = $("own").disabled = busy;
@@ -1059,10 +1101,10 @@ async function load() {
       const first = !items.length && !selected;
       items = buildItems();
       let item = items.find(i => i.key === selected);
-      const gone = !!selected && selected !== "soulnity" && !item;
+      const gone = !!selected && selected !== "cards" && !item;
       if (gone) selected = "";
       // Open what needs you: on arrival, and when a step has just finished.
-      if (selected !== "soulnity" && (first || (wasBusy && !busy) || gone)) {
+      if (space === "main" && selected !== "cards" && (first || (wasBusy && !busy) || gone)) {
         const next = items.find(i => i.needs);
         if (next && !(item && item.needs)) selected = next.key;
       }
@@ -1107,8 +1149,10 @@ $("login").addEventListener("submit", async event => {
 });
 $("discover").addEventListener("click", discover);
 $("own").addEventListener("click", ownTopic);
-$("acSoul").addEventListener("click", () => open("soulnity"));
-$("acMain").addEventListener("click", () => { if (selected === "soulnity") open(""); });
+$("acSoul").addEventListener("click", () => pickSpace("soulnity"));
+$("acMain").addEventListener("click", () => { if (space !== "main") pickSpace("main"); });
+$("pickMain").addEventListener("click", () => pickSpace("main"));
+$("pickSoul").addEventListener("click", () => pickSpace("soulnity"));
 $("home").addEventListener("click", () => { dismissed = ""; open(""); load(); });
 $("switch").addEventListener("change", () => open($("switch").value));
 const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
@@ -1123,6 +1167,7 @@ $("openSettings").addEventListener("click", async () => {
       const label = el("label"); label.append(box, el("span", name.replace(/_/g, " ")));
       return label;
     }));
+    subs = [...(s.substack || [])]; drawSubs();
     $("settingsNote").textContent = "";
     settingsOpen = true;
     draw();
@@ -1130,12 +1175,31 @@ $("openSettings").addEventListener("click", async () => {
   } catch (err) { tell(err.message); }
 });
 $("closeSettings").addEventListener("click", () => open(selected));
+let subs = [];
+function drawSubs() {
+  $("subs").replaceChildren(...(subs.length ? subs.map((name, i) => {
+    const li = add(el("li"), el("span", name + ".substack.com"));
+    li.append(button("Remove", () => { subs.splice(i, 1); drawSubs(); }));
+    return li;
+  }) : [el("li", "None yet.", "muted")]));
+}
+function addSub() {
+  const raw = $("subAdd").value.trim().toLowerCase();
+  const name = raw.replace(/^https?:\/\//, "").split("/")[0].replace(/\.substack\.com$/, "");
+  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(name)) { $("settingsNote").textContent = "That isn't a Substack newsletter name or address."; return; }
+  if (!subs.includes(name)) subs.push(name);
+  $("subAdd").value = ""; $("settingsNote").textContent = "Added. Press Save to keep it."; drawSubs();
+  const box = $("sources").querySelector('input[value="substack"]');
+  if (box) box.checked = true;                       // reading newsletters needs the source on
+}
+$("subAddBtn").addEventListener("click", addSub);
+$("subAdd").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addSub(); } });
 $("settings").addEventListener("submit", async event => {
   event.preventDefault();
   try {
     await call("/api/settings", { method: "POST", body: JSON.stringify({
       search_queries: lines("queries"), ai_terms: lines("terms"),
-      sources: [...$("sources").querySelectorAll("input:checked")].map(box => box.value) }) });
+      sources: [...$("sources").querySelectorAll("input:checked")].map(box => box.value), substack: subs }) });
     $("settingsNote").textContent = "Saved. It applies the next time you find topics.";
   } catch (err) { $("settingsNote").textContent = err.message; }
 });

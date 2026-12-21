@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,7 +15,20 @@ class ConfigError(RuntimeError):
     """A required setting is missing or invalid."""
 
 
-SOURCES = ("google_news", "official_blogs", "india_tech", "hackernews", "producthunt", "arxiv", "gdelt", "youtube", "reddit")
+SOURCES = ("google_news", "official_blogs", "india_tech", "hackernews", "producthunt", "arxiv", "gdelt", "youtube", "reddit",
+           "substack")
+MAX_NEWSLETTERS = 50
+
+
+def substack_name(entry: str) -> str:
+    """A Substack newsletter's name from "name", "name.substack.com" or its address. Raises ConfigError."""
+    text = str(entry).strip().lower()
+    text = re.sub(r"^https?://", "", text).split("/", 1)[0]
+    text = text[:-len(".substack.com")] if text.endswith(".substack.com") else text
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", text):
+        raise ConfigError(f"'{str(entry)[:60]}' isn't a Substack newsletter. Use its name, like 'oneusefulthing', "
+                          "or its address, like oneusefulthing.substack.com.")
+    return text
 RETIRED_SOURCES = {"openalex", "crossref"}     # old settings files may still list them: ignored
 RESEARCH_MODES = ("default", "apify")
 APIFY_FREE_MONTHLY_USD = 4.5    # stay under Apify's free monthly credit, with room to spare
@@ -39,6 +53,7 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "accounts": {"instagram": "personal AI account", "youtube": "main channel"},
     "publish_mode": "api",               # api: Mira posts after your yes; manual: Mira gives you a folder to upload
     "sources": list(SOURCES),
+    "substack": [],                      # Substack newsletter names; read from name.substack.com/feed
     # What Google News is asked for: one search per line.
     "search_queries": [
         '"AI tool" (launch OR launches OR launched OR "new feature")',
@@ -98,7 +113,7 @@ def _positive_int(profile: dict[str, Any], key: str) -> None:
 def save_search_settings(path: Path, changes: dict[str, Any]) -> dict[str, Any]:
     """Change only the search words and sources in the settings file; refuse anything load_profile rejects."""
     current = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    for key in ("search_queries", "ai_terms", "sources"):
+    for key in ("search_queries", "ai_terms", "sources", "substack"):
         if key in changes:
             if not isinstance(changes[key], list):
                 raise ConfigError(f"{key} must be a list.")
@@ -130,6 +145,12 @@ def load_profile(path: Path) -> dict[str, Any]:
             else:
                 profile[key] = value
 
+    if not isinstance(profile.get("substack"), list):
+        raise ConfigError("substack must be a list of newsletter names.")
+    names = list(dict.fromkeys(substack_name(n) for n in profile["substack"] if str(n).strip()))
+    if len(names) > MAX_NEWSLETTERS:
+        raise ConfigError(f"Keep it to {MAX_NEWSLETTERS} Substack newsletters or fewer.")
+    profile["substack"] = names
     region = str(profile["region"]).upper()
     if len(region) != 2 or not region.isalpha():
         raise ConfigError("region must be a 2-letter country code, like IN.")

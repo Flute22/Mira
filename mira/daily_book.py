@@ -1,7 +1,8 @@
-"""Soulnity every day: one book, as a review and a matching carousel.
+"""Your main account every day: one book, as a review and a matching carousel.
 
 At 9 AM (India time) Mira suggests 3 books, best first. You pick one in the app; Mira makes the review and the
-carousel, checks every line against a trusted source, and posts both to the Soulnity account. If you haven't
+carousel, checks every line against a trusted source, and posts both to your main account (IG_USER_ID) only.
+Nothing posts to Soulnity. If you haven't
 picked by 11 AM, Mira takes its top pick and does the same by itself. If the picks only appear later (Mira was
 off at 9), you get two hours from when they appear. This only runs while Mira is running on your laptop.
 """
@@ -14,10 +15,11 @@ from typing import Any
 from . import carousel
 from .llm import Prompt
 
+SPACE = "main"                               # the daily book lives in, and posts to, your main account only
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 PICK_AT, POST_AT, GRACE = dt.time(9, 0), dt.time(11, 0), dt.timedelta(hours=2)
 
-PICKS = Prompt("soulnity.daily", "1", "suggest today's three books", """You plan an Instagram page of book reviews
+PICKS = Prompt("daily.books", "1", "suggest today's three books", """You plan an Instagram page of book reviews
 and book summaries for curious young people in India. Suggest 3 well-known books you know well, that make a
 story people enjoy and that have a Wikipedia page. Best pick first. Do not repeat any of these: {done}
 Answer with JSON only: {{"books": [{{"title": "", "author": "", "why": "one line"}}]}}""")
@@ -36,9 +38,11 @@ def now_ist() -> dt.datetime:
 
 
 def deadline(day: dict[str, Any]) -> dt.datetime:
-    """When Mira posts its top pick: 11 AM, or two hours after the picks appeared if that is later."""
+    """When Mira posts its top pick: the best hour (11 AM until insights show a better one), and never sooner
+    than two hours after the picks appeared, so you always have time to choose."""
     shown = dt.datetime.fromisoformat(day["shown_at"])
-    return max(dt.datetime.combine(shown.date(), POST_AT, IST), shown + GRACE)
+    at = dt.time(int(day.get("post_hour", POST_AT.hour)))
+    return max(dt.datetime.combine(shown.date(), at, IST), shown + GRACE)
 
 
 def today(state: dict[str, Any], when: dt.datetime) -> dict[str, Any] | None:
@@ -49,7 +53,7 @@ def today(state: dict[str, Any], when: dt.datetime) -> dict[str, Any] | None:
 def due(o: Any, when: dt.datetime | None = None) -> str:
     """What the daily timer should do now: "picks", "post" or ""."""
     when = when or now_ist()
-    day = today(carousel.load(o.settings.data_dir), when)
+    day = today(carousel.load(o.settings.data_dir, SPACE), when)
     if not day:
         return "picks" if when.timetz().replace(tzinfo=None) >= PICK_AT else ""
     if day["status"] == "waiting" and when >= deadline(day):
@@ -60,14 +64,15 @@ def due(o: Any, when: dt.datetime | None = None) -> str:
 def suggest(o: Any, when: dt.datetime | None = None) -> str:
     when = when or now_ist()
     data_dir = o.settings.data_dir
-    state = carousel.load(data_dir)
+    state = carousel.load(data_dir, SPACE)
     done = "; ".join(p["topic"] for p in state["posts"][-60:]) or "none"
     books = o.gateway.run(PICKS, done=done, validate=_books)
     picks = [{"id": secrets.token_hex(4), "for": "daily", "kind": "book", "url": "", **b} for b in books]
     state["topics"] = [t for t in state["topics"] if t.get("for") != "daily"] + picks
+    hour = int((state.get("best_time") or {}).get("hour", POST_AT.hour))
     state["daily"] = {"date": when.date().isoformat(), "shown_at": when.isoformat(), "picks": [p["id"] for p in picks],
-                      "chosen": "", "by": "", "status": "waiting", "problem": ""}
-    carousel._save(data_dir, state)
+                      "chosen": "", "by": "", "status": "waiting", "problem": "", "post_hour": hour}
+    carousel._save(data_dir, state, SPACE)
     return f"Today's 3 books are ready. Pick one by {deadline(state['daily']).strftime('%I:%M %p').lstrip('0')}."
 
 
@@ -75,7 +80,7 @@ def choose(o: Any, topic_id: str = "", by: str = "you", when: dt.datetime | None
     """Make (and, when connected, post) the review and the carousel of one of today's books."""
     when = when or now_ist()
     data_dir = o.settings.data_dir
-    state = carousel.load(data_dir)
+    state = carousel.load(data_dir, SPACE)
     day = today(state, when)
     if not day:
         raise ValueError("There are no picks for today yet.")
@@ -85,18 +90,18 @@ def choose(o: Any, topic_id: str = "", by: str = "you", when: dt.datetime | None
     if topic_id not in day["picks"]:
         raise ValueError("Pick one of today's three books.")
     day.update(chosen=topic_id, by=by, status="making")
-    carousel._save(data_dir, state)
+    carousel._save(data_dir, state, SPACE)
     said, problems = [], []
     for made in ("review", "carousel"):
         try:
-            said.append(carousel.make(o, topic_id, "auto", what_to_make=made))
+            said.append(carousel.make(o, topic_id, "auto", what_to_make=made, space=SPACE, post_now=True))
         except Exception as exc:  # noqa: BLE001 - one failing must not stop the other; both are reported
             problems.append(f"The {'review' if made == 'review' else 'carousel'} wasn't made: {exc}")
-    state = carousel.load(data_dir)
+    state = carousel.load(data_dir, SPACE)
     day = today(state, when) or day
     day.update(status="failed" if problems else "done", problem=" ".join(problems)[:600])
     state["daily"] = day
-    carousel._save(data_dir, state)
+    carousel._save(data_dir, state, SPACE)
     title = next((t["title"] for t in state["topics"] if t["id"] == topic_id), "today's book")
     head = f"Mira chose {title}, its top pick." if by == "Mira" else f"You chose {title}."
     return " ".join([head, *problems] if problems else [head, *said])

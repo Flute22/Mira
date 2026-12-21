@@ -25,22 +25,26 @@ const Art = ({ image, accent, night }) => (
   </div>
 );
 
-export const Slide = ({ look, kind, label, heading, text, image, number, total, handle }) => {
+export const Slide = ({ look, kind, label, heading, text, image, cover, number, total, handle, brand = "SOULNITY" }) => {
   const { paper, ink, soft, accent } = LOOKS[look] || LOOKS.classic;
   const centre = kind !== "point";
   const picture = image ? <Art image={image} accent={accent} night={look === "night"} /> : null;
   return (
     <AbsoluteFill style={{ background: paper, color: ink, fontFamily: book, padding: "190px 120px",
       justifyContent: "center", textAlign: centre ? "center" : "left" }}>
-      <div style={{ position: "absolute", top: 80, left: 90, display: "flex", gap: 18, alignItems: "center",
+      {brand ? <div style={{ position: "absolute", top: 80, left: 90, display: "flex", gap: 18, alignItems: "center",
         fontFamily: sans, fontSize: 26, letterSpacing: 6, color: soft }}>
         <span style={{ display: "inline-block", width: 30, height: 30, borderTop: `5px solid ${ink}`,
-          borderBottom: `5px solid ${ink}`, transform: "skewY(-30deg)" }} />SOULNITY
-      </div>
+          borderBottom: `5px solid ${ink}`, transform: "skewY(-30deg)" }} />{brand}
+      </div> : null}
       {number % 2 === 0 ? picture : null}
+      {kind === "cover" && cover ? <div style={{ display: "flex", justifyContent: "center", marginBottom: 64 }}>
+        <Img src={cover} style={{ height: 330, maxWidth: 250, objectFit: "cover", borderRadius: 8,
+          boxShadow: look === "night" ? "0 18px 40px rgba(0,0,0,0.55)" : "0 18px 36px rgba(60,40,20,0.22)",
+          outline: `1px solid ${soft}33` }} /></div> : null}
       {label ? <div style={{ fontFamily: sans, fontSize: 28, fontWeight: 700, letterSpacing: 6, marginBottom: 36, color: accent }}>
         {label}</div> : null}
-      <div style={{ fontSize: kind === "cover" ? 100 : 72, lineHeight: 1.14,
+      <div style={{ fontSize: kind === "cover" ? (cover ? 84 : 100) : 72, lineHeight: 1.14,
         textTransform: kind === "cover" ? "uppercase" : "none" }}>{heading}</div>
       <div style={{ fontSize: centre ? 40 : 44, lineHeight: 1.42, marginTop: 40 }}>{text}</div>
       {number % 2 === 1 && kind === "point" ? picture : null}

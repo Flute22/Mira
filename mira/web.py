@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import carousel, framing, soulnity_daily
+from . import best_time, carousel, daily_book, framing
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -109,24 +109,29 @@ class App:
         return True
 
     def daily(self, every: float = 60.0) -> None:
-        """Soulnity's daily timer: 9 AM picks, then Mira's top pick at 11 AM. Runs while Mira is open."""
+        """The daily book timer (main account): 9 AM picks, then Mira's top pick at 11 AM. Runs while Mira is open."""
         def loop() -> None:
             tried: dict[str, float] = {}
             while True:
                 time.sleep(every)
                 try:
                     o = self.make()
-                    step = soulnity_daily.due(o)
+                    if best_time.due(o):                # daily until fixed, then one 3-month check
+                        try:
+                            best_time.update(o)
+                        except Exception as exc:  # noqa: BLE001
+                            log.warning("Best time check failed: %s", exc)
+                    step = daily_book.due(o)
                     if step and time.monotonic() - tried.get(step, -1e9) < 1800:
                         continue                        # failed lately: try again in half an hour, not every minute
                     if step:
                         tried[step] = time.monotonic()
                     if step == "picks":
-                        self.start("Finding today's books", soulnity_daily.suggest)
+                        self.start("Finding today's books", daily_book.suggest)
                     elif step == "post":
-                        self.start("Posting today's book", lambda o: soulnity_daily.choose(o, by="Mira"))
+                        self.start("Posting today's book", lambda o: daily_book.choose(o, by="Mira"))
                 except Exception as exc:  # noqa: BLE001 - try again next minute
-                    log.warning("Daily Soulnity check failed: %s", exc)
+                    log.warning("Daily book check failed: %s", exc)
         threading.Thread(target=loop, daemon=True).start()
 
     # ---- reading
@@ -160,10 +165,11 @@ class App:
             job["seconds"] = round(time.monotonic() - self.began)
         closed = [{"id": wf["workflow_id"], "subject": wf["subject"]} for wf in o.workflows(True)
                   if o.closed_by_you(wf["workflow_id"])]
-        soulnity = {**carousel.load(o.settings.data_dir), "connected": carousel.connected(o.env),
-                    "problem": carousel.problem(o.env),
-                    "main_ready": not carousel.main_problem(o.env), "handle": (o.env.get("SOULNITY_HANDLE") or "").strip()}
-        return {"job": job, "soulnity": soulnity, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending]}
+        spaces = {name: {**carousel.load(o.settings.data_dir, name), "connected": carousel.connected(o.env, name),
+                         "problem": carousel.problem(o.env, name)} for name in carousel.SPACES}
+        spaces["soulnity"]["handle"] = (o.env.get("SOULNITY_HANDLE") or "").strip()
+        spaces["main"]["best_time"] = {**best_time.current(o), "recheck_on": best_time.recheck_on(best_time.current(o))}
+        return {"job": job, "spaces": spaces, "closed": closed, "workflows": flows, "approvals": [self._approval(o, a) for a in pending]}
 
     def _approval(self, o: Orchestrator, a: dict[str, Any]) -> dict[str, Any]:
         item: dict[str, Any] = {"id": a["approval_id"], "gate": a["gate"], "name": GATE_NAMES[a["gate"]],
@@ -224,7 +230,7 @@ class App:
     def search_settings(self) -> dict[str, Any]:
         profile = load_profile(self.settings_path)
         return {"search_queries": profile["search_queries"], "ai_terms": profile["ai_terms"],
-                "sources": profile["sources"], "all_sources": list(SOURCES)}
+                "sources": profile["sources"], "all_sources": list(SOURCES), "substack": profile["substack"]}
 
     def save_settings(self, body: dict[str, Any]) -> None:
         with self.lock:
@@ -237,21 +243,21 @@ class App:
         kind = str(body.get("kind", ""))
         ref, note = str(body.get("id", "")), str(body.get("message", "")).strip()
         who = self.actor
-        if kind == "soulnity_topics":
+        space = str(body.get("space", ""))
+        if kind in ("cards_topics", "cards_make", "cards_post") and space not in carousel.SPACES:
+            raise ValueError("Pick a space first.")
+        if kind == "cards_topics":
             what = "review" if body.get("what") == "review" else "carousel"
-            return self.start("Finding topics", lambda o: carousel.topics(o, what))
-        if kind == "soulnity_make":
+            return self.start("Finding topics", lambda o: carousel.topics(o, what, space=space))
+        if kind == "cards_make":
             look = str(body.get("look", ""))
             made = "review" if body.get("what") == "review" else "carousel"
-            main = body.get("also_main") is True
             return self.start("Making your post", lambda o: carousel.make(o, ref, look, what_to_make=made,
-                                                                           also_main=main))
-        if kind == "soulnity_pick":
-            return self.start("Making today's book", lambda o: soulnity_daily.choose(o, ref))
-        if kind == "soulnity_post":
-            return self.start("Posting to Instagram", lambda o: carousel.post(o, ref))
-        if kind == "soulnity_post_main":
-            return self.start("Posting to your main account", lambda o: carousel.post(o, ref, to="main"))
+                                                                           space=space))
+        if kind == "cards_post":
+            return self.start("Posting to Instagram", lambda o: carousel.post(o, ref, space=space))
+        if kind == "daily_pick":
+            return self.start("Making today's book", lambda o: daily_book.choose(o, ref))
         if kind == "discover":
             def discover(o: Orchestrator) -> str:
                 try:
@@ -380,22 +386,26 @@ class Handler(BaseHTTPRequestHandler):
         """One slide, or with all=1 every slide of the post in one zip file."""
         query = parse_qs(url.query)
         number = query.get("n", [""])[0]
+        space = query.get("space", ["soulnity"])[0]
+        if space not in carousel.SPACES:
+            return self._json(404, {"error": "No slide."})
+        prefix = "soulnity" if space == "soulnity" else "post"
         if query.get("all"):                     # every slide in one zip file
             data_dir, post_id = self.app.make().settings.data_dir, query.get("id", [""])[0]
-            paths = [p for n in range(1, 21) if (p := carousel.slide_path(data_dir, post_id, n))]
+            paths = [p for n in range(1, 21) if (p := carousel.slide_path(data_dir, post_id, n, space))]
             if not paths:
                 return self._json(404, {"error": "No slides."})
             packed = io.BytesIO()
             with zipfile.ZipFile(packed, "w") as z:
                 for p in paths:
-                    z.write(p, f"soulnity-{p.name}")
+                    z.write(p, f"{prefix}-{p.name}")
             return self._send(200, packed.getvalue(), "application/zip",
-                              {"Content-Disposition": f'attachment; filename="soulnity-{post_id}.zip"'})
+                              {"Content-Disposition": f'attachment; filename="{prefix}-{post_id}.zip"'})
         path = carousel.slide_path(self.app.make().settings.data_dir, query.get("id", [""])[0],
-                                   int(number) if number.isdigit() else 0)
+                                   int(number) if number.isdigit() else 0, space)
         if not path:
             return self._json(404, {"error": "No slide."})
-        extra = {"Content-Disposition": f'attachment; filename="soulnity-{path.name}"'} \
+        extra = {"Content-Disposition": f'attachment; filename="{prefix}-{path.name}"'} \
             if query.get("download") else None
         return self._send(200, path.read_bytes(), "image/jpeg", extra)
 
