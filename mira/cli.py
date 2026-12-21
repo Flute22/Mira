@@ -11,6 +11,7 @@ import os
 import sys
 from pathlib import Path
 
+from .cloud import CloudError as CloudFailed
 from .config import ConfigError, load_settings
 from .contracts import ContractError
 from .orchestrator import Blocked, GATE_NAMES, Orchestrator, OrchestratorError
@@ -128,6 +129,11 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--min-age-hours", type=float, default=24)
     c = sub.add_parser("recheck", help="Check the sources of a topic's approved fact sheet again")
     c.add_argument("workflow")
+    c = sub.add_parser("cloud-daily", help="Mira in the cloud: learn from insights, then pick, make and post today's post")
+    c.add_argument("--plan", action="store_true", help="Only learn and say whether it's time to post")
+    c.add_argument("--post", action="store_true", help="Pick, make and post today's post")
+    c.add_argument("--force", action="store_true", help="Don't wait for today's posting time")
+    c.add_argument("--output", type=Path, help="With --plan: add post=true/false to this file (GITHUB_OUTPUT)")
     sub.add_parser("backup", help="Copy the database to data/backups (keeps 30)")
     sub.add_parser("restore-check", help="Test that the latest backup restores")
     return p
@@ -193,6 +199,16 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
         print("\n".join(orch.analytics(args.min_age_hours)) or "No posts are old enough yet.")
     elif cmd == "recheck":
         print(orch.recheck(args.workflow))
+    elif cmd == "cloud-daily":
+        from . import cloud
+        if args.post:
+            print(cloud.post(orch))
+        else:
+            due, why = cloud.plan(orch, force=args.force)
+            print(why)
+            if args.output:
+                with args.output.open("a", encoding="utf-8") as f:
+                    f.write(f"post={'true' if due else 'false'}\n")
     elif cmd == "backup":
         print(f"Saved: {orch.backup()}")
     elif cmd == "restore-check":
@@ -209,6 +225,9 @@ def main(argv: list[str] | None = None) -> int:
     except Blocked as exc:
         print(f"Stopped: {exc}\nSee `mira status`; fix it, then `mira resume {exc.workflow_id[:8]}`.", file=sys.stderr)
         return 2
+    except CloudFailed as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
     except (ConfigError, ContractError, OrchestratorError, ClassifiedError, TransitionError, PermissionError,
             KeyError, ValueError, OSError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

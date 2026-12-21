@@ -34,3 +34,10 @@ data/pictures/
 data/stock/
 data/music/
 data/carousels/
+
+# Mira in the cloud: only cloud.json, LEARNED.md and carousels-main/state.json are kept in the repo
+cloud/*.sqlite3*
+cloud/backups/
+cloud/carousels-main/*/
+cloud/*.tmp
+cloud/carousels-main/*.tmp
