@@ -210,9 +210,10 @@ workflow**, tick **force**. If a day fails, GitHub opens an issue called "Mira's
 to the run (at most one note a day). On your laptop, `python -m mira cloud-daily --plan` shows what the cloud
 would do.
 
-What Instagram's API can't do: post music, stickers, polls or links on stories; read a story's numbers after
-it's gone (24 hours, so Mira reads them every morning); schedule a post (Mira posts at the time instead). An
-account can publish at most 50 posts a day through the API, far above Mira's one post and one story.
+What Instagram's API can't do: add music, stickers, polls or links to a story; show a story's numbers after
+it's gone (24 hours, so Mira reads them every morning); schedule a post (Mira posts at the time instead).
+Meta also caps how many posts an account can publish through the API each day (see "content publishing limit"
+in Meta's docs); one post and one story a day stays far below it.
 
 ## Posting to Instagram
 
