@@ -1,0 +1,117 @@
+name: daily post
+
+# Mira in the cloud: every hour from 9 AM to 10 PM (India time) it checks whether today's post is due.
+# It learns from your insights once a day, waits for the best posting time (11 AM to start with), then picks a
+# fresh topic, makes the carousel, checks every line and posts it to your main account. Laptop off is fine.
+on:
+  schedule:
+    - cron: "30 3-16 * * *"   # 03:30-16:30 UTC = 9 AM-10 PM IST, on the hour
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Post now, without waiting for today's posting time (still never posts twice a day)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # saves the cloud/ folder (used topics, what Mira learned) back to the repo
+  issues: write     # opens an issue when the daily post fails
+
+concurrency:
+  group: daily-post
+  cancel-in-progress: false
+
+env:
+  MIRA_DATA_DIR: cloud
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -r requirements.txt
+
+      - name: Learn and check the time
+        id: plan
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          HAS_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
+        run: |
+          if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ] || [ "$HAS_GEMINI" != "true" ]; then
+            echo "::warning::Add GEMINI_API_KEY, IG_USER_ID and IG_ACCESS_TOKEN in Settings > Secrets and variables > Actions."
+            echo "post=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python -m mira cloud-daily --plan --output "$GITHUB_OUTPUT" $FORCE
+
+      - uses: actions/setup-node@v4
+        if: steps.plan.outputs.post == 'true'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Install the slide maker
+        if: steps.plan.outputs.post == 'true'
+        run: |
+          python -m pip install opencv-python-headless numpy
+          cd video
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Make and post today's post
+        if: steps.plan.outputs.post == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID_MAIN: ${{ secrets.FB_PAGE_ID_MAIN }}
+          MAIN_HANDLE: ${{ secrets.MAIN_HANDLE }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+        run: python -m mira cloud-daily --post | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save what Mira remembers
+        if: always()
+        run: |
+          for f in cloud/cloud.json cloud/LEARNED.md cloud/carousels-main/state.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "mira-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Mira cloud $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash && git push && exit 0
+            sleep 5
+          done
+          echo "::error::Couldn't save the cloud/ folder."
+          exit 1
+
+      - name: Tell you it failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Mira's daily post failed"
+          open=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' || true)
+          body="Today's cloud run didn't post. Open the run to see why: $RUN"
+          if [ -n "$open" ]; then
+            # at most one note a day, so a broken token doesn't send you a message every hour
+            last=$(gh issue view "$open" --json updatedAt --jq '.updatedAt')
+            if [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -gt 72000 ]; then
+              gh issue comment "$open" --body "$body"
+            fi
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
