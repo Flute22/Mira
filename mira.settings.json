@@ -28,7 +28,8 @@
     "official_blogs",
     "india_tech",
     "gdelt",
-    "youtube"
+    "youtube",
+    "substack"
   ],
   "search_queries": [
     "AI (breakthrough OR \"first time\" OR \"scientists say\" OR \"could change\") (future OR humans OR science)",
@@ -131,5 +132,6 @@
   },
   "stories": {
     "teaser": true
-  }
+  },
+  "substack": []
 }
