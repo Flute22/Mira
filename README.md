@@ -165,6 +165,56 @@ python -m mira import shortlists\<file>.json
 To turn it on, open the repo on GitHub, go to **Settings > Secrets and variables
 > Actions**, and add `GEMINI_API_KEY` (and `YOUTUBE_API_KEY` or `APIFY_TOKEN` if you have them).
 
+## A daily post while your laptop is off (Mira in the cloud)
+
+`.github/workflows/daily-post.yml` posts one fresh post to your **main account** every day on GitHub's free
+runners, with your laptop off. You don't pick the topic.
+
+1. **Learns** once a day from your Instagram insights (`mira/learner.py`, the learning agent): reach, likes,
+   comments, saves, shares, follows and views for every post, reel and story, kept in a running record.
+2. **Waits for the best time:** 11 AM for the first two weeks, then the best hour from your insights, fixed,
+   with one more check after three months (`mira/best_time.py`, the same rules as on your laptop).
+3. **Picks a topic by itself:** a fresh, readable article on AI, technology, the future, productivity, learning,
+   education or upgrading yourself in the AI era (AI companies' blogs, Indian tech news, Hacker News), or a
+   book when no article can be read. A topic is never used twice: every used topic is kept in `cloud/cloud.json`,
+   and close look-alikes count as used too.
+4. **Makes and posts it** with Mira's own carousel pipeline: every line checked against the source (lines that
+   can't be checked are cut), minimal slides, this month's colour (cream, sage, night), your main account's
+   look with no Soulnity mark, posted to `IG_USER_ID` only. The cover also goes up as a story
+   (turn off with `"stories": {"teaser": false}` in `mira.settings.json`).
+
+It runs every hour from 9 AM to 10 PM and does nothing until the posting time has come. It never posts twice a
+day: if your main account already has a post today (from your laptop, or by hand), the cloud skips the day, and
+your laptop's 11 AM daily-book auto-post skips if the cloud already posted. If it can't tell, it doesn't post.
+
+**What Mira learned** is in [`cloud/LEARNED.md`](cloud/LEARNED.md): which format, subjects, headlines and hour
+did best. It changes slowly: carousel for the first two weeks, then the format is fixed (a single-picture book
+review only if it did at least 15% better), with one more check after three months. Subject leanings update at
+most once a week and steer the daily topic. Reels and videos are counted too; if reels do best, the file says so,
+but the cloud can only make carousels and single pictures until faceless reels run in the cloud.
+The repo is public, so this file and `cloud/` show your posts' numbers to anyone who opens the repo.
+
+**Setup:** open the repo on GitHub, **Settings > Secrets and variables > Actions > New repository secret**:
+
+| Secret | Needed | What |
+|---|---|---|
+| `GEMINI_API_KEY` | yes | the same free key as in `.env` |
+| `IG_USER_ID` | yes | your main Instagram account's ID |
+| `IG_ACCESS_TOKEN` | yes | long-lived token with `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` |
+| `FB_PAGE_ID_MAIN` | no | the Facebook Page linked to your main account (Mira finds it by itself otherwise) |
+| `MAIN_HANDLE` | no | your @handle for the slides (Mira asks Instagram otherwise) |
+| `PIXABAY_API_KEY` | no | free line drawings on the slides |
+
+When you make a new `IG_ACCESS_TOKEN`, update the secret too. To try it now: **Actions > daily post > Run
+workflow**, tick **force**. If a day fails, GitHub opens an issue called "Mira's daily post failed" with a link
+to the run (at most one note a day). On your laptop, `python -m mira cloud-daily --plan` shows what the cloud
+would do.
+
+What Instagram's API can't do: add music, stickers, polls or links to a story; show a story's numbers after
+it's gone (24 hours, so Mira reads them every morning); schedule a post (Mira posts at the time instead).
+Meta also caps how many posts an account can publish through the API each day (see "content publishing limit"
+in Meta's docs); one post and one story a day stays far below it.
+
 ## Posting to Instagram
 
 Mira posts to your **Instagram Creator or Business account** through the official

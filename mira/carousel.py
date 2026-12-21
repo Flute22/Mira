@@ -536,9 +536,9 @@ def post(o: Any, post_id: str, send: Callable[..., str] | None = None, space: st
 
 def publish(files: list[Path], caption: str, env: dict[str, str],
             call: Callable[..., bytes] = request, sleep: Callable[[float], None] = time.sleep,
-            space: str = "soulnity") -> str:
+            space: str = "soulnity", story: bool = False) -> str:
     """Official Graph API carousel, to this space's own account only. Returns the post's link. The publish step
-    is never retried by itself."""
+    is never retried by itself. story=True puts one picture up as a story instead (no caption: stories have none)."""
     s = _space(space)
     if problem(env, space):                    # never fall back to the other account
         raise ValueError(problem(env, space))
@@ -581,7 +581,10 @@ def publish(files: list[Path], caption: str, env: dict[str, str],
         url = api(f"{photo}?fields=images", page_auth)["images"][0]["source"]
         children.append(url if len(files) == 1 else
                         form(f"{ig}/media", {"image_url": url, "is_carousel_item": "true"}))
-    box = form(f"{ig}/media", {"image_url": children[0], "caption": caption} if len(files) == 1 else
+    if story and len(files) != 1:
+        raise ValueError("A story is one picture.")
+    box = form(f"{ig}/media", {"image_url": children[0], "media_type": "STORIES"} if story else
+               {"image_url": children[0], "caption": caption} if len(files) == 1 else
                {"media_type": "CAROUSEL", "children": ",".join(children), "caption": caption})
     for _ in range(20):
         status = api(f"{box}?fields=status_code", auth).get("status_code")
