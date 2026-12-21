@@ -133,5 +133,9 @@
   "stories": {
     "teaser": true
   },
-  "substack": []
+  "substack": [],
+  "cloud": {
+    "post_hour": 11,
+    "format": "carousel"
+  }
 }

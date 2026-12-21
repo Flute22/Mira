@@ -188,7 +188,6 @@ TODAY = [{"title": "Explaining ideas out loud helps students learn faster", "url
 def test_waits_for_the_posting_time_then_posts_once(tmp_path: Path) -> None:
     o = world(tmp_path)
     assert cloud.plan(o, at(21, 9), call=o.api) == (False, "Waiting for 11 AM, today's posting time.")
-    assert (tmp_path / "LEARNED.md").read_text().startswith("# What Mira learned")
     due, _ = cloud.plan(o, at(21, 11), call=o.api)
     assert due
     said = cloud.post(o, at(21, 11), call=o.api, find=articles(TODAY), make=o.make, story=o.story)
@@ -246,7 +245,7 @@ def test_an_unreadable_article_falls_back_to_the_book(tmp_path: Path) -> None:
 
 def test_single_picture_days_make_a_book_review(tmp_path: Path) -> None:
     o = world(tmp_path)
-    cloud.save(tmp_path, {"history": [], "learner": {**learner.blank(), "format": {"choice": "single"}}})
+    o.settings.profile["cloud"] = {"format": "single"}
     cloud.post(o, at(21, 11), call=o.api, find=articles(TODAY), make=o.make, story=o.story)
     assert o.made[0][:2] == ("Make It Stick", "review")
 
@@ -281,3 +280,103 @@ def test_story_publish_sends_one_picture_as_a_story(tmp_path: Path) -> None:
 
     carousel.publish([cover], "", {**ENV, "FB_PAGE_ID_MAIN": "page"}, call=call, space="main", story=True)
     assert bodies[0] == {"image_url": "https://cdn/x.jpg", "media_type": "STORIES"}
+
+
+# ------------------------------------------------------------------ keys never leak
+
+SECRET = "EAAGsecrettoken1234567890abcdefXYZ"
+
+
+def test_redact_hides_keys_by_value_and_by_shape() -> None:
+    from mira.safety import redact, without_secrets
+    env = {"IG_ACCESS_TOKEN": "plain-secret-value-42", "GEMINI_API_KEY": "gem-key-123456", "IG_USER_ID": "17841"}
+    text = ("error plain-secret-value-42 and gem-key-123456, page token EAAB" + "x" * 30 +
+            " url ?access_token=abcdefgh123 key AIza" + "y" * 35 + " user 17841")
+    out = redact(text, env)
+    assert "plain-secret" not in out and "gem-key" not in out and "EAAB" not in out and "AIza" not in out
+    assert "abcdefgh123" not in out and "17841" in out          # an account ID is not a secret
+    assert without_secrets({"IG_ACCESS_TOKEN": "t", "PATH": "/bin", "GEMINI_API_KEY": "k"}) == {"PATH": "/bin"}
+
+
+def test_a_token_in_an_error_never_reaches_the_saved_files(tmp_path: Path) -> None:
+    o = world(tmp_path)
+    o.env["IG_ACCESS_TOKEN"] = SECRET
+
+    def leaky(o2: Any, tid: str, look: str, **kw: Any) -> str:
+        state = carousel.load(tmp_path, "main")
+        state["posts"].append({"id": "f", "topic": "x", "slides": 6, "status": "failed", "link": "",
+                               "problem": f"HTTP 400: bad token {SECRET}"})
+        carousel._save(tmp_path, state, "main")
+        raise ValueError(f"The post didn't go out. {SECRET}")
+
+    with pytest.raises(cloud.CloudError) as err:
+        cloud.post(o, at(21, 11), call=o.api, find=articles(TODAY), make=leaky)
+    cloud.scrub(o)
+    saved = [(tmp_path / "cloud.json").read_text(), (tmp_path / "carousels-main" / "state.json").read_text()]
+    assert all(SECRET not in s for s in saved) and all("[hidden]" in s for s in saved)
+    from mira.safety import main as leak_check
+    assert leak_check([str(tmp_path / "cloud.json")]) == 0
+    assert SECRET in str(err.value)                    # the raw error stays in memory; the command line cleans it
+
+
+def test_the_command_line_prints_no_token(tmp_path: Path, monkeypatch: Any, capsys: Any) -> None:
+    from mira import cli
+    monkeypatch.setenv("IG_ACCESS_TOKEN", SECRET)
+
+    def boom(o: Any, force: bool = False) -> Any:
+        raise ValueError(f"Graph said: invalid {SECRET}")
+
+    monkeypatch.setattr(cloud, "plan", boom)
+    monkeypatch.setattr(cloud, "scrub", lambda o: None)
+    monkeypatch.setattr(cli, "Orchestrator", lambda settings: SimpleNamespace(env={"IG_ACCESS_TOKEN": SECRET}))
+    monkeypatch.setattr(cli, "load_settings", lambda: None)
+    assert cli.main(["cloud-daily", "--plan"]) == 1
+    out = capsys.readouterr()
+    assert SECRET not in out.out + out.err and "[hidden]" in out.err
+
+
+def test_leak_check_blocks_a_file_with_a_key(tmp_path: Path, monkeypatch: Any, capsys: Any) -> None:
+    from mira.safety import main as leak_check
+    monkeypatch.setenv("GEMINI_API_KEY", "gem-key-123456")
+    bad = tmp_path / "LEARNED.md"
+    bad.write_text("oops gem-key-123456")
+    assert leak_check([str(bad)]) == 1
+    assert "gem-key" not in capsys.readouterr().out
+
+
+def test_the_slide_maker_gets_no_keys(tmp_path: Path, monkeypatch: Any) -> None:
+    seen: dict[str, Any] = {}
+    monkeypatch.setenv("IG_ACCESS_TOKEN", SECRET)
+    monkeypatch.setattr(carousel.subprocess, "run",
+                        lambda *a, **kw: seen.update(kw) or SimpleNamespace(returncode=0, stderr="", stdout=""))
+    carousel.draw([{"heading": "x"}], tmp_path / "out")
+    assert "IG_ACCESS_TOKEN" not in seen["env"] and "PATH" in seen["env"]
+
+
+def test_the_cloud_reads_no_insights_and_saves_no_numbers(tmp_path: Path) -> None:
+    o = world(tmp_path)
+    o.settings.profile["cloud"] = {"post_hour": 13}
+    assert cloud.plan(o, at(21, 12), call=o.api)[0] is False and cloud.plan(o, at(21, 13), call=o.api)[0]
+    cloud.post(o, at(21, 13), call=o.api, find=articles(TODAY), make=o.make, story=o.story)
+    assert not any("insights" in a or "permissions" in a for a in o.api.asked)
+    saved = json.loads((tmp_path / "cloud.json").read_text())
+    assert set(saved) == {"history"} and not (tmp_path / "LEARNED.md").exists()
+    assert set(saved["history"][0]) <= {"date", "status", "topic", "url", "source_title", "kind", "category",
+                                        "format", "link", "post_id", "at", "story"}
+
+
+def test_bad_cloud_settings_fall_back_to_11_and_carousel(tmp_path: Path) -> None:
+    o = world(tmp_path)
+    o.settings.profile["cloud"] = {"post_hour": 4, "format": "reel"}
+    assert cloud.choices(o) == (11, "carousel")
+
+
+def test_the_laptop_learns_and_keeps_it_local(tmp_path: Path) -> None:
+    items, numbers = _history({"carousel": 100, "single": 130}, days=6)
+    data = tmp_path / "data"
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=data), env=dict(ENV))
+    assert learner.due(o, at(21, 9))
+    seen = learner.run_local(o, Insta(items, numbers), at(21, 9))
+    assert len(seen["posts"]) == 6 and not learner.due(o, at(21, 15)) and learner.due(o, at(22, 9))
+    text = (data / "LEARNED.md").read_text()
+    assert "stays on your laptop" in text and "post_hour" in text
