@@ -1308,7 +1308,14 @@ function listen() {
     $("call").classList.toggle("hearing", !!heard);
     if (heard && performance.now() - face.nodAt > 1600) face.nodAt = performance.now();   // she nods along
   };
-  rec.onerror = e => { if (e.error === "not-allowed") { endCall(); tell("Mira needs your microphone. Allow it in the browser, then press the mic again."); } };
+  rec.onerror = e => {                     // silence is fine (no-speech); anything that stops her hearing is said out loud
+    const why = { "not-allowed": "Mira needs your microphone. Allow it in the browser, then press the mic again.",
+      "audio-capture": "Mira can't find a microphone. Plug one in or pick it in your browser settings, then press the mic again.",
+      "network": "This browser couldn't turn your voice into text. Open Mira in Chrome or Edge (Brave can't do this) and check the internet.",
+      "service-not-allowed": "This browser doesn't allow voice typing. Open Mira in Chrome or Edge.",
+      "language-not-supported": "This browser can't understand Indian English. Open Mira in Chrome or Edge." }[e.error];
+    if (why) { endCall(); tell(why); }
+  };
   rec.onend = () => {
     if (!talkState.on || talkState.paused) return;
     if (heard) answer(heard); else setTimeout(listen, 250);      // nothing said: keep listening
