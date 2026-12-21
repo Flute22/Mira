@@ -602,7 +602,7 @@ def render_remotion(scenes: dict[str, Any], audio: Path, dst: Path, work: Path,
     if runner:
         runner(job)
     else:
-        _run([shutil.which("node") or "node", "motion.mjs", str(job)], cwd=VIDEO_DIR, timeout=3600)
+        _run([shutil.which("node") or "node", "motion.mjs", str(job)], cwd=VIDEO_DIR, timeout=7200)
     if not dst.is_file() or not dst.stat().st_size:
         raise FacelessError("The motion graphics render made no file.")
     return dst
