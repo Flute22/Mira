@@ -44,7 +44,8 @@ def kinds(shots: list[dict[str, Any]]) -> list[str]:
 
 
 def _searches(model: Any, shots: list[dict[str, Any]], note: str = "") -> list[dict[str, Any]]:
-    lines = "\n".join(f"{i + 1}. ({s['kind']}, needs {WANT[s['kind']]}) {s['words']}" for i, s in enumerate(shots))
+    lines = "\n".join(f"{i + 1}. ({s['kind']}, needs {WANT[s['kind']]}) {s['words']}" + pictures.show_hint(s)
+                      for i, s in enumerate(shots))
     prompt = ("You are the art director of a short, beautiful video. These are its moments, in order. For every "
               "moment give the pictures it needs as stock picture searches (2 or 3 plain English words each), one "
               "search per picture, each showing something a viewer instantly connects with those exact words: a "

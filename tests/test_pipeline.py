@@ -468,3 +468,14 @@ def test_the_visual_look_can_ask_for_its_pictures(tmp_path: Path, monkeypatch: p
     monkeypatch.setattr(a5, "produce", produce)
     world.orch.reedit(wf, actor_id="creator", style="visual")
     assert asked and hasattr(asked[0], "generate_json")
+
+
+def test_reel_script_uses_the_creators_prompt(world: World) -> None:
+    wf = world.to_g3()
+    assert world.model.script_prompts[-1].startswith("# Mira — Script Agent Prompt")
+    version = world.pending("G3")["version_id"]
+    body = json.loads(world.orch.db.get("a4_script_versions", "version_id", version)["content_json"])
+    assert body["story"]["hook"] and body["segments"][0]["kind"] == "HOOK"
+    assert body["segments"][0]["on_screen_text"] == "Free AI for farmers"
+    assert body["hashtags"] == ["AI", "farming", "India"] and "#" not in body["caption"]
+    assert world.state(wf) == "SCRIPT_REVIEW"

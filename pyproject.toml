@@ -20,6 +20,7 @@ include = ["mira*"]
 
 [tool.setuptools.package-data]
 "mira" = ["*.html"]
+"mira.agents" = ["prompts/*.md"]
 "mira.schemas" = ["*.json"]
 "mira.capabilities" = ["*.json"]
 

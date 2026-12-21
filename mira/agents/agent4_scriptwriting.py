@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 from .. import contracts
@@ -106,6 +107,219 @@ FORMAT_RULES = {
                    "claims support it, limitations and open questions, conclusion with a sources note. Give each "
                    "segment a chapter title.",
 }
+
+
+# ---------------------------------------------------------------- reel scripts: the creator's own prompt
+#
+# SHORT (reel) scripts use the creator's script prompt, kept word for word in prompts/script_short.md. Only its
+# four inputs ({topic}, {facts}, {target_seconds}, {language}) are filled in; every other brace in it is literal.
+# Mira adds a few notes after it: the facts are data from the web, the allowed quotes, and any editor notes.
+
+STORY_FILE = Path(__file__).with_name("prompts") / "script_short.md"
+STORY_INPUTS = ("topic", "facts", "target_seconds", "language")
+STORY_NOTES = """
+
+## Notes from Mira for this script
+{data_rule}
+Fact ids look like C1, C2. A fact marked (prediction) or (opinion) is someone's view: say it as their view.
+Exact quotes you may use, only these and word for word: {quotes}
+If the story needs a fact that is not in FACTS, also add "needs_research": [the missing facts]. Otherwise leave it
+out or give an empty list.
+{revision}"""
+STORY_STATUS = {"VERIFIED": "verified", "PARTIALLY_VERIFIED": "partially_verified", "UNVERIFIED": "unverified",
+                "DISPUTED": "unverified"}
+REPORTS = re.compile(r"\b(?:news\s+)?(?:reports?\s+(?:say|says|said|suggest)|reportedly|according to (?:news )?reports)\b",
+                     re.I)
+BANNED = re.compile(r"\b(in conclusion|it is worth noting|interestingly|in today'?s world|game[- ]changer|"
+                    r"let'?s dive in)\b", re.I)
+WEAK_OPENING = re.compile(r"^\s*(hi|hey|hello|welcome|namaste|did you know)\b", re.I)
+GUESS = re.compile(r"\b(maybe|perhaps|think about it|i think|might|may|could|expects?|predicts?|believes?|says?|"
+                   r"said|thinks?|hopes?|warns?|according to)\b", re.I)
+
+
+def _story_template(text: str) -> str:
+    tpl = text.replace("{", "{{").replace("}", "}}")
+    for name in STORY_INPUTS:
+        tpl = tpl.replace("{{" + name + "}}", "{" + name + "}")
+    return tpl + STORY_NOTES
+
+
+STORY_PROMPT = Prompt("agent4.story", "1.0", "Write a reel script with the creator's script prompt",
+                      _story_template(STORY_FILE.read_text(encoding="utf-8")))
+
+
+def _text_list(raw: Any) -> list[str]:
+    return [str(x).strip() for x in raw if str(x).strip()] if isinstance(raw, list) else []
+
+
+def _validate_story(raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, dict) or not str(raw.get("hook") or "").strip():
+        raise LLMError("The reel script needs a 'hook'.")
+    body, ending = _text_list(raw.get("body")), _text_list(raw.get("ending"))
+    if not body or not ending:
+        raise LLMError("The reel script needs 'body' and 'ending' lines.")
+    raw["hook"], raw["body"], raw["ending"] = _spoken(str(raw["hook"])), [_spoken(b) for b in body], \
+        [_spoken(e) for e in ending]
+    for key in ("alt_hooks", "on_screen_text", "show"):
+        raw[key] = _text_list(raw.get(key))
+    raw["fact_map"] = [m for m in raw.get("fact_map") or [] if isinstance(m, dict) and str(m.get("line", "")).strip()]
+    return raw
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
+
+
+def story_lines(story: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every spoken line in order, with its part (HOOK, CONTEXT, EXPLANATION, CLOSE), the fact ids that the
+    script's fact_map gives it and whether the fact_map lists it at all."""
+    parts = [("HOOK", story["hook"])] + [("CONTEXT" if i == 0 else "EXPLANATION", b)
+                                          for i, b in enumerate(story["body"])] + [("CLOSE", e) for e in story["ending"]]
+    mapped = [(_norm(str(m["line"])), [str(f).strip() for f in m.get("fact_ids") or [] if str(f).strip()])
+              for m in story["fact_map"]]
+    out = []
+    for kind, text in parts:
+        key, ids, listed = _norm(text), [], False
+        for line, fids in mapped:
+            if line and (line == key or line in key or key in line):
+                listed, ids = True, list(dict.fromkeys([*ids, *fids]))
+        out.append({"kind": kind, "text": text, "ids": ids, "listed": listed})
+    return out
+
+
+def story_qa(story: dict[str, Any], labels: dict[str, dict], quotes: list[str], language: str,
+             target_seconds: int) -> tuple[list[str], list[str], list[dict[str, Any]]]:
+    """The checks from the creator's prompt. Returns (accuracy failures, style problems, check records).
+    Accuracy failures stop the script; style problems get one rewrite, then show as warnings."""
+    hard, style = [], []
+    lines = story_lines(story)
+    all_quotes = " ".join(q.lower() for q in quotes)
+    for n, line in enumerate(lines, 1):
+        text, ids = line["text"], line["ids"]
+        unknown = [r for r in ids if r not in labels]
+        if unknown:
+            hard.append(f"line {n} names facts that are not in FACTS: {unknown}")
+        known = [r for r in ids if r in labels]
+        unverified = [r for r in known if STORY_STATUS.get(labels[r]["status"]) == "unverified"]
+        if unverified:
+            hard.append(f"line {n} uses unverified facts {unverified}; leave them out")
+        allowed = {_num(x) for r in known for x in NUMBER.findall(labels[r]["statement"])}
+        for x in NUMBER.findall(text):
+            if _num(x) not in allowed:
+                hard.append(f"line {n} uses the number {x}, which none of its facts contains")
+        for q in re.findall(r"[\"“]([^\"”]{6,})[\"”]", text):
+            if q.lower().strip() not in all_quotes:
+                hard.append(f"line {n} quotes words that are not in any source: \"{q[:60]}\"")
+        if not line["listed"]:
+            style.append(f"line {n} is missing from fact_map: \"{text[:50]}\"")
+        if any(labels[r]["claim_type"] in ("PREDICTION", "OPINION") for r in known) and not GUESS.search(text):
+            style.append(f"line {n} states a prediction or opinion as fact; say whose view it is")
+    for t in [story["hook"], *story["alt_hooks"], str(story.get("youtube_title") or "")]:
+        if CLICKBAIT.search(t):
+            hard.append(f"misleading clickbait wording: \"{t[:60]}\"")
+    words = sum(len(line["text"].split()) for line in lines)
+    budget = target_seconds * WORDS_PER_SECOND[language]
+    if abs(words - budget) > 0.1 * budget:
+        style.append(f"the script has {words} words; the budget is {budget:.0f} (give or take 10%)")
+    hook = story["hook"]
+    if len(hook.split()) >= 14:
+        style.append(f"the hook has {len(hook.split())} words; it must be under 14")
+    if WEAK_OPENING.search(hook) or REPORTS.search(hook):
+        style.append("the hook opens with a greeting, \"Did you know\" or \"reports say\"")
+    said = sum(len(REPORTS.findall(line["text"])) for line in lines)
+    if said > 2:
+        style.append(f"\"reports say\" or similar appears {said} times; at most twice")
+    for line in lines:
+        for phrase in BANNED.findall(line["text"]):
+            style.append(f"uses the phrase \"{phrase}\"")
+    if len(str(story.get("youtube_title") or "")) > 60:
+        style.append("the YouTube title is over 60 characters")
+    checks = [
+        {"check": "factual_traceability", "passed": not any("not in FACTS" in h or "unverified" in h for h in hard)},
+        {"check": "unsupported_numbers_quotes", "passed": not any("number" in h or "quotes" in h for h in hard)},
+        {"check": "clickbait", "passed": not any("clickbait" in h for h in hard)},
+        {"check": "fact_map", "passed": not any("fact_map" in s for s in style)},
+        {"check": "word_budget", "passed": not any("words; the budget" in s for s in style), "words": words,
+         "budget": round(budget), "estimated_seconds": round(words / WORDS_PER_SECOND[language])},
+        {"check": "hook", "passed": not any(s.startswith("the hook") for s in style)},
+        {"check": "reports_say", "passed": said <= 2, "count": said},
+    ]
+    return hard, style, checks
+
+
+def _beats(items: list[str], count: int) -> list[str | None]:
+    """Spread per-beat items (on-screen text, show ideas) over the spoken lines, first line of each beat."""
+    out: list[str | None] = [None] * count
+    for j, item in enumerate(items):
+        i = min(count - 1, j * count // max(1, len(items)))
+        while i < count and out[i] is not None:
+            i += 1
+        if i < count:
+            out[i] = item
+    return out
+
+
+def story_to_script(story: dict[str, Any]) -> dict[str, Any]:
+    """The reel script in the segment shape that the video, review and posting steps already read."""
+    lines = story_lines(story)
+    screen, show = _beats(story["on_screen_text"], len(lines)), _beats(story["show"], len(lines))
+    caption = str(story.get("caption") or "")
+    tags = [t.lstrip("#") for t in re.findall(r"#\w+", caption)]
+    text = " ".join(re.sub(r"#\w+", " ", caption).split())
+    title = str(story.get("youtube_title") or "").strip()
+    return {
+        "narrative_question": "", "hook_options": story["alt_hooks"][:3],
+        "segments": [{"kind": line["kind"], "chapter": None, "narration": line["text"],
+                      "on_screen_text": (screen[i] or "")[:60] or None, "visual_direction": show[i] or "",
+                      "b_roll": [], "factual": bool(line["ids"]), "illustrative": False, "claims": line["ids"]}
+                     for i, line in enumerate(lines)],
+        "uncertainty_notes": [], "content_warnings": [], "titles": [title] if title else [],
+        "caption": text, "hashtags": tags, "youtube_title": title, "youtube_description": text,
+        "needs_research": story.get("needs_research") or [],
+        "story": {k: story.get(k) for k in ("hook", "body", "ending", "alt_hooks", "on_screen_text", "show",
+                                            "fact_map", "caption", "youtube_title")}
+                 | {"word_count": sum(len(line["text"].split()) for line in lines),
+                    "model_word_count": story.get("word_count"), "model_estimated_seconds":
+                        story.get("estimated_seconds")},
+    }
+
+
+def _sources_of(content: dict[str, Any], claim: dict[str, Any]) -> list[str]:
+    names = []
+    for s in content.get("evidence_and_citations") or []:
+        if any(p.get("passage_id") in claim.get("evidence", []) for p in s.get("passages") or []):
+            names.append(str(s.get("publisher") or s.get("url") or "source"))
+    return list(dict.fromkeys(names))[:4]
+
+
+def _story_facts(labels: dict[str, dict], content: dict[str, Any]) -> str:
+    rows = []
+    for k, c in labels.items():
+        view = f" ({c['claim_type'].lower()})" if c["claim_type"] in ("PREDICTION", "OPINION") else ""
+        rows.append(f"{k} | {STORY_STATUS.get(c['status'], 'unverified')}{view} | "
+                    f"sources: {', '.join(_sources_of(content, c)) or 'none listed'}\n" + fence(k, c["statement"]))
+    return "\n" + "\n".join(rows)
+
+
+def write_reel(gateway: ModelGateway, labels: dict[str, dict], quotes: list[str], content: dict[str, Any], *,
+               topic: str, target_seconds: int, language: str, revision_notes: str | None,
+               workflow_id: str) -> tuple[dict[str, Any], list[str], list[str], list[dict[str, Any]]]:
+    """A reel script with the creator's prompt: checks, one rewrite with the exact problems, then warnings."""
+    revision = ("\nYour editor asked for these changes (keep every fact tied to FACTS):\n"
+                + fence("editor notes", revision_notes)) if revision_notes else ""
+    values = dict(topic=fence("topic", topic), facts=_story_facts(labels, content), target_seconds=target_seconds,
+                  language="English" if language == "EN" else
+                  "Hindi, simple everyday Hindi as people speak it (keep names and technical terms as they are)",
+                  data_rule=DATA_RULE, quotes=json.dumps(quotes[:20], ensure_ascii=False), revision=revision)
+    story = gateway.run(STORY_PROMPT, workflow_id=workflow_id, temperature=0.6, validate=_validate_story, **values)
+    hard, style, checks = story_qa(story, labels, quotes, language, target_seconds)
+    if hard or style:
+        values["revision"] = revision + "\nYour last draft failed these checks; fix every one:\n- " + \
+            "\n- ".join(hard + style)
+        story = gateway.run(STORY_PROMPT, workflow_id=workflow_id, temperature=0.4, validate=_validate_story,
+                            **values)
+        hard, style, checks = story_qa(story, labels, quotes, language, target_seconds)
+    return story_to_script(story), hard, [f"Script check: {s}" for s in style], checks
 
 
 def _validate(raw: Any) -> dict[str, Any]:
@@ -228,7 +442,7 @@ def qa(script: dict[str, Any], labels: dict[str, dict], quotes: list[str], fmt: 
 def run(db: Database, gateway: ModelGateway, dossier_version_id: str, *, workflow_id: str, correlation_id: str,
         fmt: str = "SHORT", target_seconds: int = 60, language: str = "EN", niche: str = "AI and technology",
         style: str = "friendly, clear, like talking to a friend", revision_notes: str | None = None,
-        expected_checksum: str | None = None) -> str:
+        expected_checksum: str | None = None, topic: str | None = None) -> str:
     """Write, QA and submit a new script version for your review. Returns the script version ID."""
     if fmt not in DURATION or language not in WORDS_PER_SECOND:
         raise ValueError("format must be SHORT or DOCUMENTARY; language EN or HI")
@@ -239,6 +453,16 @@ def run(db: Database, gateway: ModelGateway, dossier_version_id: str, *, workflo
     labels, label_of, quotes = _claims_index(db, content)
     if not labels:
         raise NeedsMoreResearch(["The dossier has no usable claims."])
+    if fmt == "SHORT":                               # reels: the creator's own script prompt
+        script, hard, warn, checks = write_reel(
+            gateway, labels, quotes, content, topic=topic or content["executive_summary"]["what_happened"],
+            target_seconds=target_seconds, language=language, revision_notes=revision_notes,
+            workflow_id=workflow_id)
+        gaps = [str(q) for q in script.get("needs_research") or [] if str(q).strip()]
+        if hard and gaps:
+            raise NeedsMoreResearch(gaps)
+        return _save(db, script, label_of, labels, dossier_version_id, workflow_id, correlation_id, fmt, language,
+                     target_seconds, hard, warn, checks, content)
     claim_lines = "\n".join(f"{k} | {c['status']} | {c['claim_type']} | " + fence(k, c["statement"])
                             for k, c in labels.items())
     revision = ("Your editor asked for these changes (keep every fact tied to the claims):\n"
@@ -320,6 +544,8 @@ def _save(db: Database, script: dict[str, Any], label_of: dict[str, str], labels
         "synthetic_visuals": any(b.get("synthetic") for s in segments for b in s["b_roll"]),
         "production_requirements": production_requirements(fmt, segments),
     }
+    if script.get("story"):
+        body["story"] = script["story"]
     with db.tx() as con:
         pkg = con.execute("SELECT package_id FROM a4_script_packages WHERE dossier_version_id = ? AND format = ? AND "
                           "language = ?", (dossier_version_id, fmt, language)).fetchone()
