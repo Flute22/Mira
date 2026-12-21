@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import cinema, contracts, faceless, framing, pictures, top_reels, video_notes
+from . import cinema, contracts, crosspost, faceless, framing, pictures, top_reels, video_notes
 from .agents import agent1_trend_research as a1
 from .agents import agent2_topic_intelligence as a2
 from .agents import agent3_research_factcheck as a3
@@ -1106,8 +1106,24 @@ class Orchestrator:
     def _act_publish(self, wf_id: str, approval_id: str, package_version: str) -> str:
         wf = self._wf(wf_id)
         op = a6.prepare(self.db, package_version, approval_id, correlation_id=wf["correlation_id"])
-        state = a6.execute(self.db, op, env=self.env, uploaders=self.uploaders)
+        state = self._execute(op)
         return self._after_publish(wf_id, op, state)
+
+    def _execute(self, op: str) -> str:
+        """a6.execute, then the same reel on Facebook and LinkedIn, only when this call is what published it."""
+        before = self.db.get("a6_publish_operations", "operation_id", op)["state"]
+        state = a6.execute(self.db, op, env=self.env, uploaders=self.uploaders)
+        self._also = ""
+        if state == "PUBLISHED" and before != "PUBLISHED" and crosspost.targets(self.env):
+            try:
+                content = a6._op(self.db, op)[2]
+                if content["platform"] == "INSTAGRAM":
+                    video = a6._approved_master(self.db, content["master_version_id"])["path"]
+                    self._also = crosspost.said(crosspost.share([video], content["metadata"]["caption"] or "",
+                                                                self.env, video=True))
+            except Exception as exc:  # noqa: BLE001 - the reel is already up
+                self._also = f" Facebook and LinkedIn were skipped: {type(exc).__name__}."
+        return state
 
     def _after_publish(self, wf_id: str, op: str, state: str) -> str:
         row = self.db.get("a6_publish_operations", "operation_id", op)
@@ -1116,7 +1132,7 @@ class Orchestrator:
             if wf["state"] == "BLOCKED":
                 self._clear_block(wf_id)
             self._move(wf_id, "PUBLISHED", f"post {state.lower()}")
-            return f"{state.title()}: {row['remote_url'] or row['remote_id']}"
+            return f"{state.title()}: {row['remote_url'] or row['remote_id']}{getattr(self, '_also', '')}"
         if state == "APPROVED":
             return ("Approved. It posts at the set time: keep your computer on and run `mira publish-due` then "
                     "(Instagram's API has no scheduling).")
@@ -1139,7 +1155,7 @@ class Orchestrator:
                               "kind = 'API'"):
             wf_id = self._op_workflow(op["operation_id"])
             try:
-                state = a6.execute(self.db, op["operation_id"], env=self.env, uploaders=self.uploaders)
+                state = self._execute(op["operation_id"])
                 if state != "APPROVED":
                     out.append(self._after_publish(wf_id, op["operation_id"], state))
             except Exception as exc:  # noqa: BLE001
@@ -1151,8 +1167,7 @@ class Orchestrator:
         op = self.db.get("a6_publish_operations", "operation_id", operation_id)
         if op["state"] in ("FAILED", "CANCELLED"):
             return self._act_publish(wf_id, op["approval_id"], op["package_version_id"])
-        return self._after_publish(wf_id, operation_id, a6.execute(self.db, operation_id, env=self.env,
-                                                                   uploaders=self.uploaders))
+        return self._after_publish(wf_id, operation_id, self._execute(operation_id))
 
     def manual(self, approval_ref: str) -> str:
         a = self.find_approval(approval_ref)

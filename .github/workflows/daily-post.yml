@@ -83,6 +83,8 @@ jobs:
           FB_PAGE_ID_MAIN: ${{ secrets.FB_PAGE_ID_MAIN }}
           MAIN_HANDLE: ${{ secrets.MAIN_HANDLE }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
         run: python -m mira cloud-daily --post | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save what Mira remembers
@@ -93,6 +95,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
         run: |
           for f in cloud/cloud.json cloud/carousels-main/state.json; do
             [ -f "$f" ] && git add "$f"

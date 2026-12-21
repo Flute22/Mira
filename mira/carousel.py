@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .agents import agent3_research_factcheck as a3
+from . import crosspost
 from .http import get_json, request
 from .llm import LLMError, Prompt
 from .retry import ClassifiedError
@@ -546,8 +547,10 @@ def post(o: Any, post_id: str, send: Callable[..., str] | None = None, space: st
         item.update(status="failed", problem=str(exc)[:300])
         _save(data_dir, state, space)
         raise ValueError(f"The post didn't go out. Check Instagram before trying again. {item['problem']}") from exc
+    if also := crosspost.share(files, item["caption"], o.env, space):
+        item["also"] = also
     _save(data_dir, state, space)
-    return f"Posted to {_space(space)['name']}."
+    return f"Posted to {_space(space)['name']}." + crosspost.said(also)
 
 
 def publish(files: list[Path], caption: str, env: dict[str, str],

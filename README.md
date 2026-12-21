@@ -244,6 +244,14 @@ two weeks, then fixed, one more check after three months, switching only if 15%+
 | `FB_PAGE_ID_MAIN` | no | the Facebook Page linked to your main account (Mira finds it by itself otherwise) |
 | `MAIN_HANDLE` | no | your @handle for the slides (Mira asks Instagram otherwise) |
 | `PIXABAY_API_KEY` | no | free line drawings on the slides |
+| `MIRA_CROSSPOST` | no | `facebook,linkedin` to post there too |
+| `LINKEDIN_ACCESS_TOKEN` | no | for LinkedIn; lasts 60 days |
+
+**Facebook and LinkedIn too.** Set `MIRA_CROSSPOST=facebook,linkedin` in `.env`. After a post or reel is up on
+Instagram, Mira puts it on the linked Facebook Page (same `IG_ACCESS_TOKEN`) and, for the main account, on your
+LinkedIn profile. For LinkedIn, make a free app at linkedin.com/developers (it asks for a company page), add
+"Share on LinkedIn" and "Sign In with LinkedIn using OpenID Connect", and create a token with `openid`,
+`profile` and `w_member_social` in its OAuth token generator.
 
 When you make a new `IG_ACCESS_TOKEN`, update the secret too. To try it: **Actions > daily post > Run
 workflow** on `main`, tick **force**. If a day fails, GitHub opens an issue called "Mira's daily post failed"
