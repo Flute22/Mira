@@ -76,6 +76,16 @@ def suggest(o: Any, when: dt.datetime | None = None) -> str:
     return f"Today's 3 books are ready. Pick one by {deadline(state['daily']).strftime('%I:%M %p').lstrip('0')}."
 
 
+def _already_posted(o: Any, when: dt.datetime) -> bool:
+    """True when something already went up on the main account today (for example from Mira in the cloud).
+    When Instagram can't be asked, the daily book carries on as before."""
+    from .cloud import posted_today
+    try:
+        return posted_today(o.env, now=when)
+    except ValueError:
+        return False
+
+
 def choose(o: Any, topic_id: str = "", by: str = "you", when: dt.datetime | None = None) -> str:
     """Make (and, when connected, post) the review and the carousel of one of today's books."""
     when = when or now_ist()
@@ -89,6 +99,10 @@ def choose(o: Any, topic_id: str = "", by: str = "you", when: dt.datetime | None
     topic_id = topic_id or day["picks"][0]
     if topic_id not in day["picks"]:
         raise ValueError("Pick one of today's three books.")
+    if by == "Mira" and _already_posted(o, when):
+        day.update(status="skipped", by=by, problem="Your main account already has a post today.")
+        carousel._save(data_dir, state, SPACE)
+        return "Your main account already has a post today (from Mira in the cloud or from you), so Mira skips the daily book."
     day.update(chosen=topic_id, by=by, status="making")
     carousel._save(data_dir, state, SPACE)
     said, problems = [], []

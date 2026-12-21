@@ -128,5 +128,8 @@
     "youtube": 20,
     "reddit": 10,
     "apify": 3
+  },
+  "stories": {
+    "teaser": true
   }
 }
