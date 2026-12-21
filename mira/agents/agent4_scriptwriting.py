@@ -125,6 +125,10 @@ Fact ids look like C1, C2. A fact marked (prediction) or (opinion) is someone's 
 Exact quotes you may use, only these and word for word: {quotes}
 If the story needs a fact that is not in FACTS, also add "needs_research": [the missing facts]. Otherwise leave it
 out or give an empty list.
+Tell it as a story, not as news. After the trust line, never name a newspaper or website again and never write
+"noted that", "reported that" or "shared that": just say what happened. Open on a person, a moment or a
+surprising contrast, keep each sentence under 15 words, and use the words people use when talking to a friend.
+If FACTS are mostly opinion or analysis, build the story around the most concrete person or event in them.
 {revision}"""
 STORY_STATUS = {"VERIFIED": "verified", "PARTIALLY_VERIFIED": "partially_verified", "UNVERIFIED": "unverified",
                 "DISPUTED": "unverified"}
@@ -132,6 +136,9 @@ REPORTS = re.compile(r"\b(?:news\s+)?(?:reports?\s+(?:say|says|said|suggest)|rep
                      re.I)
 BANNED = re.compile(r"\b(in conclusion|it is worth noting|interestingly|in today'?s world|game[- ]changer|"
                     r"let'?s dive in)\b", re.I)
+NEWS_VOICE = re.compile(r"\b(?:noted|reported|shared|stated|highlighted) that\b|\baccording to\b|"
+                        r"\bstudies have shown\b", re.I)
+LONG_SENTENCE = 18                   # words; longer than this is written to be read, not told
 WEAK_OPENING = re.compile(r"^\s*(hi|hey|hello|welcome|namaste|did you know)\b", re.I)
 GUESS = re.compile(r"\b(maybe|perhaps|think about it|i think|might|may|could|expects?|predicts?|believes?|says?|"
                    r"said|thinks?|hopes?|warns?|according to)\b", re.I)
@@ -144,7 +151,7 @@ def _story_template(text: str) -> str:
     return tpl + STORY_NOTES
 
 
-STORY_PROMPT = Prompt("agent4.story", "1.0", "Write a reel script with the creator's script prompt",
+STORY_PROMPT = Prompt("agent4.story", "1.1", "Write a reel script with the creator's script prompt",
                       _story_template(STORY_FILE.read_text(encoding="utf-8")))
 
 
@@ -232,6 +239,11 @@ def story_qa(story: dict[str, Any], labels: dict[str, dict], quotes: list[str], 
     for line in lines:
         for phrase in BANNED.findall(line["text"]):
             style.append(f"uses the phrase \"{phrase}\"")
+    for n, line in enumerate(lines, 1):
+        if n > 2 and NEWS_VOICE.search(line["text"]):      # line 2 is the trust line: it may name the source
+            style.append(f"line {n} sounds like a news report; just tell what happened")
+        if any(len(x.split()) > LONG_SENTENCE for x in re.split(r"(?<=[.?!])\s+", line["text"])):
+            style.append(f"line {n} has a sentence that is too long to say; split it")
     if len(str(story.get("youtube_title") or "")) > 60:
         style.append("the YouTube title is over 60 characters")
     checks = [

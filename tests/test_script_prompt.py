@@ -71,6 +71,15 @@ def test_story_checks_follow_the_prompt() -> None:
     assert any("missing from fact_map" in s for s in style)
 
 
+def test_news_voice_and_long_sentences_are_sent_back() -> None:
+    body = ["This really happened. A lab shared it in a report.",
+            "The lab reported that the agents kept talking.",
+            "In the past there was a very long debate about whether all of these big new machines would ever really help anyone at work."]
+    _, style, _ = a4.story_qa(_story(body=body), LABELS, [], "EN", 75)
+    assert any("line 3 sounds like a news report" in s for s in style)
+    assert any("line 4 has a sentence that is too long" in s for s in style)
+
+
 def test_accuracy_rules_stop_the_script() -> None:
     target = round(_words(_story()) / 2.5)
     fm = _story()["fact_map"]
