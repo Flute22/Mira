@@ -1,6 +1,8 @@
 """Mira's learning agent: reads your main account's Instagram insights and works out what does best.
+It runs only in Mira on your laptop, and everything it learns stays there (data/learner.json and
+data/LEARNED.md, never sent to GitHub). Mira in the cloud never reads insights.
 
-Once a day it reads, through the official Graph API and IG_ACCESS_TOKEN (needs instagram_manage_insights):
+Once a day, while Mira is open, it reads, through the official Graph API and IG_ACCESS_TOKEN (needs instagram_manage_insights):
   - every recent post and reel: reach, likes, comments, saves, shares, follows, views, and for reels the
     average watch time
   - stories that are still up (Instagram only shows a story's numbers while it is up, so 24 hours)
@@ -15,8 +17,8 @@ It changes slowly, like the posting time: carousel for the first two weeks while
 format; one more check after three months, and it only switches if another format is clearly better (15%+).
 Subject leanings are worked out at most once a week, and only once there are enough posts.
 
-Mira in the cloud can make carousels and single pictures (book reviews). If reels do clearly best, the record
-says so, but the cloud keeps making the best format it can make until faceless reels run in the cloud.
+Mira in the cloud can make carousels and single pictures (book reviews). The cloud doesn't read this file: if
+you want it to follow what was learned, set "cloud": {"post_hour": .., "format": ..} in mira.settings.json.
 
 Nothing here can stop a post: any insights error keeps what Mira already had.
 """
@@ -39,6 +41,7 @@ ENOUGH_DAYS, ENOUGH_POSTS, MIN_PER_FORMAT, HALF_LIFE_DAYS = 14, 10, 3, 14.0
 RECHECK, CLEARLY = dt.timedelta(days=90), 1.15
 LEAN_EVERY, LEAN_MIN_POSTS = dt.timedelta(days=7), 6
 PERMISSION = "instagram_manage_insights"
+STATE_FILE, LEARNED_FILE = "learner.json", "LEARNED.md"        # both in data/, which stays on your laptop
 CATEGORIES = ("AI", "technology", "future", "productivity", "learning", "education", "upskilling", "books")
 
 # Instagram refuses a whole insights request if one metric doesn't fit the media type, so each type asks for
@@ -97,7 +100,7 @@ def collect(env: dict[str, str], seen: dict[str, Any], call: Callable[..., bytes
         granted = {p["permission"] for p in get("me/permissions").get("data", []) if p.get("status") == "granted"}
         if PERMISSION not in granted:
             problem = (f"Your token doesn't have {PERMISSION}, so Mira can't read insights yet. Make a new "
-                       f"IG_ACCESS_TOKEN with {PERMISSION} and update the GitHub Secret.")
+                       f"IG_ACCESS_TOKEN with {PERMISSION} and put it in .env.")
     except (ClassifiedError, ValueError, KeyError, TypeError) as exc:
         log.warning("Couldn't read permissions: %s", exc)
     fields = "id,timestamp,media_type,media_product_type,permalink,caption"
@@ -278,17 +281,17 @@ def summary(seen: dict[str, Any], best_time: dict[str, Any], history: list[dict[
     posts = seen.get("posts", {})
     avg, count = averages(seen, now)
     lines = ["# What Mira learned", "", f"Updated {now.strftime('%d %b %Y, %I:%M %p')} (India time). "
-             "Mira in the cloud writes this file every day from your main account's Instagram insights.", ""]
+             "Mira writes this file on your laptop every day from your main account's Instagram insights. "
+             "It stays on your laptop.", ""]
     if seen.get("problem"):
         lines += [f"**Needs you:** {seen['problem']}", ""]
-    lines += ["## Format", "", f"- **Making now:** {fmt['choice']}. {fmt.get('why', '')}"]
+    lines += ["## Format", "", f"- **Best to make:** {fmt['choice']}. {fmt.get('why', '')}"]
     if fmt.get("locked_at"):
         recheck = dt.date.fromisoformat(fmt["locked_at"]) + RECHECK
         lines.append(f"- Fixed on {fmt['locked_at']}; " + (f"checked again on {fmt['rechecked_at']}." if
                      fmt.get("rechecked_at") else f"one more check on {recheck.isoformat()}."))
     if fmt.get("leader") and fmt["leader"] not in MAKEABLE:
-        lines.append(f"- **Best overall: {fmt['leader']}s.** Mira in the cloud can't make those yet, so it keeps "
-                     "making the best format it can.")
+        lines.append(f"- **Best overall: {fmt['leader']}s.** Mira in the cloud can't make those yet.")
     if avg:
         lines += ["", "| Format | Posts | Average score |", "|---|---|---|"]
         lines += [f"| {f} | {count[f]} | {avg[f]:.0f} |" for f in sorted(avg, key=avg.get, reverse=True)]
@@ -318,4 +321,39 @@ def summary(seen: dict[str, Any], best_time: dict[str, Any], history: list[dict[
         lines += ["", "## Last posts from the cloud", ""]
         lines += [f"- {h['date']}: {h['topic']} ({h.get('format', 'carousel')}, {h.get('category', '')})"
                   + (f" {h['link']}" if h.get("link") else "") for h in reversed(recent)]
+    lines += ["", "## Using this in the cloud", "", "Mira in the cloud doesn't read this file. To have it follow "
+              "what Mira learned, set `\"cloud\": {\"post_hour\": 11, \"format\": \"carousel\"}` in "
+              "mira.settings.json (format: carousel or single) and push it to GitHub."]
     return "\n".join(lines) + "\n"
+
+
+# ------------------------------------------------------------------ on your laptop
+
+def _read(path: Any) -> dict[str, Any]:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def due(o: Any, now: dt.datetime | None = None) -> bool:
+    """Once a day."""
+    return _read(o.settings.data_dir / STATE_FILE).get("collected_on") != _now(now).date().isoformat()
+
+
+def run_local(o: Any, call: Callable[..., bytes] = request, now: dt.datetime | None = None) -> dict[str, Any]:
+    """The daily learning step on your laptop: read insights, update data/learner.json and data/LEARNED.md."""
+    from . import best_time, carousel
+    now = _now(now)
+    data_dir = o.settings.data_dir
+    history = [{"link": p["link"], "topic": p.get("topic", ""), "category": p.get("category", "")}
+               for p in carousel.load(data_dir, "main").get("posts", []) if p.get("link")]
+    cloud_file = data_dir.parent / "cloud" / "cloud.json"          # the cloud's topics, after a git pull
+    history += [h for h in _read(cloud_file).get("history", []) if h.get("link")]
+    seen = update(_read(data_dir / STATE_FILE), env=o.env, history=history, call=call, now=now)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    tmp = data_dir / (STATE_FILE + ".tmp")
+    tmp.write_text(json.dumps(seen, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(data_dir / STATE_FILE)
+    (data_dir / LEARNED_FILE).write_text(summary(seen, best_time.current(o), history, now), encoding="utf-8")
+    return seen
