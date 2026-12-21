@@ -1,0 +1,28 @@
+{
+ "topics": [],
+ "posts": [],
+ "best_time": {
+  "hour": 12,
+  "checked_at": "2026-12-21T11:36:49.849159+05:30",
+  "problem": "Your token doesn't have instagram_manage_insights, so Mira can't read insights. Make a new IG_ACCESS_TOKEN with instagram_manage_insights added. Until then it keeps the current time.",
+  "posts": 11,
+  "locked_at": "2026-12-21",
+  "scores": {
+   "9": 0.0,
+   "10": 0.0052,
+   "11": 0.0,
+   "12": 0.7,
+   "13": 0.0,
+   "14": 0.0,
+   "15": 0.0,
+   "16": 0.0,
+   "17": 0.0,
+   "18": 0.0,
+   "19": 0.0066,
+   "20": 0.0,
+   "21": 0.0,
+   "22": 0.0
+  },
+  "why": "12 PM: posts that went out around 12 PM did best lately (from 11 posts over 566 days, recent ones counting more)."
+ }
+}
