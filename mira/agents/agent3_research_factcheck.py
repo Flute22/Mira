@@ -496,6 +496,10 @@ def _research(db: Database, gateway: ModelGateway, job_id: str, topic: dict[str,
             if key in seen or not key.startswith("https://"):
                 continue
             seen.add(key)
+            if is_redirect_link(key):
+                # a Google News link only points at the story: the search by its headline below finds the
+                # publisher's own page instead, so this is not an unreadable source
+                continue
             text = fetch(key)
             if len(text) < 200:
                 inaccessible.append(key)
@@ -507,7 +511,7 @@ def _research(db: Database, gateway: ModelGateway, job_id: str, topic: dict[str,
             sources.append(src)
 
     take(seeds)
-    if level >= 2 or len(sources) < 2:
+    if level >= 2 or len(sources) < 2 or any(is_redirect_link(str(s.get("url", ""))) for s in seeds):
         for query in dict.fromkeys([*headlines[:2], topic["title_en"]]):
             if len(sources) >= SOURCES_PER_LEVEL[level]:
                 break

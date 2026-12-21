@@ -242,6 +242,126 @@
     .bar button { padding: 6px 12px; }
     .bar .quiet { padding: 6px 4px; }
   }
+
+  /* ===== Mira's clean look: airy white, a soft glow, one big rounded input ===== */
+  :root { --bg:#fcfcfe; --card:#ffffff; --side:#f6f6f9; --line:#ebebf2; --text:#16161d; --muted:#6f6f7d;
+          --hover:#f0f0f5; --accent:#6c5ce7; --accent-t:#fff; --soft:#efedfd; --btn:#16161d; --btnt:#fff;
+          --glow1:rgba(141,118,255,.30); --glow2:rgba(255,145,190,.22); --glow3:rgba(110,200,255,.22);
+          --shadow:0 1px 2px rgba(20,20,40,.04), 0 8px 30px rgba(20,20,40,.06);
+          --serif:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f0f14; --card:#17171e; --side:#13131a; --line:#25252f; --text:#efeff5; --muted:#9a9aab;
+            --hover:#1e1e27; --accent:#9d8cff; --accent-t:#120f24; --soft:#221f3a;
+            --glow1:rgba(141,118,255,.22); --glow2:rgba(255,120,180,.12); --glow3:rgba(90,170,255,.12);
+            --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35); }
+  }
+  body { font-size: 15px; }
+  h1 { font: 650 32px/1.2 var(--serif); letter-spacing: -.02em; }
+  h3, .topic strong, .choices strong { font-family: var(--serif); letter-spacing: -.01em; }
+  .say { font-family: var(--serif); }
+  button, input, textarea, select, a.btn { border-radius: 12px; }
+  button.main, a.btn.main { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .topic, .choices button { border-radius: 18px; }
+  body::before { content: ""; position: fixed; inset: -20vh -10vw auto; height: 90vh; z-index: -1; pointer-events: none;
+                 background: radial-gradient(38vw 30vh at 58% 34%, var(--glow1), transparent 70%),
+                             radial-gradient(30vw 26vh at 44% 42%, var(--glow2), transparent 70%),
+                             radial-gradient(30vw 24vh at 70% 46%, var(--glow3), transparent 70%);
+                 filter: blur(10px); opacity: .9; }
+  .orb { display: inline-block; width: 18px; height: 18px; border-radius: 50%; flex: none;
+         background: radial-gradient(circle at 35% 30%, #fff 0 12%, #b9a9ff 30%, var(--accent) 62%, #ff8fc0 100%);
+         box-shadow: 0 0 14px var(--glow1), 0 0 26px var(--glow2); }
+  .orb.big { width: 46px; height: 46px; box-shadow: 0 0 30px var(--glow1), 0 0 60px var(--glow2), 0 0 90px var(--glow3); }
+  #login h1::before, .brand::before, #spaces h1::before { display: none; }
+  #login, #spaces { position: relative; }
+
+  /* slim sidebar */
+  #app { grid-template-columns: 252px minmax(0, 1fr); }
+  aside { background: color-mix(in srgb, var(--side) 70%, transparent); border-right: 1px solid var(--line);
+          padding: 16px 10px; backdrop-filter: blur(12px); }
+  .brand { display: flex; align-items: center; gap: 10px; font: 650 19px/1.2 var(--serif); padding: 6px 10px 14px; min-height: 0; }
+  .newchat { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 12px; font-weight: 600;
+             background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); margin-bottom: 10px; }
+  .newchat::before { content: "+"; font-size: 19px; line-height: 1; color: var(--accent); font-weight: 500; }
+  .accounts { background: transparent; border: 1px solid var(--line); }
+  .nav { padding: 7px 10px; font-size: 14px; border-radius: 10px; }
+  .nav[aria-current="true"] { background: var(--card); box-shadow: none; }
+  .label { padding: 16px 10px 4px; font-size: 10.5px; }
+  details > summary.label { list-style: none; display: flex; justify-content: space-between; align-items: center;
+                            border-radius: 8px; min-height: 0; }
+  details > summary.label::after { content: "›"; font-size: 15px; transition: transform .15s; }
+  details[open] > summary.label::after { transform: rotate(90deg); }
+  details > summary.label:hover { background: var(--hover); }
+  .foot { border-top: 0; }
+  .foot .nav { font-size: 13.5px; }
+  #openSettings { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; padding-top: 12px; }
+  #openSettings::before { content: "⚙"; margin-right: 2px; }
+  #job { padding-left: 48px; padding-right: 48px; }
+  .steps { padding-left: 48px; padding-right: 48px; }
+  .page, #settings { margin: 0 auto; max-width: 860px; padding: 44px 48px 72px; }
+
+  /* the start page */
+  .hero { min-height: calc(100vh - 40px); display: flex; flex-direction: column; align-items: center; justify-content: center;
+          text-align: center; padding: 40px 24px 60px; max-width: 760px; margin: 0 auto; }
+  .hero h1 { font-size: 40px; margin: 22px 0 8px; }
+  .hero .lead { margin: 0 0 30px; font-size: 16px; }
+  .composer { width: 100%; display: flex; align-items: flex-end; gap: 8px; padding: 10px 10px 10px 12px; background: var(--card);
+              border: 1px solid var(--line); border-radius: 28px; box-shadow: 0 2px 6px rgba(20,20,40,.04), 0 18px 50px rgba(80,60,180,.10);
+              transition: border-color .15s, box-shadow .15s; }
+  .composer:focus-within { border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+                           box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), 0 18px 50px rgba(80,60,180,.14); }
+  .composer textarea { flex: 1; border: 0; background: transparent; box-shadow: none !important; margin: 0; padding: 10px 4px;
+                       resize: none; min-height: 44px; max-height: 180px; font-size: 16px; line-height: 1.5; }
+  .round { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50% !important; flex: none; display: grid;
+           place-items: center; font-size: 20px; line-height: 1; }
+  .round.ghost { border: 0; background: transparent; color: var(--muted); box-shadow: none; }
+  .round.ghost:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+  .round.send { background: var(--text); color: var(--bg); border: 0; }
+  .round.send:hover:not(:disabled) { background: var(--text); filter: brightness(1.2); }
+  .round svg { width: 20px; height: 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .chips button { min-height: 34px; padding: 5px 15px; border-radius: 99px !important; font-size: 13.5px; font-weight: 600;
+                  color: var(--muted); background: color-mix(in srgb, var(--card) 70%, transparent); }
+  .chips button[aria-pressed="true"] { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+                                       background: var(--soft); }
+  .ideas { list-style: none; padding: 0; margin: 30px 0 0; width: 100%; text-align: left; }
+  .ideas li { margin: 0; }
+  .ideas button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 0; border: 0; background: transparent;
+                  box-shadow: none; padding: 10px 12px; font-weight: 400; color: var(--muted); text-align: left; border-radius: 12px; }
+  .ideas button:hover:not(:disabled) { background: color-mix(in srgb, var(--card) 80%, transparent); color: var(--text); }
+  .ideas button::before { content: "↗"; color: color-mix(in srgb, var(--accent) 70%, var(--muted)); font-size: 14px; }
+  .ideas button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .waiting { margin-top: 26px; font-size: 13.5px; }
+  .hint { margin-top: 12px; }
+  .accounts button { white-space: nowrap; font-size: 12.5px; }
+  .waiting button { min-height: 0; padding: 2px 6px; border: 0; background: transparent; box-shadow: none; color: var(--accent); }
+
+  /* talk mode */
+  #call { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          gap: 18px; padding: 24px; text-align: center; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(22px); }
+  #call .orb.big { width: 120px; height: 120px; transition: transform .25s; }
+  #call.listening .orb { animation: breathe 1.6s ease-in-out infinite; }
+  #call.speaking .orb { animation: breathe .55s ease-in-out infinite; }
+  #call.thinking .orb { animation: spin 2.4s linear infinite; }
+  @keyframes breathe { 50% { transform: scale(1.08); } }
+  #callState { font: 600 20px/1.3 var(--serif); }
+  #callLines { max-width: 560px; width: 100%; max-height: 34vh; overflow: auto; display: grid; gap: 8px; }
+  #callLines p { margin: 0; padding: 8px 14px; border-radius: 16px; text-align: left; font-size: 15px; }
+  #callLines .you { justify-self: end; background: var(--soft); }
+  #callLines .mira { justify-self: start; background: var(--card); border: 1px solid var(--line); }
+  #call .row { justify-content: center; }
+  #endCall { background: #e5484d; border-color: #e5484d; color: #fff; }
+  @media (prefers-reduced-motion: reduce) { #call .orb { animation: none !important; } }
+
+  @media (max-width: 760px) {
+    aside { backdrop-filter: none; }
+    .newchat { width: auto; margin: 0; min-height: 36px; }
+    .foot { order: 4; flex-basis: 100%; justify-content: space-between; }
+    .hero { min-height: 70vh; padding-top: 28px; }
+    .hero h1 { font-size: 29px; }
+    .page, #settings { padding: 28px 18px 40px; }
+    #job, .steps { padding-left: 18px; padding-right: 18px; }
+    #openSettings { margin: 0; border: 0; padding-top: 7px; }
+  }
 </style>
 </head>
 <body>
@@ -255,7 +375,8 @@
 </form>
 
 <section id="spaces" hidden>
-  <h1>Mira</h1>
+  <i class="orb big"></i>
+  <h1 style="margin-top:18px">Mira</h1>
   <p class="lead">Where are you working today?</p>
   <div class="choices">
     <button id="pickMain" type="button"><strong>Khushal Sinhmar</strong><span>Your main account: reels, carousels, book reviews and the daily book.</span></button>
@@ -266,7 +387,8 @@
 
 <div id="app" hidden>
   <aside>
-    <button id="home" type="button" class="brand">Mira</button>
+    <button id="home" type="button" class="brand"><i class="orb"></i>Mira</button>
+    <button id="newChat" type="button" class="newchat">New chat</button>
     <div class="accounts" role="group" aria-label="Account">
       <button id="acMain" type="button">Khushal Sinhmar</button>
       <button id="acSoul" type="button">Soulnity</button>
@@ -276,7 +398,7 @@
     <div class="foot">
       <button id="discover" type="button" class="nav">Find new topics</button>
       <button id="own" type="button" class="nav">Make my own topic</button>
-      <button id="openSettings" type="button" class="nav" aria-controls="settings">Search settings</button>
+      <button id="openSettings" type="button" class="nav" aria-controls="settings">Settings</button>
     </div>
   </aside>
   <main>
@@ -297,11 +419,23 @@
       <span class="small muted">Mira reads each one's public feed for new posts to use as topic ideas. Nothing is posted there and no login is needed.</span>
       <ul id="subs" class="subs"></ul>
       <div class="row"><input id="subAdd" placeholder="Name or address, like oneusefulthing.substack.com"><button type="button" id="subAddBtn">Add</button></div>
+      <label for="tags">Instagram hashtags</label>
+      <span class="small muted">One per line, up to 30 (Instagram's weekly limit). Needs the Instagram Public Content Access feature on your Meta app; until then Mira skips it.</span>
+      <textarea id="tags" rows="4"></textarea>
+      <p id="apifyUse" class="small muted"></p>
       <div class="row"><button class="main">Save</button><button type="button" id="closeSettings">Back</button></div>
       <p id="settingsNote" role="status"></p>
     </form>
   </main>
 </div>
+
+<section id="call" hidden aria-live="polite" aria-label="Talking with Mira">
+  <i class="orb big"></i>
+  <div id="callState">Listening…</div>
+  <div id="callLines"></div>
+  <div class="row"><button type="button" id="muteCall">Pause</button><button type="button" id="endCall">End</button></div>
+  <p class="small muted">Your browser turns your speech into text; Mira answers out loud. It asks before starting anything.</p>
+</section>
 
 <dialog id="dialog">
   <form method="dialog">
@@ -738,7 +872,7 @@ async function goScript(wf) {
   if (note) act({ kind: "back", to: "script", id: wf.id, message: note });
 }
 function reeditButtons(wf, current) {
-  const names = { cinema: "Cinematic", black: "Black background", visual: "With visuals", motion: "Motion graphics" };
+  const names = { cinema: "Cinematic", black: "Black background", visual: "With visuals", motion: "Motion graphics", mix: "Mix" };
   return Object.keys(names).map(s => button((current ? "Edit my last recording: " : "Edit again: ") + names[s], async () => {
     if (await sure("Edit your last recording again with " + names[s].toLowerCase() + "? It takes a few minutes.", "Edit it"))
       act({ kind: "reedit", style: s, id: wf.id });
@@ -779,7 +913,8 @@ function uploader(wf) {
     ["cinema", "Cinematic", "Warm light on you, a dimmed room, and pictures that follow your words. Takes longest."],
     ["black", "Black background", "You on clean black, face lit and sharpened, bold captions."],
     ["visual", "With visuals", "Photos of what you say and proof cards on top, you in your room below."],
-    ["motion", "Motion graphics", "Animated headlines, photos and source pop-ups around your video."]]) {
+    ["motion", "Motion graphics", "Animated headlines, photos and source pop-ups around your video."],
+    ["mix", "Mix", "All three in one: a cinematic hook, motion graphics for the facts, visuals in between."]]) {
     const b = el("button", null, "look");
     add(b, el("b", name), el("span", about));
     b.type = "button";
@@ -861,21 +996,192 @@ function topicView(item) {
   return view;
 }
 
+// The start page: one big input. The chip says what to make; the mic starts talk mode.
+const MAKE = { reel: ["Reel", "What's the reel about?", "Type a subject, or send it empty to find today's AI news."],
+               carousel: ["Carousel", "A book: Title by Author", "Type a book, or send it empty for fresh carousel ideas."],
+               review: ["Book review", "A book: Title by Author", "Type a book, or send it empty for fresh book review ideas."],
+               ideas: ["Ideas", "Open your ideas", "Your carousel and book review ideas, and everything made."] };
+let making = "reel", draft = "";
+const ICON = {
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' };
+function iconButton(svg, label, cls, onClick) {
+  const b = el("button", null, "round " + cls);
+  b.type = "button"; b.title = label; b.setAttribute("aria-label", label);
+  b.innerHTML = svg;                       // fixed icons written here, never text from Mira
+  b.addEventListener("click", onClick);
+  return b;
+}
+
 function homeView() {
-  const page = el("article", null, "page");
+  const soul = space === "soulnity";
+  if (soul && making === "reel") making = "carousel";
+  const page = el("section", null, "hero");
+  const box = el("textarea");
+  box.rows = 1; box.value = draft; box.placeholder = MAKE[making][1];
+  box.setAttribute("aria-label", "What should Mira make?");
+  const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, 180) + "px"; };
+  box.addEventListener("input", () => { draft = box.value; grow(); });
+  box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+  const attach = iconButton("+", "Attach your recording", "ghost", attachRecording);
+  attach.textContent = "+";
+  const mic = iconButton(ICON.mic, "Talk to Mira", "ghost", startCall);
+  const go = iconButton(ICON.send, "Send", "send", send);
+  go.disabled = busy && making !== "ideas";
+  async function send() {
+    const text = box.value.trim();
+    if (making === "ideas") { cs[space].tab = "ideas"; return open("cards"); }
+    if (busy) return tell("Mira is still working on something. Wait for it to finish.");
+    if (making === "reel") {
+      if (text) { if (await sure("Start a reel about “" + text + "”? This uses some of today's free limits.", "Start")) { draft = ""; act({ kind: "discover", message: text }); } }
+      else discover();
+      return;
+    }
+    if (text) {
+      try {
+        await call("/api/action", { method: "POST", body: JSON.stringify({ kind: "cards_idea", space, message: text }) });
+        draft = ""; cs[space].tab = "ideas"; cs[space].kind = "all"; open("cards"); load();
+      } catch (err) { tell(err.message); }
+    } else if (await sure("Find new " + (making === "review" ? "book review" : "carousel") + " ideas? This uses some of today's free limits.", "Find ideas")) {
+      cs[space].tab = "ideas"; open("cards");
+      act({ kind: "cards_topics", space, what: making });
+    }
+  }
+  const chips = el("div", null, "chips");
+  chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "What to make");
+  for (const key of Object.keys(MAKE)) {
+    if (soul && key === "reel") continue;
+    const b = el("button", MAKE[key][0]);
+    b.type = "button"; b.setAttribute("aria-pressed", making === key);
+    b.addEventListener("click", () => { making = key; last = ""; draw(); });
+    chips.append(b);
+  }
+  add(page, el("i", null, "orb big"), el("h1", "What should Mira make today?"),
+      el("p", soul ? "Soulnity: carousels and book reviews for the Soulnity account." : "Reels, carousels and book reviews, checked against trusted sources.", "lead"),
+      add(el("div", null, "composer"), attach, box, mic, go), chips, el("p", MAKE[making][2], "hint small muted"));
+  // a few quiet one-line suggestions: the newest ideas, else simple starters
+  const s = data.spaces[space] || { topics: [] };
+  const fresh = s.topics.filter(t => t.for !== "daily").slice(-4).reverse()
+    .map(t => [t.title + (t.kind === "book" && t.by ? " by " + t.by : ""), t.kind === "book" ? (t.for === "review" ? "review" : "carousel") : "carousel"]);
+  const starters = soul ? [["The Power of Now by Eckhart Tolle", "review"], ["Man's Search for Meaning by Viktor Frankl", "carousel"]]
+    : [["The AI tool everyone is talking about this week", "reel"], ["How to use ChatGPT to plan your day", "reel"],
+       ["Atomic Habits by James Clear", "carousel"]];
+  const list = el("ul", null, "ideas");
+  for (const [text, kind] of (fresh.length ? fresh : starters).slice(0, 4)) {
+    const b = add(el("button"), el("span", text));
+    b.type = "button";
+    b.addEventListener("click", () => { draft = text; making = soul && kind === "reel" ? "carousel" : kind; last = ""; draw();
+                                         const t = document.querySelector(".composer textarea"); if (t) t.focus(); });
+    list.append(add(el("li"), b));
+  }
+  page.append(list);
   const waiting = items.filter(i => i.needs).length;
-  add(page, el("h1", "Start something new"),
-      el("p", "Find new topics, or make your own. It takes a few minutes and uses some of today's free limits."
-              + (waiting ? " Earlier work is kept under Needs you in the list." : ""), "lead"),
-      add(el("div", null, "row"), button("Find new topics", discover, "main"), button("Make my own topic", ownTopic)),
-      el("h4", "How it works"));
-  const how = el("ol", null, "muted");
-  for (const text of ["Find new topics", "Pick the one you like", "Check the facts", "Approve the script",
-                      "Record yourself and upload it", "Watch the edited video", "Approve the post", "Review what Mira learned"])
-    how.append(el("li", text));
-  page.append(how);
+  if (!soul && waiting) {
+    const w = add(el("p", null, "waiting muted"), waiting + (waiting === 1 ? " thing waits" : " things wait") + " for you.");
+    w.append(button("Show", () => { needsOpen = true; last = ""; drawList(); document.querySelector("#list details")?.setAttribute("open", ""); }));
+    page.append(w);
+  }
+  setTimeout(grow, 0);
   return page;
 }
+
+// + : your recording goes to the reel that is waiting for it.
+function attachRecording() {
+  const waiting = items.find(i => i.wf && i.wf.state === "RECORDING_PRODUCTION");
+  if (waiting) return open(waiting.key);
+  tell("No reel is waiting for a recording yet. Start a reel; once you approve its script, Mira asks for your video here.");
+}
+
+/* ---------- talk mode: speak, Mira answers out loud. Free: the browser's speech-to-text and edge-tts. ---------- */
+const Hear = window.SpeechRecognition || window.webkitSpeechRecognition;
+const talkState = { on: false, paused: false, rec: null, audio: null, history: [] };
+function callSay(text) { $("callState").textContent = text; }
+function callLine(who, text) {
+  const p = el("p", text, who); $("callLines").append(p); p.scrollIntoView({ block: "end" });
+  talkState.history.push({ who, text }); talkState.history = talkState.history.slice(-12);
+}
+function callMode(mode) { $("call").className = mode; }
+async function startCall() {
+  if (!Hear) return tell("This browser can't listen. Open Mira in Chrome or Edge to talk to it.");
+  talkState.on = true; talkState.paused = false; talkState.history = [];
+  $("callLines").replaceChildren(); $("muteCall").textContent = "Pause";
+  show("call", true);
+  await mira("Hi! I'm listening. What should we make today?");
+}
+function endCall() {
+  talkState.on = false;
+  try { talkState.rec && talkState.rec.abort(); } catch {}
+  if (talkState.audio) { talkState.audio.pause(); talkState.audio = null; }
+  show("call", false); last = ""; draw();
+}
+function listen() {
+  if (!talkState.on || talkState.paused) return;
+  const rec = new Hear();
+  rec.lang = "en-IN"; rec.interimResults = true; rec.maxAlternatives = 1;
+  talkState.rec = rec;
+  let heard = "";
+  callMode("listening"); callSay("Listening…");
+  rec.onresult = e => {
+    heard = [...e.results].map(r => r[0].transcript).join(" ").trim();
+    callSay(heard || "Listening…");
+  };
+  rec.onerror = e => { if (e.error === "not-allowed") { endCall(); tell("Mira needs your microphone. Allow it in the browser, then press the mic again."); } };
+  rec.onend = () => {
+    if (!talkState.on || talkState.paused) return;
+    if (heard) answer(heard); else setTimeout(listen, 250);      // nothing said: keep listening
+  };
+  try { rec.start(); } catch { setTimeout(listen, 500); }
+}
+async function answer(said) {
+  callLine("you", said);
+  callMode("thinking"); callSay("Thinking…");
+  let got;
+  try {
+    got = await call("/api/talk", { method: "POST", body: JSON.stringify({ text: said, history: talkState.history.slice(0, -1) }) });
+  } catch (err) { got = { say: err.message, action: "none" }; }
+  if (!talkState.on) return;
+  await mira(got.say, true);
+  if (got.action && got.action !== "none") await doTalkAction(got.action, got.topic || "");
+  if (talkState.on) listen();
+}
+// Speak Mira's words, then go back to listening (the caller decides).
+async function mira(text, quiet) {
+  callLine("mira", text);
+  callMode("speaking"); callSay("Mira");
+  try {
+    const res = await fetch("/api/speak", { method: "POST", headers: { "X-Mira": "1" }, body: JSON.stringify({ text }) });
+    if (res.ok && talkState.on) {
+      const url = URL.createObjectURL(await res.blob());
+      const audio = new Audio(url); talkState.audio = audio;
+      await new Promise(done => { audio.onended = audio.onerror = done; audio.play().catch(done); });
+      URL.revokeObjectURL(url); talkState.audio = null;
+    }
+  } catch {}
+  if (!quiet && talkState.on) listen();
+}
+// Talk never starts anything by itself: each step asks first, like the buttons.
+async function doTalkAction(action, topic) {
+  const steps = {
+    find_topics: ["Find new reel topics now? This uses some of today's free limits.", () => act({ kind: "discover" })],
+    make_reel: ["Start a reel about “" + topic + "”?", () => act({ kind: "discover", message: topic })],
+    carousel_ideas: ["Find new carousel ideas?", () => { cs[space].tab = "ideas"; selected = "cards"; act({ kind: "cards_topics", space, what: "carousel" }); }],
+    review_ideas: ["Find new book review ideas?", () => { cs[space].tab = "ideas"; selected = "cards"; act({ kind: "cards_topics", space, what: "review" }); }],
+    open_ideas: ["Open your ideas?", () => { cs[space].tab = "ideas"; open("cards"); }],
+    open_needs: ["Show what's waiting for you?", () => { needsOpen = true; const n = items.find(i => i.needs); open(n ? n.key : ""); }],
+  };
+  const step = steps[action];
+  if (!step || (action === "make_reel" && !topic)) return;
+  if (busy && !action.startsWith("open")) return mira("I'm still busy with the last job. Ask me again when it's done.", true);
+  if (await sure(step[0], "Yes")) { step[1](); await mira("Done, it's started. You'll see it on the page.", true); }
+}
+$("endCall").addEventListener("click", endCall);
+$("muteCall").addEventListener("click", () => {
+  talkState.paused = !talkState.paused;
+  $("muteCall").textContent = talkState.paused ? "Resume" : "Pause";
+  if (talkState.paused) { try { talkState.rec && talkState.rec.abort(); } catch {} callMode(""); callSay("Paused"); }
+  else listen();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && talkState.on) endCall(); });
 
 // Two spaces, kept apart: "main" (your account: reels, carousels, book reviews, the daily book) and "soulnity".
 let space = localStorage.getItem("mira.space") || "";
@@ -1122,7 +1428,7 @@ async function load() {
     show("login", false);
     if (!space) { show("app", false); show("spaces", true); return; }      // first, pick a space
     show("app", true);
-    if (space === "soulnity" && selected !== "cards") selected = "cards";
+    if (space === "soulnity" && selected && selected !== "cards") selected = "cards";
     busy = data.job.running;
     showJob(data.job);
     $("discover").disabled = $("own").disabled = busy;
@@ -1183,6 +1489,7 @@ $("acMain").addEventListener("click", () => { if (space !== "main") pickSpace("m
 $("pickMain").addEventListener("click", () => pickSpace("main"));
 $("pickSoul").addEventListener("click", () => pickSpace("soulnity"));
 $("home").addEventListener("click", () => { dismissed = ""; open(""); load(); });
+$("newChat").addEventListener("click", () => { dismissed = ""; draft = ""; making = space === "soulnity" ? "carousel" : "reel"; open(""); load(); });
 $("switch").addEventListener("change", () => open($("switch").value));
 const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
 $("openSettings").addEventListener("click", async () => {
@@ -1197,6 +1504,8 @@ $("openSettings").addEventListener("click", async () => {
       return label;
     }));
     subs = [...(s.substack || [])]; drawSubs();
+    $("tags").value = (s.instagram_hashtags || []).map(t => "#" + t).join("\n");
+    $("apifyUse").textContent = s.apify || "";
     $("settingsNote").textContent = "";
     settingsOpen = true;
     draw();
@@ -1228,7 +1537,8 @@ $("settings").addEventListener("submit", async event => {
   try {
     await call("/api/settings", { method: "POST", body: JSON.stringify({
       search_queries: lines("queries"), ai_terms: lines("terms"),
-      sources: [...$("sources").querySelectorAll("input:checked")].map(box => box.value), substack: subs }) });
+      sources: [...$("sources").querySelectorAll("input:checked")].map(box => box.value), substack: subs,
+      instagram_hashtags: lines("tags").map(t => t.replace(/^#/, "")) }) });
     $("settingsNote").textContent = "Saved. It applies the next time you find topics.";
   } catch (err) { $("settingsNote").textContent = err.message; }
 });

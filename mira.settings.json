@@ -29,7 +29,9 @@
     "india_tech",
     "gdelt",
     "youtube",
-    "substack"
+    "substack",
+    "reddit",
+    "instagram"
   ],
   "search_queries": [
     "AI (breakthrough OR \"first time\" OR \"scientists say\" OR \"could change\") (future OR humans OR science)",
@@ -133,7 +135,11 @@
   "stories": {
     "teaser": true
   },
-  "substack": [],
+  "substack": [
+    "oneusefulthing",
+    "importai",
+    "thealgorithmicbridge"
+  ],
   "cloud": {
     "post_hour": 8,
     "format": "carousel"

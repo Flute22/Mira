@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import best_time, carousel, daily_book, faceless, framing, learner
+from . import best_time, carousel, daily_book, faceless, framing, learner, talk
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -247,11 +247,50 @@ class App:
     def search_settings(self) -> dict[str, Any]:
         profile = load_profile(self.settings_path)
         return {"search_queries": profile["search_queries"], "ai_terms": profile["ai_terms"],
-                "sources": profile["sources"], "all_sources": list(SOURCES), "substack": profile["substack"]}
+                "sources": profile["sources"], "all_sources": list(SOURCES), "substack": profile["substack"],
+                "instagram_hashtags": profile["instagram_hashtags"], "apify": self.apify_usage()}
+
+    def apify_usage(self) -> str:
+        """This month's Apify use, for the settings page. Never fails the page."""
+        from . import apify
+        from .agents.agent1_trend_research import apify_limits
+        try:
+            o = self.make()
+            if not (o.env.get("APIFY_TOKEN") or "").strip():
+                return "Apify isn't set up (no APIFY_TOKEN in .env), so it's never used."
+            runs = o.db.one("SELECT COUNT(*) AS n FROM a1_collector_attempts WHERE provider LIKE '%(Apify%' AND "
+                            "state NOT IN ('SKIPPED', 'PENDING') AND started_at >= strftime('%Y-%m-01T00:00:00Z', "
+                            "'now')")["n"]
+            spent, where = apify.month_spend(o.env, runs, apify_limits(o.profile).max_usd_per_run)
+            state = "paused until next month" if spent >= apify.MONTHLY_CAP_USD else "used only as a last resort"
+            return f"Apify this month: ${spent:.2f} of ${apify.MONTHLY_CAP_USD:.2f} ({where}); {state}."
+        except Exception as exc:  # noqa: BLE001
+            return f"Couldn't check Apify use: {type(exc).__name__}."
 
     def save_settings(self, body: dict[str, Any]) -> None:
         with self.lock:
             save_search_settings(self.settings_path, body)
+
+    # ---- talk mode
+
+    def talk_status(self) -> str:
+        """A few plain lines on where things stand, for Mira's spoken replies. No secrets, no links."""
+        o = self.make()
+        lines = []
+        if self.job["running"]:
+            lines.append(f"Busy right now: {self.job['name']}.")
+        waiting = [a["subject"] for a in o.pending()][:5]
+        lines.append("Waiting for Khushal: " + ("; ".join(waiting) if waiting else "nothing") + ".")
+        for space in carousel.SPACES:
+            s = carousel.load(o.settings.data_dir, space)
+            ideas = [t["title"] for t in s["topics"] if t.get("for") != "daily"][-3:]
+            lines.append(f"{space} space: {len(s['posts'])} posts made; latest ideas: "
+                         + ("; ".join(ideas) if ideas else "none") + ".")
+        return "\n".join(lines)
+
+    def talk(self, body: dict[str, Any]) -> dict[str, str]:
+        history = body.get("history") if isinstance(body.get("history"), list) else []
+        return talk.reply(self.make().gateway, str(body.get("text", "")), history, self.talk_status())
 
     # ---- actions
 
@@ -261,8 +300,11 @@ class App:
         ref, note = str(body.get("id", "")), str(body.get("message", "")).strip()
         who = self.actor
         space = str(body.get("space", ""))
-        if kind in ("cards_topics", "cards_make", "cards_post") and space not in carousel.SPACES:
+        if kind in ("cards_idea", "cards_topics", "cards_make", "cards_post") and space not in carousel.SPACES:
             raise ValueError("Pick a space first.")
+        if kind == "cards_idea":                 # your own book idea, added straight to Ideas (no model call)
+            carousel.add_idea(self.make().settings.data_dir, note, space=space)
+            return True
         if kind == "cards_topics":
             what = "review" if body.get("what") == "review" else "carousel"
             return self.start("Finding topics", lambda o: carousel.topics(o, what, space=space))
@@ -474,6 +516,21 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/settings":
                 self.app.save_settings(self._body())
                 return self._json(200, {"ok": True})
+            if url.path == "/api/talk":
+                try:
+                    return self._json(200, self.app.talk(self._body()))
+                except ValueError:
+                    raise
+                except Exception as exc:  # noqa: BLE001 - a model problem: say it, keep the call going
+                    log.warning("Talk reply failed: %s", exc)
+                    return self._json(503, {"error": "I couldn't think of an answer just now. "
+                                                     + str(exc)[:160]})
+            if url.path == "/api/speak":
+                try:
+                    audio = talk.speak(str(self._body().get("text", "")))
+                except RuntimeError as exc:
+                    return self._json(503, {"error": str(exc)})
+                return self._send(200, audio, "audio/mpeg")
             if url.path == "/api/action":
                 started = self.app.action(self._body())
             elif url.path == "/api/upload":
@@ -493,7 +550,7 @@ class Handler(BaseHTTPRequestHandler):
     def _upload(self, workflow_id: str, name: str, style: str = "black") -> bool:
         """Save your recording (the raw request body), then let Agent 5 edit it."""
         if style not in framing.STYLES:
-            raise ValueError("Pick a video style: black background, with visuals or motion graphics.")
+            raise ValueError("Pick a video style: black background, visuals, motion graphics, cinematic or mix.")
         suffix = Path(name).suffix.lower()
         if suffix not in VIDEO_TYPES:
             raise ValueError("Choose a video file (" + ", ".join(VIDEO_TYPES) + ").")

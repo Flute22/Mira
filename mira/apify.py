@@ -47,6 +47,28 @@ def _token(env: dict[str, Any]) -> str:
     return token
 
 
+MONTHLY_CAP_USD = 4.50          # Apify's free plan gives $5 a month; Mira stops at $4.50
+LIMITS_URL = "https://api.apify.com/v2/users/me/limits"
+_spend: dict[str, Any] = {}
+
+
+def month_spend(env: dict[str, Any], runs: int, per_run: float, call: Any = None) -> tuple[float, str]:
+    """This month's Apify use in dollars, and where the number came from. Apify's own usage API first
+    (cached for 30 minutes); if that can't be read, Mira's own count of runs this month x the per-run cap."""
+    import time
+    if _spend and time.time() - _spend["at"] < 1800:
+        return _spend["usd"], _spend["from"]
+    try:
+        raw = (call or request)(LIMITS_URL, headers={"Authorization": f"Bearer {_token(env)}"}, timeout=20, retries=1)
+        usd = float(json.loads(raw.decode("utf-8"))["data"]["current"]["monthlyUsageUsd"])
+        where = "Apify's usage page"
+    except Exception as exc:  # noqa: BLE001 - fall back to Mira's own count, which over-counts (safe side)
+        log.info("Couldn't read Apify usage, counting runs instead: %s", type(exc).__name__)
+        usd, where = runs * per_run, f"Mira's count ({runs} run{'s' if runs != 1 else ''} this month)"
+    _spend.update(usd=usd, at=time.time(), **{"from": where})
+    return usd, where
+
+
 def run_actor(env: dict[str, Any], actor: str, actor_input: dict[str, Any], limits: ApifyLimits) -> list[dict]:
     """Run one Actor synchronously and return its dataset items (at most `limits.max_items`)."""
     if not re.fullmatch(r"[a-z0-9\-_.]+~[a-z0-9\-_.]+", actor):

@@ -1260,7 +1260,8 @@ class Orchestrator:
                        or self.profile.get("research_mode", "default")}
             got = a1.run(self.db, self.budget, profile, self.env, workflow_id=wf_id,
                          correlation_id=wf["correlation_id"], collectors=self.collectors,
-                         apify_collectors=self.apify_collectors)
+                         apify_collectors=self.apify_collectors,
+                         cache_dir=None if self.collectors is not None else self.settings.data_dir / "cache")
             if got["collection_status"] == "FAILED":       # every source failed: stop here, resume tries again
                 raise ClassifiedError(FailureClass.PERMANENT, "No trend source answered: "
                                       + "; ".join(got["partial_collection_flags"]))

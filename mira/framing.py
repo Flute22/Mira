@@ -25,7 +25,8 @@ W, H, FPS = 1080, 1920, 30
 HALF = H // 2
 VIDEO_DIR = Path(__file__).resolve().parents[1] / "video"
 MODELS = ("face.tflite", "selfie.tflite")
-STYLES = ("black", "visual", "motion", "cinema")
+STYLES = ("black", "visual", "motion", "cinema", "mix")
+HOOK_SECONDS, MIN_PART = (3.0, 6.0), 2.0     # mix: the cinematic hook's length; no part shorter than this
 COLOURS = ("#ffe14d", "#7dff5a", "#5ef2ff", "#ff5a5a")     # the highlighted word, one colour per caption line
 TOPS = {"Caption": 330, "Label": 890, "Proof": 420}         # where each text picture sits on the reel
 FULL_LABEL = 330                     # the word goes above your head when you fill the screen
@@ -202,9 +203,100 @@ def frame_person(src: Path, dst: Path, models: Path, style: str = "black", cues:
         return cinema.render(src, dst, models, cues or [], cards or [])
     if style == "motion":
         return _motion(src, dst, models, cues or [], cards or [])
+    if style == "mix":
+        return _mix(src, dst, models, cues or [], cards or [])
     with tempfile.TemporaryDirectory(prefix="mira_text_") as folder:
         text = draw(Path(folder), plan_text(style, cues or [], cards or []))
         return _frame(src, dst, models, style, text, cards or [])
+
+
+# ------------------------------------------------------------------ mix: all three looks in one video
+
+def mix_parts(cues: list, cards: list[dict], seconds: float) -> list[tuple[float, float, str]]:
+    """Which look each part of the video gets: a cinematic hook, motion graphics where a fact is said
+    (a moment with a checked claim or a proof card), and visuals in between. [(start, end, style)]."""
+    if seconds <= 0:
+        return []
+    low, high = HOOK_SECONDS
+    hook = next((end for _, end, _ in cues if end >= low), min(4.0, seconds))
+    hook = min(max(hook, low), high, seconds)
+    parts: list[list] = [[0.0, hook, "cinema"]]
+    for card in sorted(cards, key=lambda c: c["start"]):
+        a, b = max(card["start"], hook), min(card["end"], seconds)
+        if b <= a:
+            continue
+        style = "motion" if card.get("proof") or card.get("claim_ids") else "visual"
+        if parts[-1][1] < a:                                   # a gap between moments: visuals
+            parts.append([parts[-1][1], a, "visual"])
+        parts.append([a, b, style])
+    if parts[-1][1] < seconds:
+        parts.append([parts[-1][1], seconds, "visual"])
+    merged: list[list] = []
+    for part in parts:
+        if merged and (part[2] == merged[-1][2] or part[1] - part[0] < MIN_PART):
+            merged[-1][1] = part[1]                             # same look, or too short: joins the one before
+        else:
+            merged.append(part)
+    if len(merged) > 1 and merged[-1][1] - merged[-1][0] < MIN_PART:
+        merged[-2][1] = merged.pop()[1]
+    return [(round(a, 3), round(b, 3), s) for a, b, s in merged]
+
+
+def _length(src: Path) -> float:
+    out = subprocess.run([shutil.which("ffprobe") or "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "default=nw=1:nk=1", str(src)], capture_output=True, text=True)
+    try:
+        return float(out.stdout.strip())
+    except ValueError as exc:
+        raise ValueError(f"Can't read the video's length: {src.name}") from exc
+
+
+def _cut(src: Path, dst: Path, start: float, end: float) -> Path:
+    done = subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-y", "-i", str(src), "-ss", f"{start:.3f}",
+                           "-to", f"{end:.3f}", "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
+                           "-c:a", "aac", str(dst)], capture_output=True, text=True)
+    if done.returncode or not dst.is_file():
+        raise ValueError(f"Cutting the video for the mix failed: {done.stderr[-300:]}")
+    return dst
+
+
+def _join(parts: list[Path], spans: list[float], sound: Path, dst: Path) -> Path:
+    """One video from the edited parts, each held to exactly its own length (so nothing drifts), with the
+    original recording's sound under all of it."""
+    cmd = [shutil.which("ffmpeg") or "ffmpeg", "-v", "error", "-y"]
+    for p in parts:
+        cmd += ["-i", str(p)]
+    cmd += ["-i", str(sound)]
+    chains = [f"[{i}:v]fps={FPS},scale={W}:{H},setsar=1,setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop_duration={d:.3f},"
+              f"trim=duration={d:.3f},setpts=PTS-STARTPTS[v{i}]" for i, d in enumerate(spans)]
+    graph = ";".join(chains) + ";" + "".join(f"[v{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=1:a=0[v]"
+    cmd += ["-filter_complex", graph, "-map", "[v]", "-map", f"{len(parts)}:a?", "-t", f"{sum(spans):.3f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", str(dst)]
+    done = subprocess.run(cmd, capture_output=True, text=True)
+    if done.returncode or not dst.is_file():
+        raise ValueError(f"Joining the mixed video failed: {done.stderr[-300:]}")
+    return dst
+
+
+def _within(cues: list, cards: list[dict], a: float, b: float) -> tuple[list, list[dict]]:
+    """The captions and moments of one part, timed from the part's start."""
+    part_cues = [(max(s, a) - a, min(e, b) - a, t) for s, e, t in cues if a <= (s + e) / 2 < b]
+    part_cards = [{**c, "start": max(c["start"], a) - a, "end": min(c["end"], b) - a}
+                  for c in cards if c["end"] > a and c["start"] < b]
+    return part_cues, part_cards
+
+
+def _mix(src: Path, dst: Path, models: Path, cues: list, cards: list[dict]) -> Path:
+    parts = mix_parts(cues, cards, _length(src))
+    with tempfile.TemporaryDirectory(prefix="mira_mix_") as folder:
+        work, done = Path(folder), []
+        for n, (a, b, style) in enumerate(parts):
+            piece = _cut(src, work / f"in{n}.mp4", a, b)
+            part_cues, part_cards = _within(cues, cards, a, b)
+            # the hook's warm film look needs no pictures; motion and visuals use the moments' photos and cards
+            done.append(frame_person(piece, work / f"out{n}.mp4", models, style, part_cues,
+                                     [] if style == "cinema" else part_cards))
+        return _join(done, [b - a for a, b, _ in parts], src, dst)
 
 
 def _frame(src: Path, dst: Path, models: Path, style: str, words: list, shots: list) -> Path:

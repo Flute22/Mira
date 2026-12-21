@@ -11,7 +11,8 @@ from typing import Any
 from .llm import LLMError, Prompt
 from .safety import fence
 
-LOOKS = {"cinema": "Cinematic", "black": "Black background", "visual": "With visuals", "motion": "Motion graphics"}
+LOOKS = {"cinema": "Cinematic", "black": "Black background", "visual": "With visuals", "motion": "Motion graphics",
+         "mix": "Mix (cinematic hook, motion graphics for facts, visuals in between)"}
 
 PLAN = Prompt("video.notes", "1", "turn the creator's notes on a video into an edit", """\
 A creator watched the edited version of their short video and wrote notes on what to change.

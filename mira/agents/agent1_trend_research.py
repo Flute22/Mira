@@ -20,6 +20,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from typing import Any, Callable
 
 from .. import apify, contracts
@@ -74,6 +75,40 @@ class Observation:
     via: str | None = None    # "apify" when Apify fetched it (shown to you as a flag)
 
 
+class _Cache:
+    """Today's results per source (India date), in data/cache/research-YYYY-MM-DD.json. No folder: no cache."""
+
+    def __init__(self, folder: Path | None):
+        ist = utc_now() + timedelta(hours=5, minutes=30)
+        self.path = folder / f"research-{ist.date().isoformat()}.json" if folder else None
+        try:
+            self.data = json.loads(self.path.read_text(encoding="utf-8")) if self.path and self.path.is_file() else {}
+        except (OSError, json.JSONDecodeError):
+            self.data = {}
+
+    def get(self, label: str, hours: float) -> list[Observation] | None:
+        kept = self.data.get(label)
+        if not kept or utc_now() - datetime.fromisoformat(kept["at"]) > timedelta(hours=hours):
+            return None
+        fields = {"provider", "source_type", "title", "url", "summary", "publisher", "published_at", "via"}
+        return [Observation(**{k: v for k, v in o.items() if k in fields}) for o in kept["items"]]   # fresh ids
+
+    def put(self, label: str, got: list[Observation]) -> None:
+        if not self.path:
+            return
+        self.data[label] = {"at": utc_now().isoformat(), "items": [
+            {k: getattr(o, k) for k in ("provider", "source_type", "title", "url", "summary", "publisher",
+                                        "published_at", "via")} for o in got]}
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            for old in self.path.parent.glob("research-*.json"):        # only today's file is kept
+                if old != self.path:
+                    old.unlink(missing_ok=True)
+            self.path.write_text(json.dumps(self.data, ensure_ascii=False), encoding="utf-8")
+        except OSError as exc:
+            log.warning("Couldn't save today's research results: %s", exc)
+
+
 @dataclass(frozen=True)
 class SourceSpec:
     key: str
@@ -94,7 +129,11 @@ REGISTRY: list[SourceSpec] = [
     SourceSpec("youtube", "YouTube Data API", "VIDEO", False, needs_key="YOUTUBE_API_KEY"),
     SourceSpec("reddit", "Reddit search (public RSS)", "SOCIAL", False),
     SourceSpec("substack", "Substack newsletters (public RSS)", "NEWS", False),
+    SourceSpec("instagram", "Instagram hashtags (Graph API)", "SOCIAL", False, needs_key="IG_ACCESS_TOKEN"),
 ]
+IG_HASHTAG_HELP = ("Instagram hashtag search needs the \"Instagram Public Content Access\" feature on your Meta app "
+                   "(Meta App Dashboard > App Review > Permissions and Features) and the instagram_basic permission "
+                   "on IG_ACCESS_TOKEN. Mira skips Instagram until then; nothing else is affected.")
 # Reddit's public feed often refuses Mira's requests, so your settings file leaves it off; Apify can stand in.
 
 
@@ -288,6 +327,44 @@ def fetch_substack(names: list[str], call: Callable[..., bytes] = request) -> li
     return out
 
 
+def fetch_instagram(env: dict[str, Any], hashtags: list[str], call: Callable[..., bytes] = request,
+                    per_tag: int = 10) -> list[Observation]:
+    """Top posts for each hashtag through the official Graph API (ig_hashtag_search, then top_media).
+    Free; Meta allows 30 different hashtags a week, so the list is capped at 30. Needs the Instagram Public
+    Content Access feature: without it this raises one clear PERMISSION error and the source is skipped."""
+    ig, token = (env.get("IG_USER_ID") or "").strip(), (env.get("IG_ACCESS_TOKEN") or "").strip()
+    if not (ig and token and hashtags):
+        return []
+    base = f"https://graph.facebook.com/{env.get('IG_GRAPH_VERSION') or 'v26.0'}"
+    auth = {"Authorization": f"Bearer {token}"}
+
+    def get(path: str, params: dict[str, str]) -> dict[str, Any]:
+        try:
+            return json.loads(call(f"{base}/{path}", params=params, headers=auth, retries=1) or b"{}")
+        except ClassifiedError as exc:
+            text = str(exc)
+            if any(k in text for k in ('"code":10', '"code":200', '"code":190', "permission", "Permission",
+                                        "Public Content", "(#10)", "(#200)")):
+                raise ClassifiedError(FailureClass.PERMISSION, IG_HASHTAG_HELP) from exc
+            raise
+
+    out: list[Observation] = []
+    for tag in hashtags[:30]:
+        found = get("ig_hashtag_search", {"user_id": ig, "q": tag}).get("data") or []
+        if not found:
+            continue
+        media = get(f"{found[0]['id']}/top_media", {"user_id": ig, "limit": str(per_tag),
+                    "fields": "id,caption,permalink,timestamp,like_count,comments_count"}).get("data") or []
+        for m in media:
+            raw = str(m.get("caption") or "")
+            caption, title = clean_text(raw, 600), clean_text(raw.strip().split("\n")[0], 140)
+            link = str(m.get("permalink") or "")
+            if title and link.startswith("https://"):
+                out.append(Observation("instagram", "SOCIAL", title, link, caption, f"#{tag}",
+                                       to_utc(m.get("timestamp"))))
+    return out
+
+
 def fetch_hackernews(queries: list[str], limit: int = 25) -> list[Observation]:
     since = int((utc_now() - timedelta(hours=MAX_AGE_HOURS)).timestamp())
 
@@ -392,6 +469,8 @@ def collectors_for(profile: dict[str, Any], env: dict[str, str | None]) -> dict[
         "reddit": lambda: fetch_reddit("artificial intelligence"),
         "substack": lambda: fetch_substack(list(profile.get("substack") or [])),
     }
+    safe = {k: env.get(k) for k in ("IG_USER_ID", "IG_ACCESS_TOKEN", "IG_GRAPH_VERSION")}
+    funcs["instagram"] = lambda: fetch_instagram(safe, list(profile.get("instagram_hashtags") or []))   # [] without keys
     if env.get("YOUTUBE_API_KEY"):
         key = env["YOUTUBE_API_KEY"]
         funcs["youtube"] = lambda: fetch_youtube(key, region)
@@ -522,7 +601,8 @@ def trend_signals(obs: list[Observation], groups: int, india: str, ref: datetime
 def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[str, str | None], *,
         workflow_id: str, correlation_id: str,
         collectors: dict[str, Callable[[], list[Observation]]] | None = None,
-        apify_collectors: dict[str, Callable[[], list[Observation]]] | None = None) -> dict[str, Any]:
+        apify_collectors: dict[str, Callable[[], list[Observation]]] | None = None,
+        cache_dir: Path | None = None) -> dict[str, Any]:
     """Run one discovery job and return a validated TrendCandidateBatch payload.
 
     research_mode "default": free sources first; Apify fills in for Reddit or YouTube only when that free
@@ -555,8 +635,35 @@ def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[
     flags: list[str] = []
     required_ok, answered = True, 0
 
+    cache = _Cache(cache_dir)
+    apify_runs = db.one("SELECT COUNT(*) AS n FROM a1_collector_attempts WHERE provider LIKE '%(Apify%' "
+                        "AND state NOT IN ('SKIPPED', 'PENDING') AND started_at >= ?",
+                        (utc_now().strftime("%Y-%m-01T00:00:00Z"),))["n"]
+    per_run = apify_limits(profile).max_usd_per_run
+
+    def apify_open() -> str:
+        """"" when Apify may run; otherwise why not (this month's use reached the cap)."""
+        spent, where = apify.month_spend(env, apify_runs, per_run)
+        if spent >= apify.MONTHLY_CAP_USD:
+            return f"paused: this month's Apify use is ${spent:.2f} of ${apify.MONTHLY_CAP_USD:.2f} ({where})"
+        return ""
+
     def attempt(label: str, budget_key: str, fn: Callable[[], list[Observation]]) -> list[Observation] | None:
-        """One collector call, logged as a collector attempt. Returns None when it failed or was skipped."""
+        """One collector call, logged as a collector attempt. Returns None when it failed or was skipped.
+        Results are kept for the day: the same source isn't fetched twice (free feeds: 2 hours)."""
+        nonlocal apify_runs, answered
+        kept = cache.get(label, hours=24 if budget_key in ("apify", "instagram") else 2)
+        if kept is not None:
+            _skip(db, job_id, label, f"used today's results ({len(kept)} items), no new call")
+            answered += 1
+            return kept
+        if budget_key == "apify":
+            why = apify_open()
+            if why:
+                _skip(db, job_id, label, why)
+                flags.append(f"apify: {why}")
+                return None
+            apify_runs += 1
         attempt_id = new_id()
         with db.tx() as con:
             insert(con, "a1_collector_attempts", {"attempt_id": attempt_id, "job_id": job_id,
@@ -588,8 +695,8 @@ def run(db: Database, budget: Budget | None, profile: dict[str, Any], env: dict[
             log.warning("%s failed: %s", label, exc)
             return None
         _finish_attempt(db, attempt_id, "SUCCEEDED", items=len(got))
-        nonlocal answered
         answered += 1
+        cache.put(label, got)
         return got
 
     for spec in REGISTRY:

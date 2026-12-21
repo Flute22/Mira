@@ -210,6 +210,19 @@ def _save(data_dir: Path, state: dict[str, Any], space: str = "soulnity") -> Non
     tmp.replace(folder(data_dir, space) / "state.json")
 
 
+def add_idea(data_dir: Path, text: str, space: str = "soulnity") -> dict[str, Any]:
+    """Your own book idea, typed as "Title by Author", added to Ideas for a carousel or a book review."""
+    m = re.fullmatch(r"\s*[\"“]?(.{2,140}?)[\"”]?\s+by\s+(.{2,80}?)\s*", text or "", re.IGNORECASE)
+    if not m:
+        raise ValueError('Type a book as "Title by Author", like Atomic Habits by James Clear.')
+    idea = {"id": secrets.token_hex(4), "for": "review", "kind": "book", "title": m.group(1).strip(),
+            "by": m.group(2).strip(), "why": "Your own idea.", "url": ""}
+    state = load(data_dir, space)
+    state["topics"].append(idea)
+    _save(data_dir, state, space)
+    return idea
+
+
 def problem(env: dict[str, str], space: str = "soulnity") -> str:
     """Why this space can't post to its own account, or "" when it can."""
     s = _space(space)

@@ -10,9 +10,11 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import re
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any, Callable, Protocol
 
 from .budget import Budget
@@ -20,6 +22,8 @@ from .db import Database, insert
 from .http import HttpError, request
 from .retry import RETRYABLE, ClassifiedError, FailureClass, classify
 from .util import new_id, now, sha256_text
+
+log = logging.getLogger("mira.llm")
 
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
 
@@ -126,9 +130,59 @@ class ModelGateway:
                 insert(con, "orchestrator_prompts", {"prompt_id": prompt.prompt_id, "version": prompt.version,
                        "sha256": prompt.sha256, "purpose": prompt.purpose, "created_at": now()})
 
+    CACHE_HOURS = 24
+    CACHE_MAX_TEMPERATURE = 0.2      # only answers meant to be the same each time (checks); ideas stay fresh
+
+    def _cache_key(self, prompt: Prompt, temperature: float, values: dict[str, Any]) -> str:
+        return sha256_text(json.dumps([prompt.prompt_id, prompt.version, prompt.render(**values), temperature,
+                                       prompt.schema], sort_keys=True, ensure_ascii=False, default=str))
+
+    def _cached(self, key: str) -> Any:
+        try:
+            with self.db.tx() as con:
+                con.execute("CREATE TABLE IF NOT EXISTS orchestrator_model_cache (cache_key TEXT PRIMARY KEY, "
+                            "answer_json TEXT NOT NULL, created_at TEXT NOT NULL)")
+                row = con.execute("SELECT answer_json, created_at FROM orchestrator_model_cache WHERE cache_key = ?",
+                                  (key,)).fetchone()
+        except Exception:  # noqa: BLE001 - a cache problem only means: ask the model
+            return None
+        if not row:
+            return None
+        age = time.time() - datetime.fromisoformat(row[1].replace("Z", "+00:00")).timestamp()
+        return json.loads(row[0]) if age < self.CACHE_HOURS * 3600 else None
+
+    def _keep(self, key: str, raw: Any) -> None:
+        try:
+            with self.db.tx() as con:
+                con.execute("INSERT OR REPLACE INTO orchestrator_model_cache VALUES (?, ?, ?)",
+                            (key, json.dumps(raw, ensure_ascii=False), now()))
+                con.execute("DELETE FROM orchestrator_model_cache WHERE created_at < ?",
+                            (datetime.fromtimestamp(time.time() - self.CACHE_HOURS * 3600, timezone.utc)
+                             .strftime("%Y-%m-%dT%H:%M:%SZ"),))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("Model cache not saved: %s", exc)
+
     def run(self, prompt: Prompt, *, workflow_id: str | None = None, temperature: float = 0.4,
             validate: Callable[[Any], Any] = lambda x: x, **values: Any) -> Any:
+        """Runs a prompt. The same check asked again within a day (same prompt, same words, temperature 0.2
+        or less) is answered from the saved answer: no repeat Gemini call."""
         self.register(prompt)
+        key = self._cache_key(prompt, temperature, values) if temperature <= self.CACHE_MAX_TEMPERATURE else ""
+        if key:
+            saved = self._cached(key)
+            if saved is not None:
+                try:
+                    return validate(saved)
+                except Exception:  # noqa: BLE001 - a saved answer that no longer fits: ask again
+                    pass
+        self._raw = None
+        result = self._run(prompt, workflow_id, temperature, validate, values)
+        if key and self._raw is not None:
+            self._keep(key, self._raw)
+        return result
+
+    def _run(self, prompt: Prompt, workflow_id: str | None, temperature: float,
+             validate: Callable[[Any], Any], values: dict[str, Any]) -> Any:
         model = self.model
         for wait in (*RETRY_WAITS, None):
             try:
@@ -159,6 +213,7 @@ class ModelGateway:
             outcome = "OK"
             result = validate(raw)
             validated = True
+            self._raw = raw
             return result
         except ClassifiedError as exc:
             if outcome == "OK":

@@ -16,7 +16,8 @@ class ConfigError(RuntimeError):
 
 
 SOURCES = ("google_news", "official_blogs", "india_tech", "hackernews", "producthunt", "arxiv", "gdelt", "youtube", "reddit",
-           "substack")
+           "substack", "instagram")
+MAX_HASHTAGS = 30          # Meta allows 30 different hashtags a week per account
 MAX_NEWSLETTERS = 50
 
 
@@ -56,6 +57,8 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "publish_mode": "api",               # api: Mira posts after your yes; manual: Mira gives you a folder to upload
     "sources": list(SOURCES),
     "substack": [],                      # Substack newsletter names; read from name.substack.com/feed
+    # Instagram hashtags searched through the Graph API (needs the Public Content Access feature)
+    "instagram_hashtags": ["artificialintelligence", "aitools", "chatgpt", "futureofwork", "productivitytips"],
     # What Google News is asked for: one search per line.
     "search_queries": [
         '"AI tool" (launch OR launches OR launched OR "new feature")',
@@ -88,7 +91,7 @@ DEFAULT_PROFILE: dict[str, Any] = {
     # Per day. Gemini counts calls; each news source counts discovery runs.
     "daily_limits": {"gemini": 50, "google_news": 10, "official_blogs": 10, "india_tech": 10, "hackernews": 10,
                      "producthunt": 10, "arxiv": 10, "gdelt": 10, "youtube": 20,
-                     "reddit": 10, "substack": 10, "apify": 3},
+                     "reddit": 10, "substack": 10, "instagram": 5, "apify": 3},
 }
 
 
@@ -115,7 +118,7 @@ def _positive_int(profile: dict[str, Any], key: str) -> None:
 def save_search_settings(path: Path, changes: dict[str, Any]) -> dict[str, Any]:
     """Change only the search words and sources in the settings file; refuse anything load_profile rejects."""
     current = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    for key in ("search_queries", "ai_terms", "sources", "substack"):
+    for key in ("search_queries", "ai_terms", "sources", "substack", "instagram_hashtags"):
         if key in changes:
             if not isinstance(changes[key], list):
                 raise ConfigError(f"{key} must be a list.")
@@ -153,6 +156,16 @@ def load_profile(path: Path) -> dict[str, Any]:
     if len(names) > MAX_NEWSLETTERS:
         raise ConfigError(f"Keep it to {MAX_NEWSLETTERS} Substack newsletters or fewer.")
     profile["substack"] = names
+    tags = profile.get("instagram_hashtags")
+    if not isinstance(tags, list):
+        raise ConfigError("instagram_hashtags must be a list.")
+    clean = list(dict.fromkeys(str(t).strip().lstrip("#").lower() for t in tags if str(t).strip()))
+    for t in clean:
+        if not re.fullmatch(r"[a-z0-9_]{1,60}", t):
+            raise ConfigError(f"'#{t[:40]}' isn't a hashtag Instagram can search: letters, numbers and _ only.")
+    if len(clean) > MAX_HASHTAGS:
+        raise ConfigError(f"Keep it to {MAX_HASHTAGS} hashtags or fewer: Instagram allows 30 different ones a week.")
+    profile["instagram_hashtags"] = clean
     region = str(profile["region"]).upper()
     if len(region) != 2 or not region.isalpha():
         raise ConfigError("region must be a 2-letter country code, like IN.")
@@ -195,8 +208,8 @@ def load_profile(path: Path) -> dict[str, Any]:
         raise ConfigError("default_hashtags must be a list, like [\"AI\", \"tech\"].")
     for key in ("reel_seconds", "youtube_seconds", "topics_per_day"):
         _positive_int(profile, key)
-    if profile["video_style"] not in ("black", "visual", "motion", "cinema"):
-        raise ConfigError("video_style must be \"black\", \"visual\", \"motion\" or \"cinema\".")
+    if profile["video_style"] not in ("black", "visual", "motion", "cinema", "mix"):
+        raise ConfigError("video_style must be \"black\", \"visual\", \"motion\", \"cinema\" or \"mix\".")
     fl = profile["faceless"]
     if not isinstance(fl, dict) or set(fl) - {"voice", "rate", "music_volume", "renderer"}:
         raise ConfigError("faceless takes voice, rate, music_volume and renderer.")
