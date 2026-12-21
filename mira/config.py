@@ -88,7 +88,7 @@ DEFAULT_PROFILE: dict[str, Any] = {
     # Per day. Gemini counts calls; each news source counts discovery runs.
     "daily_limits": {"gemini": 50, "google_news": 10, "official_blogs": 10, "india_tech": 10, "hackernews": 10,
                      "producthunt": 10, "arxiv": 10, "gdelt": 10, "youtube": 20,
-                     "reddit": 10, "apify": 3},
+                     "reddit": 10, "apify": 3, "substack": 10},
 }
 
 
