@@ -32,7 +32,6 @@ DEFAULT_PROFILE: dict[str, Any] = {
     "youtube_seconds": 480,
     "video_style": "black",            # black, visual (photos on top, you below) or motion (animated graphics)
     "script_style": "friendly, clear and simple",
-    "script_guide": "",                  # empty: Mira's own guide (mira/guides/script_guide.md); or a path to yours
     "default_hashtags": [],
     "youtube_privacy": "private",
     "platforms": ["instagram"],          # add "youtube" once the channel and its secrets exist
@@ -168,16 +167,6 @@ def load_profile(path: Path) -> dict[str, Any]:
             isinstance(urls, list) and all(isinstance(u, str) and u.startswith("https://") for u in urls)
             for urls in feeds.values()):
         raise ConfigError("feeds must map a source name to a list of https:// addresses.")
-    guide = profile["script_guide"]
-    if not isinstance(guide, str):
-        raise ConfigError("script_guide must be a file path in quotes, or \"\" for Mira's own guide.")
-    if guide.strip():                          # a relative path is read from the folder of the settings file
-        guide_path = Path(guide.strip()).expanduser()
-        if not guide_path.is_absolute():
-            guide_path = path.parent / guide_path
-        if not guide_path.is_file():
-            raise ConfigError(f"script_guide points to {guide_path}, which doesn't exist.")
-        profile["script_guide"] = str(guide_path.resolve())
     if not isinstance(profile["default_hashtags"], list):
         raise ConfigError("default_hashtags must be a list, like [\"AI\", \"tech\"].")
     for key in ("reel_seconds", "youtube_seconds", "topics_per_day"):

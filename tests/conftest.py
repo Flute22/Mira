@@ -187,11 +187,6 @@ class FakeModel:
         if self.script_mode == "clickbait":
             return {"segments": segs, "titles": ["You won't believe this AI"], "hook_options": [],
                     "needs_research": []}
-        if self.script_mode in ("flat", "flat_always"):     # the old news-bulletin style the guide bans
-            segs[0] = {**segs[0], "narration": "Hey guys, in today's video let's dive in. " + hook}
-            segs[2] = {**segs[2], "narration": "That's the news. Stay tuned for more."}
-            if self.script_mode == "flat":                  # fixed on the rewrite
-                self.script_mode = "good"
         return {"narrative_question": "What do farmers actually get?",
                 "hook_options": ["Free AI advice for farmers, in Hindi.", "Your crops, an AI, and your phone.",
                                  "What farmers get from the new AI tools."],

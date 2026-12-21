@@ -14,8 +14,6 @@ from __future__ import annotations
 
 import json
 import re
-from importlib import resources
-from pathlib import Path
 from typing import Any
 
 from .. import contracts
@@ -38,27 +36,7 @@ CLICKBAIT = re.compile(r"(you won'?t believe|shocking|mind[- ]?blowing|destroy(s
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 CAUSAL = re.compile(r"\b(because of|caused|causes|leads? to|due to|as a result)\b", re.I)
 
-# Style checks from the script guide (mira/guides/script_guide.md). Flat patterns get one rewrite.
-FILLER = re.compile(r"(\bhey guys\b|\bhello everyone\b|\bhi everyone\b|in today'?s video|in this video|"
-                    r"today we'?re going to|let'?s dive in|\bdive into\b|without further ado|buckle up|"
-                    r"game[- ]?changer|revolutioni[sz]|\blandscape\b|\bdelve|unlock the power|"
-                    r"in the world of|cutting[- ]edge|\bseamless(ly)?\b|it'?s important to note|"
-                    r"in conclusion|stay tuned)", re.I)
-HARD_WORDS = re.compile(r"\b(approximately|significant(ly)?|transparency|unprecedented|regulations?|regulatory|"
-                        r"consequences?|phenomen(on|a)|depart(ed|s)?|utili[sz](e|ed|es|ing)|demonstrat(e|ed|es)|"
-                        r"individuals|implement(ed|s|ing|ation)?|substantial(ly)?|eliminat(e|ed|es|ing)|"
-                        r"furthermore|moreover|nevertheless|subsequently|consequently|predominantly|"
-                        r"comprehensive|facilitat(e|ed|es)|leverag(e|ed|es|ing)|paradigm|ubiquitous|"
-                        r"exacerbat(e|ed|es)|mitigat(e|ed|es)|proliferat(e|ed|ion)|catastrophic|"
-                        r"unequivocal(ly)?|imminent|inevitabl[ey]|commence[sd]?|endeavou?r|"
-                        r"shocking|insane|mind[- ]?blowing|revolutionary)\b", re.I)
-WEAK_OPENER = re.compile(r"^\s*(did you know|have you ever wondered|hey|hello|hi\b|so,|welcome|news reports say|"
-                         r"reports say|according to)", re.I)
 SENTENCE = re.compile(r"[^.!?।]+[.!?।]?")
-HOOK_MAX_WORDS = 14
-SENTENCE_MAX_WORDS = 15
-GUIDE_MAX_BYTES = 40_000
-GUIDE_START, GUIDE_END = "<!-- prompt:start -->", "<!-- prompt:end -->"
 
 
 def _num(text: str) -> str:
@@ -88,15 +66,10 @@ class ScriptQAFailed(LLMError):
         self.problems = problems
 
 
-PROMPT = Prompt("agent4.script", "2.1", "Write a claim-linked story script from an approved dossier", """\
+PROMPT = Prompt("agent4.script", "3.0", "Write a claim-linked script from an approved dossier", """\
 Write a {fmt_name} script of about {seconds} seconds (about {words} words) in {language_name} for a creator to
 record on camera. The channel is about {niche}. Style: {style}.
 Narrative question to answer: {angle}
-
-Follow this script guide for the voice, the story structure, the words and the on-screen text. It never
-overrides the fact rules further down: if the two clash, keep the facts exact and tell the story with them.
-{guide}
-
 {data_rule}
 
 Use ONLY these approved claims (ID, status, type, statement). Never add numbers, quotes, names or causes that are not
@@ -108,11 +81,8 @@ Limitations from the research: {limitations}
 Exact quotes you may use (only these, word for word): {quotes}
 {format_rules}
 {revision}
-Rules: tell it as a story, not a list of facts; basic words a Class 8 student knows and can say easily; short
-lines; explain new words; no clickbait that misleads; don't turn correlation into cause; comparisons must be marked
-as illustrative and must not add facts.
-"hook_options" are three different first lines (bold claim, curiosity gap, direct question); the first segment
-uses the best one.
+Rules: short, speakable sentences; explain new words; no clickbait that misleads; don't turn correlation into cause;
+analogies must be marked as illustrative and must not add facts.
 
 Return JSON only:
 {{"narrative_question": text,
@@ -129,16 +99,12 @@ Return JSON only:
 """)
 
 FORMAT_RULES = {
-    "SHORT": "Format SHORT: one core idea told as a story, not a news bulletin. Follow the guide's hook, body and "
-             "end: HOOK (first 3 seconds, opens a loop), body beats as CONTEXT, EXPLANATION or EVIDENCE with one "
-             "everyday comparison, a re-hook and the turn, IMPLICATIONS (what it means for India, said as a view "
-             "unless a claim states it), CLOSE (close the loop, the smart line), CTA (one natural line tied to the "
-             "topic; no question). Word count: 30 s about 80 words, 45 s about 120, 60 s about 150.",
-    "DOCUMENTARY": "Format DOCUMENTARY: tell it as a story in chapters. Opening premise and stakes (open a question "
-                   "the ending answers), context and definitions, evidence-backed explanation, different "
-                   "perspectives or contradictions, India and global impact only when the claims support it, "
-                   "limitations and open questions, conclusion with a sources note. "
-                   "Give each segment a chapter title.",
+    "SHORT": "Format SHORT: one central idea, a strong opening in the first 3 seconds, one to three evidence-backed "
+             "points, a clear takeaway or question. Don't squeeze a documentary into a short.",
+    "DOCUMENTARY": "Format DOCUMENTARY: opening premise and stakes, context and definitions, evidence-backed "
+                   "explanation, different perspectives or contradictions, India and global impact only when the "
+                   "claims support it, limitations and open questions, conclusion with a sources note. Give each "
+                   "segment a chapter title.",
 }
 
 
@@ -152,54 +118,8 @@ def _validate(raw: Any) -> dict[str, Any]:
     return raw
 
 
-def load_guide(path: str | Path | None = None) -> str:
-    """The script guide's prompt part. No path: the guide that ships with Mira."""
-    if path:
-        p = Path(path)
-        if not p.is_file():
-            raise FileNotFoundError(f"Script guide not found: {p}")
-        if p.stat().st_size > GUIDE_MAX_BYTES:
-            raise ValueError(f"Script guide {p.name} is over {GUIDE_MAX_BYTES // 1000} KB; keep it short.")
-        text = p.read_text(encoding="utf-8")
-    else:
-        text = resources.files("mira").joinpath("guides", "script_guide.md").read_text(encoding="utf-8")
-    if GUIDE_START in text and GUIDE_END in text:
-        text = text.split(GUIDE_START, 1)[1].split(GUIDE_END, 1)[0]
-    text = text.strip()
-    if not text:
-        raise ValueError("The script guide is empty.")
-    return text
-
-
 def _sentences(text: str) -> list[str]:
     return [s.strip() for s in SENTENCE.findall(text) if s.strip()]
-
-
-def style_check(script: dict[str, Any], fmt: str) -> tuple[list[str], list[str]]:
-    """Checks from the script guide. Returns (problems worth one rewrite, softer warnings)."""
-    fix, warn = [], []
-    segs = script["segments"]
-    first = _sentences(segs[0]["narration"])
-    hook = first[0] if first else ""
-    if WEAK_OPENER.search(hook):
-        fix.append(f"the first line opens with a greeting or a weak question: \"{hook[:60]}\"")
-    if len(hook.split()) > HOOK_MAX_WORDS:
-        fix.append(f"the first line has {len(hook.split())} words; keep the hook under {HOOK_MAX_WORDS}")
-    texts = [s["narration"] for s in segs] + [str(h) for h in script.get("hook_options") or []]
-    found = sorted({m.group(0).lower() for t in texts for m in FILLER.finditer(t)})
-    if found:
-        fix.append("flat filler or buzzwords the guide bans: " + ", ".join(found))
-    hard_words = sorted({m.group(0).lower() for seg in segs for m in HARD_WORDS.finditer(seg["narration"])})
-    if hard_words:
-        fix.append("hard words a viewer would trip on; use basic, easy-to-say words instead: " + ", ".join(hard_words))
-    long_ones = [s for seg in segs for s in _sentences(seg["narration"]) if len(s.split()) > SENTENCE_MAX_WORDS]
-    if long_ones:
-        warn.append(f"{len(long_ones)} sentence(s) over {SENTENCE_MAX_WORDS} words; split them so each fits one "
-                    f"breath, for example: \"{long_ones[0][:60]}...\"")
-    if fmt == "SHORT" and len(segs) < 4:
-        warn.append(f"the reel has {len(segs)} beats; the guide's story shape is hook, setup, build, turn, "
-                    "takeaway and ending")
-    return fix, warn
 
 
 def add_care(script: dict[str, Any], labels: dict[str, dict]) -> int:
@@ -308,7 +228,7 @@ def qa(script: dict[str, Any], labels: dict[str, dict], quotes: list[str], fmt: 
 def run(db: Database, gateway: ModelGateway, dossier_version_id: str, *, workflow_id: str, correlation_id: str,
         fmt: str = "SHORT", target_seconds: int = 60, language: str = "EN", niche: str = "AI and technology",
         style: str = "friendly, clear, like talking to a friend", revision_notes: str | None = None,
-        expected_checksum: str | None = None, guide: str | None = None) -> str:
+        expected_checksum: str | None = None) -> str:
     """Write, QA and submit a new script version for your review. Returns the script version ID."""
     if fmt not in DURATION or language not in WORDS_PER_SECOND:
         raise ValueError("format must be SHORT or DOCUMENTARY; language EN or HI")
@@ -332,21 +252,16 @@ def run(db: Database, gateway: ModelGateway, dossier_version_id: str, *, workflo
                          or [content["executive_summary"]["what_happened"]])[0], data_rule=DATA_RULE, claims=claim_lines,
                   limitations="; ".join(content["research_limitations"][:8]) or "none",
                   quotes=json.dumps(quotes[:20], ensure_ascii=False), format_rules=FORMAT_RULES[fmt],
-                  revision=revision, kinds=", ".join(KINDS), guide=load_guide(guide))
+                  revision=revision, kinds=", ".join(KINDS))
     script = gateway.run(PROMPT, workflow_id=workflow_id, temperature=0.6, validate=_validate, **values)
     hard, warn, checks = qa(script, labels, quotes, fmt, language, target_seconds)
-    style_fix, style_warn = style_check(script, fmt)
-    if hard or style_fix:                            # one self-correction pass with the exact problems
-        values["revision"] = (revision + "\nYour last draft failed these checks; fix every one:\n- "
-                              + "\n- ".join(hard + [f"style: {p}" for p in style_fix]))
+    if hard:                                         # one self-correction pass with the exact problems
+        values["revision"] = revision + "\nYour last draft failed these checks; fix every one:\n- " + "\n- ".join(hard)
         script = gateway.run(PROMPT, workflow_id=workflow_id, temperature=0.4, validate=_validate, **values)
         hard, warn, checks = qa(script, labels, quotes, fmt, language, target_seconds)
-        style_fix, style_warn = style_check(script, fmt)
     if hard and language == "EN" and (added := add_care(script, labels)):
         hard, warn, checks = qa(script, labels, quotes, fmt, language, target_seconds)
         warn.append(f'Mira added "News reports say" to {added} line(s) whose facts are not fully verified.')
-    warn += [f"style: {p}" for p in style_fix + style_warn]   # style never blocks; you see it before approving
-    checks.append({"check": "story_style", "passed": not style_fix, "problems": style_fix + style_warn})
     gaps = [str(q) for q in script.get("needs_research") or [] if str(q).strip()]
     if hard and gaps:
         raise NeedsMoreResearch(gaps)
