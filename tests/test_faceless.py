@@ -255,6 +255,31 @@ def test_pictures_can_still_change_at_the_post_step(world, tmp_path, monkeypatch
 
 
 @needs_ffmpeg
+def test_your_own_voice_replaces_the_ai_voice(world, tmp_path, monkeypatch):
+    wf = _world(world, tmp_path, monkeypatch=monkeypatch)
+    monkeypatch.setattr(faceless, "_heard", lambda path, language: None)
+    mine = tmp_path / "mine.wav"
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                    "sine=frequency=220:duration=40", str(mine)], check=True)
+    world.orch.faceless(wf[:8], actor_id="creator", recording=mine)
+    assert world.state(wf) == "VIDEO_REVIEW"
+    first = world.pending("G4")
+
+    def report(version):
+        return json.loads(world.orch.db.one("SELECT report_json FROM a5_qa_reports WHERE master_version_id = ?",
+                                            (version,))["report_json"])
+
+    got = report(first["version_id"])
+    assert got["passed"] and got["voice_engine"] == "you" and not got["ai_voice"]
+    assert a5.AI_VOICE not in got["synthetic_visual_disclosures"]
+    world.orch.decide(first["approval_id"], "REQUEST_REVISIONS", actor_id="creator", comments="a different start")
+    second = world.pending("G4")
+    assert second["version_id"] != first["version_id"]
+    assert report(second["version_id"])["voice_engine"] == "you"     # new pictures, still your voice
+    assert world.orch.last_recording(wf) == []
+
+
+@needs_ffmpeg
 def test_motion_graphics_render_gets_a_complete_job(world, tmp_path, monkeypatch):
     jobs = []
 

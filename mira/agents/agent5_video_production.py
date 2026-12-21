@@ -518,9 +518,11 @@ def produce_faceless(db: Database, script_version_id: str, out_dir: Path, *, wor
         report = qa(made.video, body, profile, made.voice.seconds)
         stock = [s["visual"] for s in made.scenes if s.get("visual")]
         report.update({"caption_source": "voice timings", "pickups_needed": [], "faceless": True,
-                       "ai_voice": True, "voice_engine": made.voice.engine, "renderer": made.renderer,
+                       "ai_voice": made.voice.engine != "you", "voice_engine": made.voice.engine, "renderer": made.renderer,
                        "stock_credits": sorted({v["source"].title() for v in stock}), "notes": made.notes})
-        report["synthetic_visual_disclosures"] = [AI_VOICE] + report["synthetic_visual_disclosures"]
+        ai = report["ai_voice"]
+        if ai:
+            report["synthetic_visual_disclosures"] = [AI_VOICE] + report["synthetic_visual_disclosures"]
         if not report["passed"]:
             raise VideoError("The faceless video failed QA: " + "; ".join(report["failures"]))
         thumbs = thumbnails(made.video, out_dir, project_id, report["duration"])
@@ -529,12 +531,13 @@ def produce_faceless(db: Database, script_version_id: str, out_dir: Path, *, wor
         report_path = out_dir / f"mira_{project_id[:8]}_qa.json"
         report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
         with db.tx() as con:
-            voice = _generated(con, made.voice.path, "GENERATED_DISCLOSED", None, True, AI_VOICE,
+            voice = _generated(con, made.voice.path, "GENERATED_DISCLOSED" if ai else "CREATOR_OWNED", None, ai,
+                               AI_VOICE if ai else None,
                                {"duration": made.voice.seconds, "engine": made.voice.engine})
             insert(con, "a5_timeline_segments", {
                 "segment_id": new_id(), "project_id": project_id, "position": 0, "source_asset_id": voice,
                 "source_start": 0.0, "source_end": round(made.voice.seconds, 3), "output_start": 0.0,
-                "output_end": round(made.voice.seconds, 3), "reason": FACELESS + " AI voiceover"})
+                "output_end": round(made.voice.seconds, 3), "reason": FACELESS + (" AI voiceover" if ai else " your own voice")})
             for i, shot in enumerate(made.scenes, 1):
                 v = shot.get("visual")
                 if not v or not Path(v["path"]).is_file():

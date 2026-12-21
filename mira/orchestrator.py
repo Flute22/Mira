@@ -826,7 +826,7 @@ class Orchestrator:
 
     # ---- option 2: a faceless video, made from the script with no recording
 
-    def faceless(self, wf_ref: str, *, actor_id: str, note: str = "") -> str:
+    def faceless(self, wf_ref: str, *, actor_id: str, note: str = "", recording: Path | None = None) -> str:
         """Make the video from the approved script alone: AI voice, stock clips, motion graphics and captions."""
         wf = self.find_workflow(wf_ref)
         wf_id = wf["workflow_id"]
@@ -834,22 +834,28 @@ class Orchestrator:
             self.back_to_recording(wf_id, actor_id=actor_id)
         if self._wf(wf_id)["state"] != "RECORDING_PRODUCTION":
             raise OrchestratorError("A faceless video can be made at the recording, video or post step.")
-        problem = None if self.faceless_tools.get("voices") else faceless.voice_problem()
+        problem = None if recording or self.faceless_tools.get("voices") else faceless.voice_problem()
         if problem:
             raise OrchestratorError(problem)
         options = json.loads(self._wf(wf_id)["options_json"] or "{}")
+        script = self._approved_script(wf_id)["version_id"]
+        kept = options.pop("faceless_voice", None) or {}
+        if not recording and note.strip() and kept.get("script") == script and Path(kept["path"]).is_file():
+            recording = Path(kept["path"])          # changing pictures keeps your voice; a new script can't
+        if recording:
+            options["faceless_voice"] = {"path": str(recording), "script": script}
         note = "\n".join(filter(None, [options.get("faceless_note", ""), note.strip()]))[-800:]
         with self.db.tx() as con:
             con.execute("UPDATE orchestrator_workflows SET options_json = ? WHERE workflow_id = ?",
                         (json.dumps({**options, "video_look": "faceless", "faceless_note": note}), wf_id))
-        self._guard(wf_id, "faceless", script_version=self._approved_script(wf_id)["version_id"], note=note)
+        self._guard(wf_id, "faceless", script_version=script, note=note, recording=str(recording or ""))
         return self.next_step(wf_id)
 
-    def _act_faceless(self, wf_id: str, script_version: str, note: str = "") -> str:
+    def _act_faceless(self, wf_id: str, script_version: str, note: str = "", recording: str = "") -> str:
         wf = self._wf(wf_id)
         made = self.db.one("SELECT COUNT(*) AS n FROM a5_edit_projects WHERE script_version_id = ?",
                            (script_version,))["n"]
-        key = f"faceless:{script_version}:{made}:{checksum({'note': note})[:12]}"
+        key = f"faceless:{script_version}:{made}:{checksum({'note': note, 'recording': recording})[:12]}"
         tools = self.faceless_tools
 
         def build(body: dict[str, Any], target: Path) -> Any:
@@ -858,7 +864,8 @@ class Orchestrator:
                 keys={"pixabay": self.settings.pixabay_api_key, "pexels": self.settings.pexels_api_key},
                 data_dir=self.settings.data_dir, topic=wf["subject"], note=note,
                 proofs=lambda ids: pictures.proof(self.db, ids), voices=tools.get("voices"),
-                runner=tools.get("runner"), call=tools.get("call") or faceless.request)
+                runner=tools.get("runner"), call=tools.get("call") or faceless.request,
+                recording=Path(recording) if recording else None)
 
         master = self._task(wf_id, "RECORDING_PRODUCTION", "agent5", key, lambda: a5.produce_faceless(
             self.db, script_version, self.settings.output_dir / wf_id[:8], workflow_id=wf_id,

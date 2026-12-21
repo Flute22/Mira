@@ -876,7 +876,7 @@ async function goRecord(wf) {
     act({ kind: "back", to: "record", id: wf.id });
 }
 async function goPictures(wf) {
-  const note = await askText("Which pictures should change, and to what? Mira makes the faceless video again (AI voice and stock clips) with your note.", "Make it again", "long");
+  const note = await askText("Which pictures should change, and to what? Mira makes the faceless video again (stock clips, and your voice if the last one used it) with your note.", "Make it again", "long");
   if (note) act({ kind: "faceless", id: wf.id, message: note });
 }
 async function goScript(wf) {
@@ -908,6 +908,32 @@ function facelessCard(wf, again) {
       act({ kind: "faceless", id: wf.id });
   }, again ? "" : "main");
   add(box, add(el("div", null, "row"), go));
+  if (wf.own_voice) box.append(voiceUpload(wf));
+  return box;
+}
+
+// Faceless, but with your voice: you read the script aloud, Mira puts the pictures and captions over it.
+function voiceUpload(wf) {
+  const box = el("div"), file = el("input");
+  file.type = "file"; file.accept = "audio/*,video/*";
+  const drop = el("label", "Choose your voice recording", "drop");
+  drop.append(file);
+  const send = button("Make it with my voice", async () => {
+    if (!file.files[0]) return tell("Choose your recording first.");
+    send.disabled = true; send.textContent = "Uploading… keep this page open";
+    uploading = true;
+    try {
+      await call("/api/upload?voice=1&id=" + encodeURIComponent(wf.id) + "&name=" + encodeURIComponent(file.files[0].name),
+                 { method: "POST", body: file.files[0] });
+      file.value = ""; dismissed = "";
+    } catch (err) { await tell(err.message); }
+    uploading = false; last = ""; load();
+  });
+  add(box, el("h4", "Or use your own voice"),
+      el("p", "Read the script aloud into your phone or Windows Sound Recorder, then choose that file.", "muted"));
+  if (wf.brief && wf.state !== "RECORDING_PRODUCTION")
+    box.append(add(el("details"), el("summary", "Show the script to read"), briefView(wf.brief)));
+  add(box, drop, add(el("div", null, "row"), send));
   return box;
 }
 
@@ -1001,6 +1027,8 @@ function topicView(item) {
     add(page, el("h4", "Want to change the video?"), el("p", "Mira makes the whole video again, so it can take over an hour.", "muted"),
         add(el("div", null, "row"), ...(wf.has_recording ? reeditButtons(wf, false) : [button("Change the pictures", () => goPictures(wf))]),
             button("Record again", () => goRecord(wf)), button("Change the script", () => goScript(wf))));
+  if ((wf.state === "PLATFORM_PACKAGING" || wf.state === "PUBLISH_REVIEW") && !wf.problem && wf.own_voice)
+    page.append(voiceUpload(wf));
 
   const row = el("div", null, "row");
   if (wf.state === "PLATFORM_PACKAGING") for (const p of wf.platforms) row.append(button("Write a new " + words(p) + " caption", async () => {
@@ -1119,7 +1147,7 @@ function attachRecording() {
 
 /* ---------- talk mode: speak, Mira answers out loud. Free: the browser's speech-to-text and edge-tts. ---------- */
 const Hear = window.SpeechRecognition || window.webkitSpeechRecognition;
-const talkState = { on: false, paused: false, rec: null, audio: null, history: [] };
+const talkState = { on: false, paused: false, rec: null, audio: null, history: [], mic: null };
 function callSay(text) { $("callState").textContent = text; }
 function callLine(who, text) {
   const p = el("p", text, who); $("callLines").append(p); p.scrollIntoView({ block: "end" });
@@ -1280,7 +1308,9 @@ function listenToVoice(audio) {                            // send her voice thr
   face.ear = ear; face.wave = null;
 }
 async function startCall() {
-  if (!Hear) return tell("This browser can't listen. Open Mira in Chrome or Edge to talk to it.");
+  // Brave has the browser's speech typing but it never works there, so Mira listens on your laptop instead.
+  talkState.local = !Hear || !!navigator.brave;
+  if (talkState.local) hear(new Int16Array(0), false).catch(() => {});     // load the speech model while she says hello
   talkState.on = true; talkState.paused = false; talkState.history = [];
   $("callLines").replaceChildren(); $("muteCall").textContent = "Pause";
   show("call", true);
@@ -1292,11 +1322,13 @@ async function startCall() {
 function endCall() {
   talkState.on = false;
   try { talkState.rec && talkState.rec.abort(); } catch {}
+  closeMic();
   if (talkState.audio) { talkState.audio.pause(); talkState.audio = null; }
   show("call", false); last = ""; draw();
 }
 function listen() {
   if (!talkState.on || talkState.paused) return;
+  if (talkState.local) return listenHere();
   const rec = new Hear();
   rec.lang = "en-IN"; rec.interimResults = true; rec.maxAlternatives = 1;
   talkState.rec = rec;
@@ -1314,6 +1346,7 @@ function listen() {
       "network": "This browser couldn't turn your voice into text. Open Mira in Chrome or Edge (Brave can't do this) and check the internet.",
       "service-not-allowed": "This browser doesn't allow voice typing. Open Mira in Chrome or Edge.",
       "language-not-supported": "This browser can't understand Indian English. Open Mira in Chrome or Edge." }[e.error];
+    if (e.error === "network" || e.error === "service-not-allowed") { talkState.local = true; return; }   // onend retries, on your laptop
     if (why) { endCall(); tell(why); }
   };
   rec.onend = () => {
@@ -1321,6 +1354,72 @@ function listen() {
     if (heard) answer(heard); else setTimeout(listen, 250);      // nothing said: keep listening
   };
   try { rec.start(); } catch { setTimeout(listen, 500); }
+}
+// Listening on your laptop: the microphone's sound goes to Mira, which writes it out while you are still speaking.
+async function hear(sound, final) {
+  return (await call("/api/hear?final=" + (final ? 1 : 0), { method: "POST", body: sound.buffer,
+    headers: { "Content-Type": "application/octet-stream" } })).text;
+}
+function closeMic() {
+  const m = talkState.mic; talkState.mic = null;
+  if (!m) return;
+  m.node.onaudioprocess = null;
+  m.stream.getTracks().forEach(t => t.stop());
+  m.context.close();
+}
+async function openMic() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+  const context = new AudioContext({ sampleRate: 16000 });
+  const node = context.createScriptProcessor(2048, 1, 1);        // 128 ms a piece
+  context.createMediaStreamSource(stream).connect(node);
+  node.connect(context.destination);                             // it writes no output, so nothing is heard
+  return { stream, context, node };
+}
+async function listenHere() {
+  callMode("listening"); callSay("Listening…");
+  try {
+    if (!talkState.mic) talkState.mic = await openMic();
+    await talkState.mic.context.resume();
+  } catch {
+    endCall(); return tell("Mira needs your microphone. Allow it in the browser, then press the mic again.");
+  }
+  const mic = talkState.mic;
+  if (!talkState.on || !mic) return closeMic();
+  let before = [], said = [], quiet = 0, floor = .006, asked = 0, busy = false, done = false, shown = "";
+  const joined = () => {
+    const all = new Int16Array(said.reduce((n, p) => n + p.length, 0));
+    said.reduce((at, p) => (all.set(p, at), at + p.length), 0);
+    return all;
+  };
+  const fail = err => { done = true; mic.node.onaudioprocess = null; endCall(); tell(err.message); };
+  const finish = async () => {
+    done = true; mic.node.onaudioprocess = null;
+    let text = "";
+    try { text = await hear(joined(), true); } catch (err) { return fail(err); }
+    if (!talkState.on || talkState.paused) return;
+    if (text) { callSay(text); answer(text); } else listenHere();
+  };
+  mic.node.onaudioprocess = e => {
+    if (done || !talkState.on || talkState.paused) return;
+    const from = e.inputBuffer.getChannelData(0), piece = new Int16Array(from.length);
+    let power = 0;
+    for (let i = 0; i < from.length; i++) { piece[i] = Math.max(-1, Math.min(1, from[i])) * 32767; power += from[i] * from[i]; }
+    const loud = Math.sqrt(power / from.length), speaking = loud > Math.max(.015, floor * 3);
+    if (!said.length) {                                          // waiting for you to start
+      if (!speaking) { floor = floor * .95 + loud * .05; before = [...before, piece].slice(-3); return; }
+      said = [...before, piece];
+    } else said.push(piece);
+    quiet = speaking ? 0 : quiet + piece.length / 16000;
+    if (quiet > .9 || said.length * piece.length > 16000 * 28) return finish();
+    if (!busy && performance.now() - asked > 250) {              // your words so far
+      busy = true; asked = performance.now();
+      hear(joined(), false).then(text => {
+        if (done || !talkState.on || talkState.paused || !text || text === shown) return;
+        shown = text; callSay(text); $("call").classList.add("hearing");
+        if (performance.now() - face.nodAt > 1600) face.nodAt = performance.now();
+      }).catch(() => {}).finally(() => { busy = false; });
+    }
+  };
 }
 async function answer(said) {
   callLine("you", said);

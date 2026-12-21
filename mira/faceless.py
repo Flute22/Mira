@@ -146,6 +146,18 @@ def voice(text: str, language: str, folder: Path, cfg: dict[str, Any],
     raise FacelessError("No voice worked. " + "; ".join(problems), FailureClass.TRANSIENT)
 
 
+def own_voice(recording: Path, text: str, language: str, folder: Path) -> Voice:
+    """Your own recording of the script (audio, or a video whose sound is used): no AI voice at all."""
+    out = folder / "voice_you.m4a"
+    _run([_tool("ffmpeg"), "-hide_banner", "-y", "-i", str(recording), "-vn", "-ac", "1", "-ar", "48000",
+          "-c:a", "aac", "-b:a", "192k", str(out)], timeout=600)
+    seconds = seconds_of(out)
+    if seconds < 3:
+        raise FacelessError("Your recording is under 3 seconds. Read the whole script and send it again.",
+                            FailureClass.VALIDATION)
+    return Voice(out, _heard(out, language) or estimate(text, seconds), seconds, "you")
+
+
 def _edge(text: str, language: str, cfg: dict[str, Any], folder: Path) -> tuple[Path, list]:
     """Microsoft Edge's free online voices: natural, with the time of every word."""
     import edge_tts
@@ -704,7 +716,7 @@ def render_ffmpeg(scenes: dict[str, Any], audio: Path, dst: Path, work: Path) ->
 def make(body: dict[str, Any], out: Path, *, model: Any, profile: dict[str, Any], keys: dict[str, str | None],
          data_dir: Path, topic: str, note: str = "", proofs: Callable[[list[str]], dict | None] | None = None,
          voices: list | None = None, runner: Callable[[Path], None] | None = None,
-         call: Callable[..., bytes] = request) -> Made:
+         call: Callable[..., bytes] = request, recording: Path | None = None) -> Made:
     """Make the faceless reel from an approved script into `out`."""
     cfg = settings_of(profile)
     text = narration(body)
@@ -713,9 +725,10 @@ def make(body: dict[str, Any], out: Path, *, model: Any, profile: dict[str, Any]
     notes: list[str] = []
     work = Path(tempfile.mkdtemp(prefix="mira_faceless_"))
     try:
-        said = voice(text, language_of(body), work, cfg, voices)
+        said = (own_voice(recording, text, language_of(body), work) if recording
+                else voice(text, language_of(body), work, cfg, voices))
         words = spoken(text, said.words)
-        if said.engine != "edge":
+        if said.engine not in ("edge", "you"):
             notes.append("Used the voice built into Windows (install edge-tts for a more natural voice).")
         shots = moments(body, words, said.seconds)
         for shot, d in zip(shots, direct(model, shots, topic, note)):

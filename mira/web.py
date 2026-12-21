@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import best_time, carousel, daily_book, faceless, framing, learner, talk, top_reels
+from . import best_time, carousel, daily_book, faceless, framing, learner, listen, talk, top_reels
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -38,6 +38,8 @@ MIN_CODE = 6
 MAX_UPLOAD = 2 * 1024 ** 3
 VIDEO_TYPES = {".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/mp4", ".webm": "video/webm",
                ".mkv": "video/x-matroska"}
+VOICE_TYPES = (".mp3", ".m4a", ".wav", ".aac", ".ogg", ".opus", ".flac")
+HEARING = listen.Listener()
 PAGE = Path(__file__).with_name("web_page.html")
 
 
@@ -147,6 +149,11 @@ class App:
     # ---- reading
 
     def state(self) -> dict[str, Any]:
+        # The job is looked at first: a job that says "finished" then has all its results in what is read after it.
+        with self.lock:
+            job = dict(self.job)
+        if job["running"]:
+            job["seconds"] = round(time.monotonic() - self.began)
         o = self.make()
         pending = o.pending()
         flows = []
@@ -157,7 +164,8 @@ class App:
                 item["has_recording"] = bool(o.last_recording(wf["workflow_id"]))
             if wf["state"] in ("RECORDING_PRODUCTION", "VIDEO_REVIEW"):
                 item["faceless"] = self._faceless(o)
-            if wf["state"] == "RECORDING_PRODUCTION":
+            if wf["state"] in ("RECORDING_PRODUCTION", "VIDEO_REVIEW", "PLATFORM_PACKAGING", "PUBLISH_REVIEW"):
+                item["own_voice"] = True
                 brief = o.brief_file(wf["workflow_id"])
                 item["brief"] = brief.read_text(encoding="utf-8") if brief.is_file() else ""
             if wf["state"] == "PUBLISHING":
@@ -171,10 +179,6 @@ class App:
             if wf["state"] == "PLATFORM_PACKAGING":
                 item["platforms"] = o.profile["platforms"]
             flows.append(item)
-        with self.lock:
-            job = dict(self.job)
-        if job["running"]:
-            job["seconds"] = round(time.monotonic() - self.began)
         closed = [{"id": wf["workflow_id"], "subject": wf["subject"]} for wf in o.workflows(True)
                   if o.closed_by_you(wf["workflow_id"])]
         spaces = {name: {**carousel.load(o.settings.data_dir, name), "connected": carousel.connected(o.env, name),
@@ -545,6 +549,12 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/settings":
                 self.app.save_settings(self._body())
                 return self._json(200, {"ok": True})
+            if url.path == "/api/hear":          # talk mode: your voice to words, on this computer
+                sound = self._read(self._length(listen.MAX_BYTES))
+                try:
+                    return self._json(200, {"text": HEARING.hear(sound, parse_qs(url.query).get("final") == ["1"])})
+                except RuntimeError as exc:
+                    return self._json(503, {"error": str(exc)})
             if url.path == "/api/talk":
                 try:
                     return self._json(200, self.app.talk(self._body()))
@@ -566,7 +576,7 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/api/upload":
                 query = parse_qs(url.query)
                 started = self._upload(query.get("id", [""])[0], query.get("name", [""])[0],
-                                       query.get("style", ["black"])[0])
+                                       query.get("style", ["black"])[0], query.get("voice", [""])[0] == "1")
             else:
                 return self._json(404, {"error": "Not found."})
             if not started:
@@ -577,13 +587,14 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError, ConfigError) as exc:
             return self._json(400, {"error": str(exc)[:300]})
 
-    def _upload(self, workflow_id: str, name: str, style: str = "black") -> bool:
+    def _upload(self, workflow_id: str, name: str, style: str = "black", voice: bool = False) -> bool:
         """Save your recording (the raw request body), then let Agent 5 edit it."""
         if style not in framing.STYLES:
             raise ValueError("Pick a video style: black background, visuals, motion graphics, cinematic or mix.")
         suffix = Path(name).suffix.lower()
-        if suffix not in VIDEO_TYPES:
-            raise ValueError("Choose a video file (" + ", ".join(VIDEO_TYPES) + ").")
+        allowed = (*VIDEO_TYPES, *VOICE_TYPES) if voice else tuple(VIDEO_TYPES)
+        if suffix not in allowed:
+            raise ValueError(f"Choose {'an audio' if voice else 'a video'} file (" + ", ".join(allowed) + ").")
         if self.app.job["running"]:
             return False
         length = self._length(MAX_UPLOAD)
@@ -600,6 +611,10 @@ class Handler(BaseHTTPRequestHandler):
         if left:
             path.unlink(missing_ok=True)
             raise ValueError("The upload stopped part way. Try again.")
+        if voice:                          # a faceless video that uses your recording instead of the AI voice
+            who = self.app.actor
+            return self.app.start("Making your faceless video",
+                                  lambda o: o.faceless(workflow_id, actor_id=who, recording=path))
         return self.app.start("Editing your video", lambda o: o.produce(workflow_id, [path], style=style))
 
     def _video(self, approval_id: str, download: bool = False) -> None:
