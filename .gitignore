@@ -35,7 +35,13 @@ data/stock/
 data/music/
 data/carousels/
 
-# Mira in the cloud: only cloud.json, LEARNED.md and carousels-main/state.json are kept in the repo
+# What Mira learns from your insights stays on your laptop, never on GitHub
+data/learner.json
+data/LEARNED.md
+LEARNED.md
+**/LEARNED.md
+learner.json
+# Mira in the cloud: only cloud/cloud.json (topics and links) and cloud/carousels-main/state.json are kept
 cloud/*.sqlite3*
 cloud/backups/
 cloud/carousels-main/*/

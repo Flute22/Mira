@@ -201,14 +201,21 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
         print(orch.recheck(args.workflow))
     elif cmd == "cloud-daily":
         from . import cloud
-        if args.post:
-            print(cloud.post(orch))
-        else:
-            due, why = cloud.plan(orch, force=args.force)
-            print(why)
-            if args.output:
-                with args.output.open("a", encoding="utf-8") as f:
-                    f.write(f"post={'true' if due else 'false'}\n")
+        from .safety import redact
+        try:
+            if args.post:
+                print(redact(cloud.post(orch), orch.env))
+                due = False
+            else:
+                due, why = cloud.plan(orch, force=args.force)
+                print(redact(why, orch.env))
+        except Exception as exc:  # noqa: BLE001 - the message is cleaned before anything is printed
+            raise CloudFailed(redact(str(exc), orch.env)) from None
+        finally:
+            cloud.scrub(orch)
+        if args.output and not args.post:
+            with args.output.open("a", encoding="utf-8") as f:
+                f.write(f"post={'true' if due else 'false'}\n")
     elif cmd == "backup":
         print(f"Saved: {orch.backup()}")
     elif cmd == "restore-check":
@@ -216,10 +223,19 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
         print("The latest backup restores fine." if report.get("ok") else f"Backup check failed: {report}")
 
 
+class _Redact(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        from .safety import redact
+        record.msg, record.args = redact(record.getMessage(), dict(os.environ)), None
+        return True
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING,
                         format="%(levelname)s %(name)s: %(message)s")
+    for handler in logging.getLogger().handlers:      # no key or token ever reaches a log, even in an error
+        handler.addFilter(_Redact())
     try:
         run(args, Orchestrator(load_settings()))
     except Blocked as exc:
