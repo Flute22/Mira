@@ -93,6 +93,7 @@ REGISTRY: list[SourceSpec] = [
     SourceSpec("gdelt", "GDELT DOC 2.0", "NEWS", False),
     SourceSpec("youtube", "YouTube Data API", "VIDEO", False, needs_key="YOUTUBE_API_KEY"),
     SourceSpec("reddit", "Reddit search (public RSS)", "SOCIAL", False),
+    SourceSpec("substack", "Substack newsletters (public RSS)", "NEWS", False),
 ]
 # Reddit's public feed often refuses Mira's requests, so your settings file leaves it off; Apify can stand in.
 
@@ -215,15 +216,16 @@ def fetch_openalex(query: str, limit: int = 20) -> list[Observation]:
     return out
 
 
-def _fresh(published: str | None) -> bool:
+def _fresh(published: str | None, max_hours: int = MAX_AGE_HOURS) -> bool:
     """Dated within the last few days, and not more than a day ahead (a wrong date)."""
     if not published:
         return False
     age = utc_now() - datetime.fromisoformat(published.replace("Z", "+00:00"))
-    return timedelta(hours=-24) <= age <= timedelta(hours=MAX_AGE_HOURS)
+    return timedelta(hours=-24) <= age <= timedelta(hours=max_hours)
 
 
-def parse_feed(data: bytes, provider: str, source_type: str, publisher: str, limit: int = 10) -> list[Observation]:
+def parse_feed(data: bytes, provider: str, source_type: str, publisher: str, limit: int = 10,
+               max_hours: int = MAX_AGE_HOURS) -> list[Observation]:
     """Newest fresh items of an RSS or Atom feed."""
     root = ET.fromstring(data.lstrip())
     out = []
@@ -240,7 +242,7 @@ def parse_feed(data: bytes, provider: str, source_type: str, publisher: str, lim
             link = node.findtext("link") or ""
             summary, date = node.findtext("description"), node.findtext("pubDate")
         link, published = link.strip().replace("http://", "https://", 1), to_utc(date)
-        if title and link.startswith("https://") and _fresh(published):
+        if title and link.startswith("https://") and _fresh(published, max_hours):
             out.append(Observation(provider, source_type, title, link, clean_text(summary), publisher, published))
     out.sort(key=lambda o: o.published_at or "", reverse=True)
     return out[:limit]
@@ -265,6 +267,25 @@ def _each(provider: str, inputs: list[str], one: Callable[[str], list[Observatio
 
 def fetch_feeds(provider: str, source_type: str, urls: list[str]) -> list[Observation]:
     return _each(provider, urls, lambda url: parse_feed(request(url), provider, source_type, publisher_domain(url)))
+
+
+SUBSTACK_MAX_HOURS = 7 * 24      # newsletters come out weekly, so a week counts as new
+
+
+def fetch_substack(names: list[str], call: Callable[..., bytes] = request) -> list[Observation]:
+    """New posts from each newsletter's public feed (name.substack.com/feed): read only, no login.
+    A bad or missing feed is skipped and logged; it never stops the others or the search."""
+    out: list[Observation] = []
+    for i, name in enumerate(names):
+        if i:
+            time.sleep(1.0)
+        url = f"https://{name}.substack.com/feed"
+        try:
+            out.extend(parse_feed(call(url, retries=1), "substack", "NEWS", f"{name}.substack.com", limit=5,
+                                  max_hours=SUBSTACK_MAX_HOURS))
+        except Exception as exc:  # noqa: BLE001 - a bad feed never blocks anything
+            log.warning("substack: %s failed: %s", name, str(exc)[:200])
+    return out
 
 
 def fetch_hackernews(queries: list[str], limit: int = 25) -> list[Observation]:
@@ -369,6 +390,7 @@ def collectors_for(profile: dict[str, Any], env: dict[str, str | None]) -> dict[
         "arxiv": lambda: fetch_arxiv(),
         "gdelt": lambda: fetch_gdelt(profile["gdelt_query"]),
         "reddit": lambda: fetch_reddit("artificial intelligence"),
+        "substack": lambda: fetch_substack(list(profile.get("substack") or [])),
     }
     if env.get("YOUTUBE_API_KEY"):
         key = env["YOUTUBE_API_KEY"]

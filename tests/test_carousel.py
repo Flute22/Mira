@@ -57,7 +57,7 @@ def test_pick_a_topic_and_the_rest_happens(tmp_path: Path) -> None:
     assert carousel.load(tmp_path)["posts"][-1]["slides"] == 1
 
     o.env = {k: "1" for k in carousel.KEYS} | {"IG_USER_ID": "main"}
-    assert carousel.post(o, post["id"], send=lambda *a: "https://instagram.com/p/x") == "Posted to Instagram."
+    assert carousel.post(o, post["id"], send=lambda *a, **k: "https://instagram.com/p/x") == "Posted to the Soulnity account."
     assert carousel.load(tmp_path)["posts"][0]["status"] == "posted"
 
 
@@ -168,37 +168,129 @@ def test_nothing_is_made_without_a_source_to_check_against(tmp_path: Path) -> No
     assert carousel.load(tmp_path)["posts"] == []
 
 
-def test_main_account_only_when_you_choose_it(tmp_path: Path) -> None:
+def test_each_space_posts_only_to_its_own_account(tmp_path: Path) -> None:
     sent: list[str] = []
+    drawn: list[list[dict[str, Any]]] = []
 
-    def send(files: list[Path], caption: str, env: dict[str, str], account: str = carousel.ACCOUNT) -> str:
-        sent.append(account)
-        return "https://instagram.com/p/" + account
+    def send(files: list[Path], caption: str, env: dict[str, str], space: str = "soulnity") -> str:
+        sent.append(space)
+        assert "soulnity" not in caption.lower() or space == "soulnity"
+        return "https://instagram.com/p/" + space
+
+    def painter(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None:
+        drawn.append(slides)
+        _painter(slides, out, design)
 
     wiki = "Deep Work is a book by Cal Newport. " * 30
-    env = {"IG_USER_ID": "main", "IG_USER_ID_2": "soul", "IG_ACCESS_TOKEN": "t", "FB_PAGE_ID": "page"}
+    env = {"IG_USER_ID": "main", "IG_USER_ID_2": "soul", "IG_ACCESS_TOKEN": "t", "FB_PAGE_ID": "page",
+           "MAIN_HANDLE": "@me", "SOULNITY_HANDLE": "@soul"}
     o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key=""), env=env, gateway=Gateway(),
                         fetch=lambda url: wiki)
-    carousel.topics(o, "carousel", articles=lambda: [])
-    book = carousel.load(tmp_path)["topics"][0]
+    for space in ("main", "soulnity"):
+        carousel.topics(o, "carousel", articles=lambda: [], space=space)
     real = carousel.publish
     carousel.publish = send                     # type: ignore[assignment]
     try:
-        carousel.make(o, book["id"], painter=_painter)                   # Soulnity only, by default
-        assert sent == ["IG_USER_ID_2"]
-        carousel.make(o, book["id"], painter=_painter, also_main=True)   # both, when you choose it
-        assert sent == ["IG_USER_ID_2", "IG_USER_ID_2", "IG_USER_ID"]
-        first = carousel.load(tmp_path)["posts"][0]
-        assert carousel.post(o, first["id"], to="main") == "Posted to your main account too."
-        post = carousel.load(tmp_path)["posts"][0]
-        assert (post["status"], post["main_status"]) == ("posted", "posted")
+        main_book = carousel.load(tmp_path, "main")["topics"][0]
+        said = carousel.make(o, main_book["id"], painter=painter, space="main")       # Make only makes
+        assert sent == [] and "not posted yet" in said
+        assert carousel.load(tmp_path, "main")["posts"][0]["status"] == "ready"
+        carousel.post(o, carousel.load(tmp_path, "main")["posts"][0]["id"], space="main")   # its own button
+        soul_book = carousel.load(tmp_path, "soulnity")["topics"][0]
+        carousel.make(o, soul_book["id"], painter=painter, space="soulnity")
     finally:
         carousel.publish = real                 # type: ignore[assignment]
-    o.env = {k: v for k, v in env.items() if k != "IG_USER_ID"}
-    assert "IG_USER_ID" in carousel.main_problem(o.env)
-    try:
-        carousel.publish([tmp_path / "x.jpg"], "hi", o.env, call=lambda *a, **k: b"{}", account=carousel.MAIN)
-    except ValueError as exc:
-        assert "IG_USER_ID" in str(exc)
-    else:
-        raise AssertionError("posted without the main account's ID")
+    assert sent == ["main", "soulnity"]
+    assert (drawn[0][0]["brand"], drawn[0][0]["handle"]) == ("", "@me")             # no Soulnity mark on main
+    assert (drawn[1][0]["brand"], drawn[1][0]["handle"]) == ("SOULNITY", "@soul")
+    main, soul = carousel.load(tmp_path, "main"), carousel.load(tmp_path, "soulnity")
+    assert len(main["posts"]) == len(soul["posts"]) == 1                             # separate lists
+    assert carousel.slide_path(tmp_path, main["posts"][0]["id"], 1, "main")
+    assert not carousel.slide_path(tmp_path, main["posts"][0]["id"], 1, "soulnity")
+
+    for space, missing in (("main", "IG_USER_ID"), ("soulnity", "IG_USER_ID_2")):   # a missing ID stops it
+        bare = {k: v for k, v in env.items() if k != missing}
+        assert missing in carousel.problem(bare, space)
+        try:
+            carousel.publish([tmp_path / "x.jpg"], "hi", bare, call=lambda *a, **k: b"{}", space=space)
+        except ValueError as exc:
+            assert missing in str(exc)
+        else:
+            raise AssertionError("posted without the account's ID")
+    same = {**env, "IG_USER_ID_2": "main"}
+    assert "same as" in carousel.problem(same, "main") and "same as" in carousel.problem(same, "soulnity")
+
+
+def test_main_space_finds_its_own_page(tmp_path: Path) -> None:
+    calls: list[str] = []
+
+    def call(url: str, **kw: Any) -> bytes:
+        calls.append(url.split("/", 4)[-1].split("?")[0])
+        if "me/accounts" in url:
+            return json.dumps({"data": [{"id": "soulpage", "access_token": "x", "instagram_business_account": {"id": "soul"}},
+                                        {"id": "mainpage", "access_token": "m", "instagram_business_account": {"id": "main"}}]}).encode()
+        return json.dumps({"id": "1", "images": [{"source": "https://cdn/x.jpg"}], "status_code": "FINISHED",
+                           "permalink": "https://instagram.com/p/y"}).encode()
+
+    f = tmp_path / "01.jpg"
+    f.write_bytes(b"jpg")
+    env = {"IG_USER_ID": "main", "IG_USER_ID_2": "soul", "IG_ACCESS_TOKEN": "t", "FB_PAGE_ID": "soulpage"}
+    carousel.publish([f], "hi", env, call=call, space="main")
+    assert "mainpage/photos" in calls and "soulpage/photos" not in calls and "main/media" in calls
+
+
+def test_book_carousels_put_the_cover_on_the_first_slide(tmp_path: Path) -> None:
+    drawn: list[list[dict[str, Any]]] = []
+
+    def painter(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None:
+        drawn.append(slides)
+        _painter(slides, out, design)
+
+    wiki = "Deep Work is a book by Cal Newport. " * 30
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key=""), env={}, gateway=Gateway(),
+                        fetch=lambda url: wiki)
+    carousel.topics(o, "carousel", articles=lambda: [{"title": "Sleep", "url": "https://www.example.com/a"}])
+    article, book = carousel.load(tmp_path)["topics"]
+    carousel.make(o, book["id"], painter=painter, facts=lambda *a: {"cover": "data:image/jpeg;base64,eA==", "rating": ""})
+    carousel.make(o, book["id"], painter=painter, facts=lambda *a: {"cover": "", "rating": ""})       # no cover found
+
+    def broken(*a: Any) -> dict[str, str]:
+        raise OSError("Open Library is down")
+
+    carousel.make(o, book["id"], painter=painter, facts=broken)                                       # still made
+    carousel.make(o, article["id"], painter=painter, facts=lambda *a: {"cover": "x", "rating": ""})
+    assert [d[0]["cover"] for d in drawn] == ["data:image/jpeg;base64,eA==", "", "", ""]
+    assert all(not s.get("cover") for d in drawn for s in d[1:])                                      # first slide only
+
+
+def test_fact_check_reads_other_answer_shapes_and_says_why_it_failed() -> None:
+    class Checker:
+        def __init__(self, *answers: Any) -> None:
+            self.answers, self.asked = list(answers), []
+
+        def run(self, prompt: Any, **values: Any) -> Any:
+            self.asked.append(values["lines"])
+            return values["validate"](self.answers.pop(0))
+
+    lines = ["one", "two", "three"]
+    shapes = [
+        {"checks": [{"n": 1, "ok": True}, {"n": 2, "ok": False}, {"n": 3, "ok": True}]},
+        [{"n": "1", "ok": "true"}, {"n": "2", "ok": "no"}, {"n": "3:", "ok": True}],          # a bare list
+        {"results": [{"line": 1, "supported": True}, {"line": 2, "pass": False}, {"line": 3, "ok": True}]},
+    ]
+    for answer in shapes:
+        o = SimpleNamespace(gateway=Checker(answer))
+        assert carousel.check(o, "source", lines) == [True, False, True]
+
+    o = SimpleNamespace(gateway=Checker({"checks": [{"n": 1, "ok": True}]}, {"checks": [{"n": 1, "ok": True}]}))
+    assert carousel.check(o, "source", lines) == [True, True, False]        # skipped lines asked again once
+    assert o.gateway.asked[1] == "1: two\n2: three"
+
+    for bad in ({"verdict": "fine"}, "all good", {"checks": []}):
+        o = SimpleNamespace(gateway=Checker(bad))
+        try:
+            carousel.check(o, "source", lines)
+        except ValueError as exc:
+            assert "couldn't finish checking the facts" in str(exc) and "Nothing was made" in str(exc)
+        else:
+            raise AssertionError("an unreadable check passed")
