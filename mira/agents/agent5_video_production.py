@@ -6,7 +6,8 @@ never changed) -> transcription (Whisper if installed, otherwise your script) ->
 scene matching and pickup list -> edit plan (every timeline segment traced to a
 source clip) -> pause cuts and loudness -> platform size and captions ->
 render -> QA (black frames, frozen frames, silence, loudness, duration, aspect)
--> master version for your review (gate G4). Only the approved master version
+-> master version for your review (gate G4). produce_faceless() makes the master from the script alone
+(AI voice and stock footage, see mira/faceless.py) and then goes through the same QA and review. Only the approved master version
 can go to Agent 6. FFmpeg is free: https://ffmpeg.org/download.html
 """
 
@@ -445,6 +446,134 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
         return master_version_id
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+# ------------------------------------------------------------------ faceless: no recording at all
+
+FACELESS = "faceless:"          # timeline reasons of a faceless edit start with this
+AI_VOICE = "AI-generated voiceover (free text-to-speech)"
+
+
+def is_faceless(db: Database, project_id: str) -> bool:
+    return bool(db.one("SELECT 1 FROM a5_timeline_segments WHERE project_id = ? AND reason LIKE ? LIMIT 1",
+                       (project_id, FACELESS + "%")))
+
+
+def _generated(con, path: Path, rights: str, attribution: str | None, synthetic: bool, disclosure: str | None,
+               meta: dict[str, Any]) -> str:
+    digest = file_sha256(path)
+    row = con.execute("SELECT asset_id FROM a5_assets WHERE checksum = ? AND kind = 'ORIGINAL'", (digest,)).fetchone()
+    if row:                                        # the same stock clip in two videos: one asset
+        return row[0]
+    asset_id = new_id()
+    insert(con, "a5_assets", {"asset_id": asset_id, "kind": "ORIGINAL", "path": str(path), "checksum": digest,
+                              "parent_asset_id": None, "generated": int(synthetic), "metadata_json": json.dumps(meta),
+                              "created_at": now()})
+    insert(con, "a5_asset_rights", {"asset_id": asset_id, "rights_basis": rights, "attribution": attribution,
+                                    "synthetic": int(synthetic), "disclosure": disclosure})
+    return asset_id
+
+
+def produce_faceless(db: Database, script_version_id: str, out_dir: Path, *, workflow_id: str, correlation_id: str,
+                     maker: Callable[[dict[str, Any], Path], Any]) -> str:
+    """Make a master video from the approved script alone: AI voice, stock clips, motion graphics, captions.
+    `maker(body, target)` builds the video (see mira/faceless.py). Returns the master version ID."""
+    _, body = _approved_script(db, script_version_id)
+    profile = PROFILES[body["format"]]
+    project_id = new_id()
+    with db.tx() as con:
+        insert(con, "a5_edit_projects", {"project_id": project_id, "workflow_id": workflow_id,
+                                         "script_version_id": script_version_id, "state": "QUEUED",
+                                         "profile": body["format"], "created_at": now(), "updated_at": now()})
+    try:
+        for state in ("ASSET_INGESTION", "ASSET_VALIDATION", "TRANSCRIPTION", "EDIT_PLANNING", "ROUGH_CUT",
+                      "FINAL_EDIT"):
+            _step(db, project_id, state, correlation_id, "faceless video")
+        out_dir = Path(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        if shutil.disk_usage(out_dir).free < 2 * 1024 ** 3:
+            raise VideoError("Not enough free disk space for the video; free 2 GB and try again.",
+                             FailureClass.QUOTA_EXHAUSTED)
+        _step(db, project_id, "RENDERING", correlation_id)
+        target = out_dir / f"mira_{project_id[:8]}_faceless.mp4"
+        render_id = new_id()
+        with db.tx() as con:
+            insert(con, "a5_render_jobs", {"render_id": render_id, "project_id": project_id, "attempt_no": 1,
+                                           "state": "RUNNING", "started_at": now()})
+        try:
+            made = maker(body, target)
+            meta = probe(made.video)
+        except Exception as exc:
+            with db.tx() as con:
+                con.execute("UPDATE a5_render_jobs SET state = 'FAILED', error = ?, finished_at = ? WHERE render_id = ?",
+                            (str(exc)[:1000], now(), render_id))
+            if isinstance(exc, ClassifiedError):
+                raise
+            raise VideoError(f"Making the faceless video failed: {exc}") from exc
+        with db.tx() as con:
+            con.execute("UPDATE a5_render_jobs SET state = 'SUCCEEDED', finished_at = ? WHERE render_id = ?",
+                        (now(), render_id))
+
+        _step(db, project_id, "QA", correlation_id)
+        report = qa(made.video, body, profile, made.voice.seconds)
+        stock = [s["visual"] for s in made.scenes if s.get("visual")]
+        report.update({"caption_source": "voice timings", "pickups_needed": [], "faceless": True,
+                       "ai_voice": True, "voice_engine": made.voice.engine, "renderer": made.renderer,
+                       "stock_credits": sorted({v["source"].title() for v in stock}), "notes": made.notes})
+        report["synthetic_visual_disclosures"] = [AI_VOICE] + report["synthetic_visual_disclosures"]
+        if not report["passed"]:
+            raise VideoError("The faceless video failed QA: " + "; ".join(report["failures"]))
+        thumbs = thumbnails(made.video, out_dir, project_id, report["duration"])
+        srt_out = out_dir / f"mira_{project_id[:8]}.srt"
+        write_srt(made.cues, srt_out)
+        report_path = out_dir / f"mira_{project_id[:8]}_qa.json"
+        report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        with db.tx() as con:
+            voice = _generated(con, made.voice.path, "GENERATED_DISCLOSED", None, True, AI_VOICE,
+                               {"duration": made.voice.seconds, "engine": made.voice.engine})
+            insert(con, "a5_timeline_segments", {
+                "segment_id": new_id(), "project_id": project_id, "position": 0, "source_asset_id": voice,
+                "source_start": 0.0, "source_end": round(made.voice.seconds, 3), "output_start": 0.0,
+                "output_end": round(made.voice.seconds, 3), "reason": FACELESS + " AI voiceover"})
+            for i, shot in enumerate(made.scenes, 1):
+                v = shot.get("visual")
+                if not v or not Path(v["path"]).is_file():
+                    continue
+                asset = _generated(con, Path(v["path"]), "LICENSED", f"{v['credit']} {v.get('page', '')}".strip(),
+                                   False, None, {"source": v["source"], "source_id": v["id"], "media": v["media"]})
+                insert(con, "a5_timeline_segments", {
+                    "segment_id": new_id(), "project_id": project_id, "position": i, "source_asset_id": asset,
+                    "source_start": 0.0, "source_end": round(shot["end"] - shot["start"], 3),
+                    "output_start": round(shot["start"], 3), "output_end": round(shot["end"], 3),
+                    "reason": f"{FACELESS} {shot['kind']} for: {shot['words'][:80]}"})
+            master_asset = _derived(con, made.video, "DERIVED", voice, meta)
+            _derived(con, srt_out, "SUBTITLE", master_asset)
+            for th in thumbs:
+                _derived(con, th, "THUMBNAIL", master_asset)
+            report_asset = _derived(con, report_path, "REPORT", master_asset)
+            n = con.execute("SELECT COUNT(*) FROM a5_render_outputs r JOIN a5_edit_projects p ON "
+                            "p.project_id = r.project_id WHERE p.script_version_id = ?",
+                            (script_version_id,)).fetchone()[0]
+            master_version_id = new_id()
+            w, h = profile["size"]
+            insert(con, "a5_render_outputs", {
+                "master_version_id": master_version_id, "project_id": project_id, "render_id": render_id,
+                "asset_id": master_asset, "version_no": n + 1, "checksum": file_sha256(made.video),
+                "duration_seconds": report["duration"], "resolution": f"{w}x{h}",
+                "aspect_ratio": profile["aspect"], "state": "READY_FOR_REVIEW", "created_at": now()})
+            insert(con, "a5_qa_reports", {"qa_id": report_asset, "master_version_id": master_version_id,
+                                          "passed": 1, "report_json": json.dumps(report, ensure_ascii=False),
+                                          "created_at": now()})
+            transition(con, "a5_edit_projects", project_id, "READY_FOR_REVIEW", actor_type="agent", actor_id=ACTOR,
+                       correlation_id=correlation_id, reason="QA passed (faceless)")
+        return master_version_id
+    except BaseException as exc:
+        with db.tx() as con:
+            state = con.execute("SELECT state FROM a5_edit_projects WHERE project_id = ?", (project_id,)).fetchone()[0]
+            if state not in ("FAILED", "READY_FOR_REVIEW", "CANCELLED"):
+                transition(con, "a5_edit_projects", project_id, "FAILED", actor_type="agent", actor_id=ACTOR,
+                           correlation_id=correlation_id, reason=str(exc)[:400])
+        raise
 
 
 def _render(db: Database, project_id: str, work: Path, rough: Path, vf: str | None, target: Path,

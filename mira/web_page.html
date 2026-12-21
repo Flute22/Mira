@@ -186,6 +186,9 @@
   .look { text-align: left; padding: 15px 16px; border-radius: 14px; line-height: 1.35; }
   .look b { display: block; margin-bottom: 4px; }
   .look span { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .option { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 12px 0; }
+  .option h4 { margin-top: 0; }
+  .option ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 13px; }
   .look[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
   .problem { border-left: 3px solid var(--bad); background: color-mix(in srgb, var(--bad) 7%, transparent);
              border-radius: 0 10px 10px 0; padding: 10px 14px; margin-top: 20px; }
@@ -714,6 +717,26 @@ function reeditButtons(wf, current) {
   }));
 }
 
+// Option 2: no recording. Mira reads the script with an AI voice over stock clips and motion graphics.
+function facelessCard(wf, again) {
+  const box = el("div", null, "option");
+  const info = wf.faceless || { ready: true, notes: [] };
+  add(box, el("h4", again ? "Or make it faceless" : "Option 2: Faceless video"),
+      el("p", "No camera and no upload. Mira reads the script with a free AI voice and builds the video from stock clips, pictures, animated headlines and captions that follow the voice. Takes a few minutes."));
+  if (info.notes && info.notes.length) {
+    const list = el("ul");
+    for (const n of info.notes) list.append(el("li", n));
+    box.append(list);
+  }
+  const go = button(again ? "Make a faceless video instead" : "Make a faceless video", async () => {
+    if (!info.ready) return tell(info.notes[0] || "A free voice isn't set up on this computer yet.");
+    if (await sure("Make a faceless video from your script? Mira uses an AI voice and free stock clips. It takes a few minutes.", "Make it"))
+      act({ kind: "faceless", id: wf.id });
+  }, again ? "" : "main");
+  add(box, add(el("div", null, "row"), go));
+  return box;
+}
+
 function uploader(wf) {
   const wrap = el("div");
   const file = el("input");
@@ -747,7 +770,9 @@ function uploader(wf) {
     } catch (err) { await tell(err.message); }
     uploading = false; last = ""; load();
   }, "main");
-  add(wrap, el("h4", "How should Mira edit it?"), looks, drop, add(el("div", null, "row"), send));
+  add(wrap, el("h4", "Option 1: Record yourself"), el("p", "How should Mira edit your recording?"), looks, drop,
+      add(el("div", null, "row"), send));
+  wrap.className = "option";
   return wrap;
 }
 
@@ -774,7 +799,7 @@ function topicView(item) {
           if (await sure("Run the stopped step again?", "Try again")) act({ kind: "resume", id: wf.id });
         }, "main")));
   } else if (!approval) {
-    const hint = wf.state === "RECORDING_PRODUCTION" ? "Film yourself reading the script below, pick a look, then upload the video. Mira does all the editing."
+    const hint = wf.state === "RECORDING_PRODUCTION" ? "Film yourself reading the script below and upload it, or let Mira make a faceless video with no recording at all."
       : wf.manual_operation ? "Your video is approved and ready. Mira doesn't post by itself, so post it on Instagram with these four steps."
       : wf.state === "PUBLISHED" ? "This one is posted."
       : item.label + ". Nothing for you to do right now; this page updates by itself.";
@@ -782,6 +807,7 @@ function topicView(item) {
   }
   if (wf.state === "RECORDING_PRODUCTION") {
     page.append(uploader(wf));
+    page.append(facelessCard(wf, false));
     if (wf.has_recording) add(page, el("h4", "Or use the recording you already uploaded"),
                               add(el("div", null, "row"), ...reeditButtons(wf, true)));
     add(page, el("h4", "Your recording script"), briefView(wf.brief || "No recording notes found."),
@@ -792,6 +818,7 @@ function topicView(item) {
     add(page, el("h4", "Not happy with this video?"),
         add(el("div", null, "row"), ...(wf.has_recording ? reeditButtons(wf, false) : []),
             button("Record again", () => goRecord(wf)), button("Change the script", () => goScript(wf))));
+  if (wf.state === "VIDEO_REVIEW" && !wf.problem) page.append(facelessCard(wf, true));
 
   const row = el("div", null, "row");
   if (wf.state === "PLATFORM_PACKAGING") for (const p of wf.platforms) row.append(button("Write a new " + words(p) + " caption", async () => {
@@ -999,6 +1026,7 @@ const TIPS = {
   "Trying again": ["Picking up where it stopped.", "Checking the result before showing it to you."],
   "Going back to recording": ["Setting this video aside."],
   "Writing a new script": ["Reading your notes.", "Writing the new script.", "Checking every fact line."],
+  "Making your faceless video": ["Reading your script aloud.", "Finding stock clips for every line.", "Adding motion graphics and captions.", "This takes a few minutes. You can leave this page open."],
   "Editing your video": ["Cutting the pauses.", "Lighting and sharpening your face.", "Adding captions and cards.", "This takes a few minutes. You can leave this page open."],
 };
 const WHILE = ["A good moment to drink some water.", "Practise your opening line out loud.", "Think of the question you want viewers to answer."];

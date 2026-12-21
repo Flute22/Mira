@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import cinema, contracts, framing, pictures, video_notes
+from . import cinema, contracts, faceless, framing, pictures, video_notes
 from .agents import agent1_trend_research as a1
 from .agents import agent2_topic_intelligence as a2
 from .agents import agent3_research_factcheck as a3
@@ -85,7 +85,7 @@ class Orchestrator:
                  fetch: Callable | None = None, search: Callable | None = None,
                  uploaders: dict[str, Callable] | None = None, checkers: dict[str, Callable] | None = None,
                  fetchers: dict[str, Callable] | None = None, transcriber: Callable | None = None,
-                 sleep: Callable[[float], None] = time.sleep):
+                 faceless_tools: dict[str, Any] | None = None, sleep: Callable[[float], None] = time.sleep):
         self.settings = settings
         self.profile = settings.profile
         self.db = db or Database(settings.data_dir / "mira.sqlite3")
@@ -96,6 +96,7 @@ class Orchestrator:
         self.apify_collectors = apify_collectors
         self.uploaders, self.checkers, self.fetchers = uploaders, checkers, fetchers
         self.transcriber = transcriber
+        self.faceless_tools = faceless_tools or {}      # tests swap in a voice, stock search and renderer
         self.sleep = sleep
         self._dispatching = False
         a6.load_capabilities(self.db)
@@ -757,8 +758,10 @@ class Orchestrator:
     def last_recording(self, wf_id: str) -> list[str]:
         """The recordings Mira edited last for this topic (empty if none yet)."""
         rows = self.db.all("SELECT t.source_asset_id FROM a5_timeline_segments t WHERE t.project_id = (SELECT "
-                           "project_id FROM a5_edit_projects WHERE workflow_id = ? ORDER BY created_at DESC, rowid "
-                           "DESC LIMIT 1) ORDER BY t.position", (wf_id,))
+                           "p.project_id FROM a5_edit_projects p WHERE p.workflow_id = ? AND EXISTS (SELECT 1 FROM "
+                           "a5_timeline_segments s WHERE s.project_id = p.project_id) AND NOT EXISTS (SELECT 1 FROM "
+                           "a5_timeline_segments s WHERE s.project_id = p.project_id AND s.reason LIKE ?) ORDER BY "
+                           "p.created_at DESC, p.rowid DESC LIMIT 1) ORDER BY t.position", (wf_id, a5.FACELESS + "%"))
         return list(dict.fromkeys(r["source_asset_id"] for r in rows))
 
     def back_to_recording(self, wf_ref: str, *, actor_id: str) -> str:
@@ -819,6 +822,47 @@ class Orchestrator:
         self._guard(wf_id, "produce", script_version=script["version_id"], asset_ids=assets, captions=True,
                     style=style or self.profile["video_style"])
         return self.next_step(wf_id)
+
+    # ---- option 2: a faceless video, made from the script with no recording
+
+    def faceless(self, wf_ref: str, *, actor_id: str, note: str = "") -> str:
+        """Make the video from the approved script alone: AI voice, stock clips, motion graphics and captions."""
+        wf = self.find_workflow(wf_ref)
+        wf_id = wf["workflow_id"]
+        if wf["state"] == "VIDEO_REVIEW" or wf["state"] in POST_STAGES:
+            self.back_to_recording(wf_id, actor_id=actor_id)
+        if self._wf(wf_id)["state"] != "RECORDING_PRODUCTION":
+            raise OrchestratorError("A faceless video can be made at the recording, video or post step.")
+        problem = None if self.faceless_tools.get("voices") else faceless.voice_problem()
+        if problem:
+            raise OrchestratorError(problem)
+        options = json.loads(self._wf(wf_id)["options_json"] or "{}")
+        note = "\n".join(filter(None, [options.get("faceless_note", ""), note.strip()]))[-800:]
+        with self.db.tx() as con:
+            con.execute("UPDATE orchestrator_workflows SET options_json = ? WHERE workflow_id = ?",
+                        (json.dumps({**options, "video_look": "faceless", "faceless_note": note}), wf_id))
+        self._guard(wf_id, "faceless", script_version=self._approved_script(wf_id)["version_id"], note=note)
+        return self.next_step(wf_id)
+
+    def _act_faceless(self, wf_id: str, script_version: str, note: str = "") -> str:
+        wf = self._wf(wf_id)
+        made = self.db.one("SELECT COUNT(*) AS n FROM a5_edit_projects WHERE script_version_id = ?",
+                           (script_version,))["n"]
+        key = f"faceless:{script_version}:{made}:{checksum({'note': note})[:12]}"
+        tools = self.faceless_tools
+
+        def build(body: dict[str, Any], target: Path) -> Any:
+            return faceless.make(
+                body, target, model=self.gateway.model, profile=self.profile,
+                keys={"pixabay": self.settings.pixabay_api_key, "pexels": self.settings.pexels_api_key},
+                data_dir=self.settings.data_dir, topic=wf["subject"], note=note,
+                proofs=lambda ids: pictures.proof(self.db, ids), voices=tools.get("voices"),
+                runner=tools.get("runner"), call=tools.get("call") or faceless.request)
+
+        master = self._task(wf_id, "RECORDING_PRODUCTION", "agent5", key, lambda: a5.produce_faceless(
+            self.db, script_version, self.settings.output_dir / wf_id[:8], workflow_id=wf_id,
+            correlation_id=wf["correlation_id"], maker=build))
+        return self._master_ready(wf_id, master)
 
     def back_to_script(self, wf_ref: str, *, actor_id: str, notes: str) -> str:
         """From the recording or video step back to the script: Mira writes a new one with your notes."""
@@ -890,6 +934,16 @@ class Orchestrator:
                                              else pictures.build)(self.db, self.gateway.model, self.settings.pixabay_api_key, body,
                                                            seconds, self.settings.data_dir / "pictures",
                                                            pictures_note)), **extra))
+        with self.db.tx() as con:
+            options = json.loads(con.execute("SELECT options_json FROM orchestrator_workflows WHERE workflow_id = ?",
+                                             (wf_id,)).fetchone()[0] or "{}")
+            if options.get("video_look") == "faceless":       # a recording again: its own look from now on
+                con.execute("UPDATE orchestrator_workflows SET options_json = ? WHERE workflow_id = ?",
+                            (json.dumps({**options, "video_look": style}), wf_id))
+        return self._master_ready(wf_id, master)
+
+    def _master_ready(self, wf_id: str, master: str) -> str:
+        """A new master version: older ones waiting for review are set aside and you are asked (gate G4)."""
         m = self.db.get("a5_render_outputs", "master_version_id", master)
         with self.db.tx() as con:
             for old in con.execute("SELECT o.master_version_id FROM a5_render_outputs o JOIN a5_edit_projects p ON "
@@ -931,6 +985,9 @@ class Orchestrator:
             self._move(wf_id, "CANCELLED", "video rejected", actor_type="human", actor_id=actor)
             return "Rejected. This topic is closed."
         self._move(wf_id, "RECORDING_PRODUCTION", "video revision", actor_type="human", actor_id=actor)
+        if a["comments"] and a["comments"] != WENT_BACK and a5.is_faceless(self.db, project):
+            self.faceless(wf_id, actor_id=actor, note=a["comments"])
+            return "A new faceless video with your notes is ready to watch."
         if a["comments"] != WENT_BACK and self.last_recording(wf_id):
             return self.revise_video(wf_id, master, a["comments"])
         return (f"Noted: {a['comments']}\nRecord again if needed, then: mira produce {wf_id[:8]} <video files>"

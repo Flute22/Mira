@@ -94,12 +94,18 @@ def _script_body(db: Database, master: dict[str, Any]) -> dict[str, Any]:
     return json.loads(db.get("a4_script_versions", "version_id", project["script_version_id"])["content_json"])
 
 
-def metadata_for(platform: str, body: dict[str, Any], default_hashtags: list[str]) -> dict[str, Any]:
-    """Accurate metadata from the approved script: main subject early, no stuffing, sources credited."""
+def metadata_for(platform: str, body: dict[str, Any], default_hashtags: list[str],
+                 made: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Accurate metadata from the approved script: main subject early, no stuffing, sources credited.
+    `made`: the video's QA report; a faceless video says its voice is AI and credits the stock sites."""
     tags = list(dict.fromkeys(re.sub(r"[^\w]", "", t) for t in body["hashtags"] + default_hashtags if t))
     tags = [t for t in tags if t]
     sources = sorted({f"{f['publisher']}: {f['url']}" for f in body.get("citation_footnotes", [])})
     disclosure = ("\nSome visuals are illustrations or AI-generated." if body.get("synthetic_visuals") else "")
+    if made and made.get("ai_voice"):
+        disclosure += "\nThe voice in this video is AI-generated."
+    if made and made.get("stock_credits"):
+        disclosure += "\nVideo clips and pictures: " + ", ".join(made["stock_credits"]) + "."
     if platform == "INSTAGRAM":
         caption = body["caption"].strip() + disclosure
         if sources:
@@ -177,7 +183,8 @@ def build_package(db: Database, master_version_id: str, platform: str, account_r
     if account["platform"] != platform:
         raise ValueError("That account belongs to another platform.")
     body = _script_body(db, master)
-    md = metadata_for(platform, body, default_hashtags or [])
+    report = db.one("SELECT report_json FROM a5_qa_reports WHERE master_version_id = ?", (master_version_id,))
+    md = metadata_for(platform, body, default_hashtags or [], json.loads(report["report_json"]) if report else None)
     md.update({k: v for k, v in (overrides or {}).items() if k in md})
     thumbs = db.all("SELECT asset_id FROM a5_assets WHERE parent_asset_id = ? AND kind = 'THUMBNAIL' ORDER BY "
                     "created_at", (master["asset_id"],))

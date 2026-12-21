@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import parse_qs, urlsplit
 
-from . import carousel, framing, soulnity_daily
+from . import carousel, faceless, framing, soulnity_daily
 from .cli import VERBS
 from .config import SOURCES, ConfigError, load_profile, load_settings, save_search_settings
 from .orchestrator import GATE_NAMES, Blocked, Orchestrator
@@ -140,6 +140,8 @@ class App:
                     "problem": wf["blocked_reason"] if wf["state"] in ("BLOCKED", "PAUSED") else None}
             if wf["state"] in ("RECORDING_PRODUCTION", "VIDEO_REVIEW", "PUBLISH_REVIEW", "PUBLISHING"):
                 item["has_recording"] = bool(o.last_recording(wf["workflow_id"]))
+            if wf["state"] in ("RECORDING_PRODUCTION", "VIDEO_REVIEW"):
+                item["faceless"] = self._faceless(o)
             if wf["state"] == "RECORDING_PRODUCTION":
                 brief = o.brief_file(wf["workflow_id"])
                 item["brief"] = brief.read_text(encoding="utf-8") if brief.is_file() else ""
@@ -182,6 +184,16 @@ class App:
             item["text"] = str(o.show(a["approval_id"]))
             item["has_video"] = self.video_path(o, a["approval_id"]) is not None
         return item
+
+    @staticmethod
+    def _faceless(o: Orchestrator) -> dict[str, Any]:
+        """What the faceless option needs on this computer, in plain words."""
+        missing = [p for p in [faceless.voice_problem()] if p]
+        if not (o.settings.pixabay_api_key or o.settings.pexels_api_key):
+            missing.append("Add a free PIXABAY_API_KEY (or PEXELS_API_KEY) to .env for stock clips; "
+                           "without one the video is animated text only.")
+        return {"ready": not faceless.voice_problem(), "notes": missing,
+                "motion": faceless.remotion_ready()}
 
     @staticmethod
     def _post(o: Orchestrator, wf_id: str) -> dict[str, Any] | None:
@@ -302,6 +314,8 @@ class App:
             if style not in framing.STYLES:
                 raise ValueError("Pick a look: black background or with visuals.")
             return self.start("Editing your video", lambda o: o.reedit(ref, actor_id=who, style=style))
+        if kind == "faceless":
+            return self.start("Making your faceless video", lambda o: o.faceless(ref, actor_id=who, note=note))
         if kind == "reopen":
             return self.start("Restoring the topic", lambda o: o.reopen(ref, actor_id=who))
         if kind == "package":
