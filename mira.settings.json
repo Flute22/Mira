@@ -133,7 +133,7 @@
     "apify": 3
   },
   "stories": {
-    "teaser": true
+    "teaser": false
   },
   "substack": [
     "oneusefulthing",

@@ -7,7 +7,7 @@ main account today yet. Then `mira cloud-daily --post`:
      education or upgrading yourself, never one used before; a book when no article can be read
   2. makes the post with Mira's own carousel pipeline (every line checked against the source, minimal slides,
      this month's colour, your main account's look, no Soulnity mark) and posts it to IG_USER_ID only
-  3. puts the cover up as a story too (stories.teaser in mira.settings.json, on by default)
+  3. can put the cover up as a story too (stories.teaser in mira.settings.json; off for now)
 
 The cloud never reads your insights and never saves numbers: learning runs only on your laptop
 (mira/learner.py), and its results stay there. What the cloud remembers is only which topics it used and the
@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import logging
+import re
 import secrets
 from pathlib import Path
 from typing import Any, Callable
@@ -163,20 +164,34 @@ def plan(o: Any, now: dt.datetime | None = None, force: bool = False,
 
 # ------------------------------------------------------------------ topic
 
-def recent_headlines(env: dict[str, str], call: Callable[..., bytes] = request) -> list[str]:
-    """The first line of your last 25 posts' captions (public text, read, never saved), so the cloud doesn't
-    repeat something your laptop posted. [] when Instagram can't be asked."""
+def recent_captions(env: dict[str, str], call: Callable[..., bytes] = request) -> list[str]:
+    """Your last 50 posts' captions (public text, read, never saved), so the cloud doesn't repeat something
+    your laptop posted. [] when Instagram can't be asked."""
     ig, token = (env.get("IG_USER_ID") or "").strip(), (env.get("IG_ACCESS_TOKEN") or "").strip()
     if not (ig and token):
         return []
     try:
         data = json.loads(call(f"https://graph.facebook.com/{env.get('IG_GRAPH_VERSION') or 'v26.0'}/{ig}/media"
-                               "?fields=caption&limit=25", headers={"Authorization": f"Bearer {token}"},
+                               "?fields=caption&limit=50", headers={"Authorization": f"Bearer {token}"},
                                retries=1) or b"{}")
     except (ClassifiedError, ValueError) as exc:
         log.warning("Couldn't read recent captions: %s", exc)
         return []
-    return [str(m.get("caption") or "").strip().split("\n")[0][:120] for m in data.get("data", []) if m.get("caption")]
+    return [str(m.get("caption") or "").strip()[:2200] for m in data.get("data", []) if m.get("caption")]
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9 ]+", " ", text.lower()).strip()
+
+
+def book_posted(title: str, author: str, captions: list[str], titles: list[str]) -> bool:
+    """True when this book was posted before: its title is in a caption or an earlier topic, or a caption says
+    "A book by <author>" (Mira's book posts always do)."""
+    t, a = _norm(title), _norm(author)
+    for text in [_norm(c) for c in captions] + [_norm(x) for x in titles]:
+        if (t and t in text) or (a and f"a book by {a}" in text) or (t and text and text in t and len(text) > 8):
+            return True
+    return False
 
 
 def _used(state: dict[str, Any], data_dir: Path, recent: list[str]) -> tuple[set[str], list[str]]:
@@ -225,7 +240,8 @@ def pick(o: Any, state: dict[str, Any], fmt: str = "carousel",
          call: Callable[..., bytes] = request) -> list[dict[str, str]]:
     """Today's topic options, best first: readable articles, then a book as the backup.
     A single-picture day (a book review) goes straight to the book."""
-    urls, titles = _used(state, o.settings.data_dir, recent_headlines(o.env, call))
+    captions = recent_captions(o.env, call)
+    urls, titles = _used(state, o.settings.data_dir, [c.split("\n")[0][:120] for c in captions])
     found = find(o, urls, titles) if fmt == "carousel" else []
     listed = "\n".join(f"{i}. {a['title']}" for i, a in enumerate(found, 1)) or "none today"
     got = o.gateway.run(PICK, niche=o.settings.profile.get("niche", "AI and the future"), articles=listed,
@@ -242,7 +258,8 @@ def pick(o: Any, state: dict[str, Any], fmt: str = "carousel",
                                 "by": a1.publisher_domain(art["url"]), "url": art["url"],
                                 "why": str(a.get("why", ""))[:200], "category": _category(a.get("category"))})
     book = (got or {}).get("book") or {}
-    if isinstance(book, dict) and book.get("title") and book.get("author") and fresh(book["title"], "", urls, titles):
+    if (isinstance(book, dict) and book.get("title") and book.get("author") and fresh(book["title"], "", urls, titles)
+            and not book_posted(str(book["title"]), str(book["author"]), captions, titles)):
         options.append({"kind": "book", "title": str(book["title"])[:140], "by": str(book["author"])[:80],
                         "url": "", "why": str(book.get("why", ""))[:200], "category": "books"})
     if not options:
