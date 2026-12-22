@@ -11,6 +11,7 @@ dependencies = ["jsonschema>=4.20,<5"]
 
 [project.optional-dependencies]
 video = ["mediapipe", "opencv-python-headless"]     # framed reels; also needs `npm install` in video/
+speech = ["faster-whisper>=1.0"]                    # word-level speech analysis for the intelligent editor (MIT)
 faceless = ["edge-tts>=7"]                          # the free voice for faceless videos
 
 [project.scripts]

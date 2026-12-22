@@ -256,6 +256,32 @@ CREATE TABLE a5_qa_reports (
   passed INTEGER NOT NULL, report_json TEXT NOT NULL, created_at TEXT NOT NULL);
 """
 
+A5_SMART = """
+CREATE TABLE a5_timeline_items (
+  item_id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES a5_edit_projects(project_id),
+  track TEXT NOT NULL, op TEXT NOT NULL, out_start REAL NOT NULL, out_end REAL NOT NULL,
+  source_asset_id TEXT REFERENCES a5_assets(asset_id), src_start REAL NOT NULL, src_end REAL NOT NULL,
+  params_json TEXT NOT NULL, confidence REAL NOT NULL, provenance_json TEXT NOT NULL, license_json TEXT NOT NULL,
+  status TEXT NOT NULL);
+CREATE INDEX a5_timeline_items_project ON a5_timeline_items(project_id, track, out_start);
+CREATE TABLE a5_edit_decisions (
+  decision_id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES a5_edit_projects(project_id), seq INTEGER NOT NULL,
+  kind TEXT NOT NULL, src_start REAL NOT NULL, src_end REAL NOT NULL, text TEXT NOT NULL, confidence REAL NOT NULL,
+  suggested TEXT NOT NULL, applied INTEGER NOT NULL, outcome TEXT NOT NULL, reason TEXT NOT NULL, resolution TEXT);
+CREATE TABLE a5_media_candidates (
+  candidate_id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES a5_edit_projects(project_id),
+  sentence INTEGER, provider TEXT NOT NULL, provider_item_id TEXT NOT NULL, title TEXT NOT NULL,
+  canonical_url TEXT, original_url TEXT, creator TEXT, published TEXT, licence TEXT, rights_status TEXT NOT NULL,
+  authenticity TEXT NOT NULL, provenance_confidence REAL NOT NULL, relevance REAL NOT NULL,
+  decision TEXT NOT NULL CHECK (decision IN ('INCLUDED','REVIEW','REJECTED','DUPLICATE','UNUSED')),
+  reason TEXT NOT NULL, metadata_json TEXT NOT NULL, retrieved_at TEXT NOT NULL,
+  asset_id TEXT REFERENCES a5_assets(asset_id), resolution TEXT);
+CREATE INDEX a5_media_candidates_project ON a5_media_candidates(project_id, decision);
+CREATE TABLE a5_provider_status (
+  provider TEXT PRIMARY KEY, state TEXT NOT NULL, failures INTEGER NOT NULL, last_error TEXT,
+  last_ok_at TEXT, checked_at TEXT NOT NULL);
+"""
+
 A6 = """
 CREATE TABLE a6_platform_capabilities (
   platform TEXT NOT NULL, version TEXT NOT NULL, config_json TEXT NOT NULL, loaded_at TEXT NOT NULL,
@@ -299,7 +325,7 @@ CREATE TABLE a6_learning_reviews (
 
 MIGRATIONS: list[tuple[str, str, str]] = [
     ("orchestrator", "001_initial", CORE), ("agent1", "001_initial", A1), ("agent2", "001_initial", A2),
-    ("agent3", "001_initial", A3), ("agent4", "001_initial", A4), ("agent5", "001_initial", A5),
+    ("agent3", "001_initial", A3), ("agent4", "001_initial", A4), ("agent5", "001_initial", A5), ("agent5", "002_smart_edit", A5_SMART),
     ("agent6", "001_initial", A6),
 ]
 

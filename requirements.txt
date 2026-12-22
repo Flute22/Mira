@@ -1,6 +1,7 @@
 # Runtime: checks every message between agents against the blueprint's JSON schemas.
 jsonschema>=4.20,<5
-# Optional, for better captions (runs on your computer, free): faster-whisper
+# Optional, word-level speech analysis and better captions (runs on your computer, free, MIT): faster-whisper
+# (the intelligent editor also needs numpy, opencv and mediapipe - see the `video` extra)
 # Optional, the natural free voice for faceless videos: edge-tts
 # Test tools:
 pytest>=8

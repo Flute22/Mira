@@ -26,6 +26,7 @@ from .agents import agent2_topic_intelligence as a2
 from .agents import agent3_research_factcheck as a3
 from .agents import agent4_scriptwriting as a4
 from .agents import agent5_video_production as a5
+from .edit_planner import LEVELS as a5_levels
 from .agents import agent6_seo_publishing as a6
 from .budget import Budget
 from .config import Settings
@@ -85,6 +86,7 @@ class Orchestrator:
                  fetch: Callable | None = None, search: Callable | None = None,
                  uploaders: dict[str, Callable] | None = None, checkers: dict[str, Callable] | None = None,
                  fetchers: dict[str, Callable] | None = None, transcriber: Callable | None = None,
+                 word_source: Callable | None = None, media_hub: Any = None,
                  faceless_tools: dict[str, Any] | None = None, sleep: Callable[[float], None] = time.sleep):
         self.settings = settings
         self.profile = settings.profile
@@ -96,6 +98,8 @@ class Orchestrator:
         self.apify_collectors = apify_collectors
         self.uploaders, self.checkers, self.fetchers = uploaders, checkers, fetchers
         self.transcriber = transcriber
+        self.word_source = word_source
+        self.media_hub = media_hub
         self.faceless_tools = faceless_tools or {}      # tests swap in a voice, stock search and renderer
         self.sleep = sleep
         self._dispatching = False
@@ -937,6 +941,10 @@ class Orchestrator:
         master = self._task(wf_id, "RECORDING_PRODUCTION", "agent5", key, lambda: a5.produce(
             self.db, script_version, asset_ids, self.settings.output_dir / wf_id[:8], workflow_id=wf_id,
             correlation_id=wf["correlation_id"], opt=a5.Options(
+                smart=self.settings.smart_edit and (self.transcriber is None or self.word_source is not None),
+                level=self.settings.edit_level if self.settings.edit_level in a5_levels else "balanced",
+                word_source=self.word_source, enhance_audio=self.settings.enhance_audio,
+                background=self.settings.background_mode, media_hub=self._visual_hub(),
                 captions=captions, models=self.settings.data_dir / "models", style=style, remove=remove,
                 shots=lambda body, seconds: (cinema.build if (style or self.profile["video_style"]) == "cinema"
                                              else pictures.build)(self.db, self.gateway.model, self.settings.pixabay_api_key, body,
@@ -949,6 +957,20 @@ class Orchestrator:
                 con.execute("UPDATE orchestrator_workflows SET options_json = ? WHERE workflow_id = ?",
                             (json.dumps({**options, "video_look": style}), wf_id))
         return self._master_ready(wf_id, master)
+
+    def _visual_hub(self):
+        """The media sources for visuals: the one given, or a free default when MIRA_VISUALS is on; otherwise none."""
+        if self.media_hub is not None:
+            return self.media_hub
+        if not self.settings.visuals:
+            return None
+        if getattr(self, "_default_hub", None) is None:
+            from .media_providers import MediaHub
+            st = self.settings
+            self._default_hub = MediaHub(cache_dir=st.data_dir / "media_cache",
+                                         keys={"nasa": st.nasa_api_key, "smithsonian": st.smithsonian_api_key,
+                                               "europeana": st.europeana_api_key})
+        return self._default_hub
 
     def _master_ready(self, wf_id: str, master: str) -> str:
         """A new master version: older ones waiting for review are set aside and you are asked (gate G4)."""

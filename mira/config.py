@@ -256,6 +256,14 @@ class Settings:
 
     pixabay_api_key: str | None = None                      # free photos for the "With visuals" videos
     pexels_api_key: str | None = None                       # free stock clips for faceless videos (optional)
+    smart_edit: bool = True                                 # Agent 5's intelligent editor (MIRA_SMART_EDIT=0 turns it off)
+    enhance_audio: bool = True                              # clean the voice into a separate file (MIRA_ENHANCE_AUDIO=0 turns it off)
+    background_mode: str = "original"                       # original | blur | subtle_blur | gradient | studio (MIRA_BACKGROUND)
+    visuals: bool = False                                   # add archival/illustrative visuals from free official sources (MIRA_VISUALS=1)
+    edit_level: str = "balanced"                            # conservative | balanced | aggressive (MIRA_EDIT_LEVEL)
+    nasa_api_key: str | None = None                         # optional free keys: more requests per hour from these sources
+    smithsonian_api_key: str | None = None
+    europeana_api_key: str | None = None
 
     @property
     def niche(self) -> str: return self.profile["niche"]
@@ -290,6 +298,14 @@ def load_settings(root: Path | None = None) -> Settings:
         youtube_api_key=opt("YOUTUBE_API_KEY"),
         pixabay_api_key=opt("PIXABAY_API_KEY"),
         pexels_api_key=opt("PEXELS_API_KEY"),
+        smart_edit=(opt("MIRA_SMART_EDIT") or "1").lower() not in ("0", "false", "no", "off"),
+        edit_level=(opt("MIRA_EDIT_LEVEL") or "balanced").lower(),
+        enhance_audio=(opt("MIRA_ENHANCE_AUDIO") or "1").lower() not in ("0", "false", "no", "off"),
+        background_mode=(opt("MIRA_BACKGROUND") or "original").lower(),
+        visuals=(opt("MIRA_VISUALS") or "0").lower() in ("1", "true", "yes", "on"),
+        nasa_api_key=opt("NASA_API_KEY"),
+        smithsonian_api_key=opt("SMITHSONIAN_API_KEY"),
+        europeana_api_key=opt("EUROPEANA_API_KEY"),
         data_dir=data_dir,
         output_dir=output_dir,
         profile=load_profile(root / "mira.settings.json"),

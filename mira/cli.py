@@ -106,6 +106,20 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--no-captions", action="store_true")
     c.add_argument("--rights", default="CREATOR_OWNED",
                    help="Who owns the footage: CREATOR_OWNED (default), LICENSED, PERMISSION, ...")
+    c.add_argument("--level", choices=("conservative", "balanced", "aggressive"),
+                   help="How much to cut: fillers, repeats, false starts, long pauses (default: balanced)")
+    c.add_argument("--background", choices=("original", "blur", "subtle_blur", "gradient", "studio"),
+                   help="Replace or soften the background (falls back to the original if the result is not clean)")
+    c.add_argument("--visuals", action="store_true",
+                   help="Add archival and illustrative pictures from free official sources (NASA, Wikimedia, museums...)")
+    c.add_argument("--no-enhance", action="store_true", help="Do not clean the voice (noise, hum)")
+
+    c = sub.add_parser("review", help="Agent 5: cuts and pictures that wait for your decision")
+    c.add_argument("workflow")
+    c = sub.add_parser("review-decide", help="Answer one item of the review list")
+    c.add_argument("kind", choices=("edit", "media"))
+    c.add_argument("item")
+    c.add_argument("answer", choices=("approve", "reject"))
 
     c = sub.add_parser("faceless", help="Agent 5: make a faceless video from the approved script (no recording)")
     c.add_argument("workflow")
@@ -188,7 +202,30 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
         print(orch.cancel(args.workflow, actor_id=who, reason=args.message))
     elif cmd == "dispatch":
         print(orch.dispatch())
+    elif cmd == "review":
+        from .timeline_engine import review_queue
+        wf = orch.find_workflow(args.workflow)
+        rows = [r for p in orch.db.all("SELECT project_id FROM a5_edit_projects WHERE workflow_id = ?", (wf["workflow_id"],))
+                for r in review_queue(orch.db, p["project_id"])]
+        for r in rows:
+            at = f" at {r['at']:.1f}s" if r["at"] is not None else ""
+            link = f"\n      {r['link']}" if r.get("link") else ""
+            print(f"[{r['kind']}] {r['id']}{at}  {r['what']}\n      why: {r['why']}{link}")
+        if not rows:
+            print("Nothing is waiting for you.")
+    elif cmd == "review-decide":
+        from .timeline_engine import resolve_review
+        resolve_review(orch.db, args.kind, args.item, args.answer, actor=who)
+        print("Recorded.")
     elif cmd == "produce":
+        import dataclasses
+        over = {k: v for k, v in {"edit_level": args.level, "background_mode": args.background}.items() if v}
+        if args.visuals:
+            over["visuals"] = True
+        if args.no_enhance:
+            over["enhance_audio"] = False
+        if over:
+            orch.settings = dataclasses.replace(orch.settings, **over)
         print(orch.produce(args.workflow, args.files, rights=args.rights, captions=not args.no_captions))
     elif cmd == "faceless":
         print(orch.faceless(args.workflow, actor_id=who, note=args.note))

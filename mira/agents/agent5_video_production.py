@@ -24,9 +24,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import contracts, framing, pictures, speech, video_notes
+from .. import (audio_enhancer, background_engine, caption_engine, contracts, editorial_qa, framing, pictures, renderer,
+                speech, studio, video_notes, visual_intelligence)
 from ..db import Database, insert, transition
 from ..retry import ClassifiedError, FailureClass
+from ..timeline_engine import Timeline, save_candidate, save_decisions, save_provider_status, save_timeline
 from ..util import checksum, new_id, now, ref_uri
 
 log = logging.getLogger(__name__)
@@ -35,7 +37,7 @@ PROFILES = {"SHORT": {"size": (1080, 1920), "aspect": "9:16"},
             "DOCUMENTARY": {"size": (1920, 1080), "aspect": "16:9"}}
 ALLOWED_INPUT = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 MAX_INPUT_BYTES = 8 * 1024 ** 3                    # 8 GB per clip
-RIGHTS_OK = {"CREATOR_OWNED", "LICENSED", "PERMISSION", "PUBLIC_DOMAIN", "CC_BY", "GENERATED_DISCLOSED"}
+RIGHTS_OK = {"CREATOR_OWNED", "LICENSED", "PERMISSION", "PUBLIC_DOMAIN", "CC0", "CC_BY", "CC_BY_SA", "GENERATED_DISCLOSED"}
 
 
 class VideoError(ClassifiedError):
@@ -56,6 +58,14 @@ class Options:
     style: str = "black"           # black: you on black; visual: photos and proof cards on top, you below
     shots: Callable[[dict, float], list] | None = None    # the visual look's photos and proof cards
     remove: list | None = None     # [asset id, start, end]: parts of the recording you asked to cut
+    # --- the intelligent editor (off here so older callers behave exactly as before; Mira's own app turns it on)
+    smart: bool = False            # transcribe the original, cut fillers/repeats/pauses by word, captions from words
+    level: str = "balanced"        # conservative | balanced | aggressive
+    word_source: Callable[..., list | None] | None = None   # (path, language, detail) -> words; default: speech.words
+    enhance_audio: bool = False    # write a cleaned copy of the voice (never over the original) and use it in the edit
+    background: str = "original"   # original | blur | subtle_blur | gradient | studio | image | video
+    background_file: Path | None = None
+    media_hub: Any = None          # a media_providers.MediaHub: with one, the editor adds archival/illustrative visuals
 
 
 # ------------------------------------------------------------------ FFmpeg helpers
@@ -312,6 +322,106 @@ def produce(db: Database, script_version_id: str, asset_ids: list[str], out_dir:
         raise
 
 
+def _concat_rough(originals: list[dict[str, Any]], timeline: list[dict[str, Any]], rough: Path, width: int,
+                  height: int, loudness: float) -> None:
+    """The original cut-and-join render (used when the smart editor is off)."""
+    inputs, parts, labels = [], [], []
+    index = {a["asset_id"]: n for n, a in enumerate(originals)}
+    for a in originals:
+        inputs += ["-i", a["path"]]
+    for i, seg in enumerate(timeline):
+        n, (s, e) = index[seg["asset"]["asset_id"]], seg["src"]
+        parts.append(f"[{n}:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
+                     f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+                     f"crop={width}:{height},setsar=1,fps=30[v{i}]")
+        # first_pts=0 first: a webcam's sound often starts after its picture, and that gap must be kept
+        parts.append(f"[{n}:a]aresample=48000:first_pts=0,atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,"
+                     f"aformat=channel_layouts=stereo[a{i}]")
+        labels.append(f"[v{i}][a{i}]")
+    parts.append(f"{''.join(labels)}concat=n={len(timeline)}:v=1:a=1[v][araw]")
+    parts.append(f"[araw]loudnorm=I={loudness}:TP=-1.5:LRA=11,aresample=48000[a]")
+    _run([_tool("ffmpeg"), "-hide_banner", "-y", *inputs, "-filter_complex", ";".join(parts),
+          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+          "-c:a", "aac", "-b:a", "192k", str(rough)])
+
+
+def _smart_report(db: Database, project_id: str, smart: studio.Smart, tl: Timeline, work: Path, out_dir: Path,
+                  opt: Options) -> tuple[dict[str, Any], list[tuple[Path, str]]]:
+    """Save the timeline, the edit decisions and their reports; describe the smart edit for the QA report."""
+    tag = f"mira_{project_id[:8]}"
+    extras: list[tuple[Path, str]] = []
+    decisions = [d for plan in smart.plans.values() for d in plan.decisions]
+    problems = tl.validate()
+    save_timeline(db, project_id, tl)
+    save_decisions(db, project_id, decisions)
+    edl = tl.save(out_dir / f"{tag}_timeline.json")
+    reports = {aid: {"transcript": smart.transcripts[aid].to_dict(), **plan.report()} for aid, plan in smart.plans.items()}
+    edit_report = out_dir / f"{tag}_edit_decisions.json"
+    edit_report.write_text(json.dumps(reports, indent=2, ensure_ascii=False), encoding="utf-8")
+    extras += [(edl, "REPORT"), (edit_report, "REPORT")]
+    for ext in ("vtt", "ass"):
+        if (work / f"captions.{ext}").is_file():
+            shutil.copyfile(work / f"captions.{ext}", out_dir / f"{tag}.{ext}")
+            extras.append((out_dir / f"{tag}.{ext}", "SUBTITLE"))
+    speech_info = [{"engine": smart.transcripts[aid].engine, "words": len(smart.transcripts[aid].words),
+                    "source": smart.transcripts[aid].source, "speakers": smart.transcripts[aid].speakers,
+                    **{k: v for k, v in plan.report().items() if k not in ("decisions", "keep_ranges")}}
+                   for aid, plan in smart.plans.items()]
+    return {"smart_edit": {"level": smart.level, "speech": speech_info, "notes": smart.notes,
+                           "timeline_problems": problems, "timeline_items": len(tl.items),
+                           "edit_decision_report": edit_report.name, "timeline_file": edl.name}}, extras
+
+
+def _register_visuals(db: Database, project_id: str, vplan: visual_intelligence.VisualPlan, hub, out_dir: Path,
+                      first_position: int) -> dict[str, Any]:
+    """Keep the pictures that were used (outside the temporary folder), record where each came from and under what
+    licence, tie them to the timeline so Agent 6's licence list includes them, and store every candidate considered."""
+    tag = f"mira_{project_id[:8]}"
+    folder = out_dir / f"{tag}_media"
+    folder.mkdir(parents=True, exist_ok=True)
+    asset_of: dict[str, str] = {}
+    credits: list[str] = []
+    pos = first_position
+    for it in vplan.items:
+        if it.status == "skipped" or it.id not in vplan.media:
+            continue
+        src = vplan.media[it.id]
+        keep = folder / f"{it.start:06.1f}_{src.name}"
+        shutil.copyfile(src, keep)
+        lic, prov = it.license, it.provenance
+        generated = prov.get("authenticity") == "GENERATED"
+        basis = "GENERATED_DISCLOSED" if generated else lic.get("basis", "")
+        if basis not in RIGHTS_OK:           # defence in depth: nothing without a clear licence is ever kept
+            it.status = "skipped"
+            continue
+        meta = {"role": "visual", "label": it.params.get("label"), "provenance": prov, "licence": lic,
+                "source_page": prov.get("canonical_url")}
+        with db.tx() as con:
+            aid = _generated(con, keep, basis, lic.get("credit"), generated,
+                             lic.get("credit") if generated else None, meta)
+            insert(con, "a5_timeline_segments", {
+                "segment_id": new_id(), "project_id": project_id, "position": pos, "source_asset_id": aid,
+                "source_start": 0.0, "source_end": round(it.length, 3), "output_start": round(it.start, 3),
+                "output_end": round(it.end, 3),
+                "reason": f"visual: {it.params.get('label')} ({it.op}) - {prov.get('provider')} {prov.get('provider_item_id')}"})
+        pos += 1
+        it.params["asset_id"] = aid
+        asset_of[it.id] = aid
+        credits.append(f"{it.start:5.1f}-{it.end:5.1f}s  {it.params.get('label')}: {lic.get('credit', '')}  <{prov.get('canonical_url')}>")
+    for rec in vplan.candidates:
+        if rec.get("decision") == "INCLUDED" and not any(rec.get("asset_path") == str(vplan.media.get(i.id)) for i in vplan.items
+                                                         if i.id in asset_of):
+            rec["decision"] = "UNUSED"
+        save_candidate(db, project_id, rec)
+    if hub is not None:
+        save_provider_status(db, hub.status() if hasattr(hub, "status") else {})
+    credit_file = None
+    if credits:
+        credit_file = out_dir / f"{tag}_credits.txt"
+        credit_file.write_text("Visuals in this video and where they come from:\n" + "\n".join(credits) + "\n", encoding="utf-8")
+    return {"assets": asset_of, "credits_file": credit_file, "credits": credits}
+
+
 def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: list[str], out_dir: Path,
              correlation_id: str, opt: Options, transcriber) -> str:
     profile = PROFILES[body["format"]]
@@ -330,10 +440,14 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
                          FailureClass.QUOTA_EXHAUSTED)
 
     _step(db, project_id, "TRANSCRIPTION", correlation_id)
-    # Edit planning: keep speech, cut long pauses; every output range maps to a source range.
+    smart = studio.analyze(originals, body, opt.level, opt.word_source) if opt.smart else None
+    # Edit planning: keep speech, cut what is not worth keeping; every output range maps to a source range.
     timeline, t = [], 0.0
     for a in originals:
-        spans = speech_segments(Path(a["path"]), a["meta"]["duration"], opt)
+        if smart and a["asset_id"] in smart.plans:       # word by word, from what was really said
+            spans = list(smart.plans[a["asset_id"]].keep)
+        else:                                            # plain silence detection
+            spans = speech_segments(Path(a["path"]), a["meta"]["duration"], opt)
         spans = video_notes.cut(spans, [(s, e) for aid, s, e in opt.remove or [] if aid == a["asset_id"]])
         for s, e in spans:
             timeline.append({"asset": a, "src": (s, e), "out": (t, t + e - s)})
@@ -345,50 +459,110 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
                 "segment_id": new_id(), "project_id": project_id, "position": i,
                 "source_asset_id": seg["asset"]["asset_id"], "source_start": round(seg["src"][0], 3),
                 "source_end": round(seg["src"][1], 3), "output_start": round(seg["out"][0], 3),
-                "output_end": round(seg["out"][1], 3), "reason": "speech kept; longer pauses removed"})
+                "output_end": round(seg["out"][1], 3),
+                "reason": "speech kept; fillers, repeats and long pauses removed" if smart and
+                seg["asset"]["asset_id"] in smart.plans else "speech kept; longer pauses removed"})
 
     work = Path(tempfile.mkdtemp(prefix="mira_edit_"))
     try:
         _step(db, project_id, "ROUGH_CUT", correlation_id)
         rough = work / "rough.mp4"
-        framed_edit = bool(body["format"] == "SHORT" and opt.models and framing.ready(opt.models))
+        own_composition = smart is not None and (opt.media_hub is not None or opt.background != "original")
+        # the framed reel look (framing.py) is kept by default; asking for pictures or a new background uses the editor's own composition
+        framed_edit = bool(body["format"] == "SHORT" and opt.models and framing.ready(opt.models) and not own_composition)
         width, height = profile["size"]
         if framed_edit:         # keep the whole picture: framing.py chooses what to show
             width, height = (originals[0]["meta"][k] // 2 * 2 for k in ("width", "height"))
-        inputs, parts, labels = [], [], []
-        index = {a["asset_id"]: n for n, a in enumerate(originals)}
-        for a in originals:
-            inputs += ["-i", a["path"]]
-        for i, seg in enumerate(timeline):
-            n, (s, e) = index[seg["asset"]["asset_id"]], seg["src"]
-            parts.append(f"[{n}:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,"
-                         f"scale={width}:{height}:force_original_aspect_ratio=increase,"
-                         f"crop={width}:{height},setsar=1,fps=30[v{i}]")
-            # first_pts=0 first: a webcam's sound often starts after its picture, and that gap must be kept
-            parts.append(f"[{n}:a]aresample=48000:first_pts=0,atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,"
-                         f"aformat=channel_layouts=stereo[a{i}]")
-            labels.append(f"[v{i}][a{i}]")
-        parts.append(f"{''.join(labels)}concat=n={len(timeline)}:v=1:a=1[v][araw]")
-        parts.append(f"[araw]loudnorm=I={opt.loudness}:TP=-1.5:LRA=11,aresample=48000[a]")
-        _run([_tool("ffmpeg"), "-hide_banner", "-y", *inputs, "-filter_complex", ";".join(parts),
-              "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-              "-c:a", "aac", "-b:a", "192k", str(rough)])
+        tl = Timeline.from_spans([(seg["asset"]["asset_id"], seg["src"][0], seg["src"][1]) for seg in timeline],
+                                 profile["size"], body["format"])
+        audio_reports: list[audio_enhancer.AudioReport] = []
+        enhanced: dict[str, Path] = {}
+        if smart is not None and opt.enhance_audio:
+            for a in originals:      # a separate cleaned file; the recording itself is only read
+                rep_a = audio_enhancer.enhance(Path(a["path"]), work / f"clean_{a['asset_id'][:8]}.wav")
+                audio_reports.append(rep_a)
+                if rep_a.used and rep_a.path:
+                    enhanced[a["asset_id"]] = rep_a.path
+        if smart is not None:           # the shared timeline drives the render (fades at every join, peak limiter)
+            renderer.render_base(tl, {a["asset_id"]: Path(a["path"]) for a in originals}, rough,
+                                 size=(width, height), loudness=opt.loudness, audio=enhanced or None)
+        else:
+            _concat_rough(originals, timeline, rough, width, height, opt.loudness)
         rough_len = probe(rough)["duration"]
+        bg_report = None
+        if smart is not None and opt.background != "original" and not framed_edit:
+            bg_out = work / "rough_bg.mp4"
+            try:
+                bg_report = background_engine.process(rough, bg_out, opt.background, opt.models, background=opt.background_file)
+            except Exception as exc:       # a failed background never costs the video: the original one stays
+                bg_report = background_engine.BackgroundReport(False, opt.background, f"background step failed ({str(exc)[:80]}); original kept")
+            if bg_report.used and bg_out.is_file() and abs(probe(bg_out)["duration"] - rough_len) < 0.3:
+                rough = bg_out
+            elif bg_report.used:
+                bg_report.used, bg_report.reason = False, "background output did not match the video length; original kept"
+        vplan, face, avoid, labels = None, None, [], []
+        if smart is not None and opt.media_hub is not None and not framed_edit and smart.transcripts:
+            face = background_engine.detect_face(rough, opt.models, min(1.0, rough_len / 2))
+            try:
+                needs = visual_intelligence.analyze(studio.mapped_words(smart, tl), body["format"])
+                vplan = visual_intelligence.plan(needs, tl, opt.media_hub, work / "media", face=face)
+                if vplan.items:
+                    composed = work / "composed.mp4"
+                    try:
+                        renderer.composite(tl, rough, vplan.media, composed)
+                        if composed.is_file() and abs(probe(composed)["duration"] - rough_len) < 0.3:
+                            rough = composed
+                        else:
+                            raise renderer.RenderError("composited video has the wrong length")
+                    except renderer.RenderError as exc:
+                        for it in vplan.items:
+                            it.status = "skipped"
+                        vplan.skipped.append({"sentence": "all", "why": f"pictures could not be added: {str(exc)[:100]}"})
+                    for it in vplan.items:
+                        if it.status != "skipped":
+                            it.status = "applied"
+                            g = it.params["geometry"]
+                            avoid.append((it.start, it.end, (g["x"], g["y"], g["w"], g["h"])))
+                            pad = int(tl.size[0] * 0.015)
+                            labels.append({"start": it.start, "end": it.end, "text": it.params["label"],
+                                           "x": g["x"] + pad, "y": g["y"] + pad})
+            except Exception as exc:        # discovery never stops the edit
+                log.warning("visual pass failed: %s", exc)
+                if vplan is None:
+                    vplan = visual_intelligence.VisualPlan([])
+                vplan.skipped.append({"sentence": "all", "why": f"visual search failed: {str(exc)[:100]}"})
 
         # Transcription and scene matching: which script segments are missing from the recording?
         language = body["language"]
-        cues = transcriber(rough, language) if opt.whisper else None
-        caption_source = "transcript" if cues else "approved script"
         narration = [s["narration"] for s in body["segments"]]
-        cues = speech.spell(cues, " ".join(narration)) if cues and hasattr(cues[0][2], "times") else cues
-        cues = cues or captions_from_script(narration, rough_len)
-        pickups = pickup_list(body, cues if caption_source == "transcript" else None, rough_len)
+        cue_objs: list[caption_engine.Cue] | None = None
+        captions_need_review = False
+        unresolved = 0
+        if smart is not None and len(smart.transcripts) == len(originals):
+            cue_objs = studio.caption_cues(smart, tl)          # the words really said, at the times they were said
+            unresolved = caption_engine.place(cue_objs, tl.size, body["format"], avoid)
+            cues = caption_engine.legacy(cue_objs)
+            caption_source = "transcript (original recording, word timings)"
+        else:
+            cues = transcriber(rough, language) if opt.whisper else None
+            caption_source = "transcript" if cues else "approved script"
+            cues = speech.spell(cues, " ".join(narration)) if cues and hasattr(cues[0][2], "times") else cues
+            cues = cues or captions_from_script(narration, rough_len)
+            captions_need_review = caption_source == "approved script"
+        pickups = pickup_list(body, cues if caption_source != "approved script" else None, rough_len)
 
         _step(db, project_id, "FINAL_EDIT", correlation_id)
         srt = work / "captions.srt"
-        write_srt(cues, srt)
+        if cue_objs is not None:
+            srt.write_text(caption_engine.to_srt(cue_objs), encoding="utf-8")
+            (work / "captions.vtt").write_text(caption_engine.to_vtt(cue_objs), encoding="utf-8")
+            (work / "captions.ass").write_text(caption_engine.to_ass(cue_objs, tl.size, body["format"], labels), encoding="utf-8")
+        else:
+            write_srt(cues, srt)
         vf = "null"
-        if opt.captions and cues:
+        if opt.captions and cues and cue_objs is not None:
+            vf = "ass=captions.ass"
+        elif opt.captions and cues:
             margin = 48 if body["format"] == "SHORT" else 15   # of 288: below the chin, above the app buttons
             style = (f"FontSize={opt.font_size},Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
                      f"BorderStyle=1,Outline=2,Alignment=2,MarginV={margin}")
@@ -410,7 +584,38 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
 
         _step(db, project_id, "QA", correlation_id)
         report = qa(final, body, profile, rough_len)
-        report.update({"caption_source": caption_source, "pickups_needed": pickups})
+        report.update({"caption_source": caption_source, "pickups_needed": pickups,
+                       "captions_need_review": captions_need_review})
+        extras: list[tuple[Path, str]] = []
+        if smart is not None:
+            visuals = None
+            if vplan is not None:
+                visuals = _register_visuals(db, project_id, vplan, opt.media_hub, out_dir, len(timeline))
+                if visuals["credits_file"]:
+                    extras.append((visuals["credits_file"], "REPORT"))
+            fields, more = _smart_report(db, project_id, smart, tl, work, out_dir, opt)
+            extras += more
+            report.update(fields)
+            report["smart_edit"].update({
+                "audio": [r.to_dict() for r in audio_reports], "background": bg_report.to_dict() if bg_report else None,
+                "visuals": None if vplan is None else {
+                    "needs": [n.to_dict() for n in vplan.needs], "used": len([i for i in vplan.items if i.status != "skipped"]),
+                    "skipped": vplan.skipped, "provider_errors": vplan.provider_errors, "credits": visuals["credits"] if visuals else [],
+                    "candidates_considered": len(vplan.candidates)}})
+            mapped = studio.mapped_words(smart, tl)
+            ed = editorial_qa.Report()
+            editorial_qa.check_speech(ed, smart.transcripts, smart.plans, tl, studio.protect_words(body))
+            editorial_qa.check_visuals(ed, tl, vplan, face)
+            editorial_qa.check_background(ed, bg_report)
+            editorial_qa.check_audio(ed, audio_reports)
+            editorial_qa.check_captions(ed, cue_objs or [], mapped, body["format"], unresolved, cue_objs is None, tl)
+            if captions_need_review:
+                ed.add("captions", "based on a real transcript", False, "major",
+                       "the recording could not be transcribed, so captions come from the approved script and need review")
+            editorial_qa.merge_technical(ed, report)
+            ed.add("timeline", "valid", not tl.validate(), "critical", "; ".join(tl.validate()))
+            report["editorial_qa"] = ed.to_dict()
+            report["production_ready"] = report["passed"] and ed.to_dict()["production_ready"]
         if not report["passed"]:
             raise VideoError("The render failed QA: " + "; ".join(report["failures"]))
 
@@ -428,6 +633,8 @@ def _produce(db: Database, project_id: str, body: dict[str, Any], asset_ids: lis
             for th in thumbs:
                 _derived(con, th, "THUMBNAIL", master_asset)
             report_asset = _derived(con, report_path, "REPORT", master_asset)
+            for extra, kind in extras:
+                _derived(con, extra, kind, master_asset, {"role": extra.name})
             n = con.execute("SELECT COUNT(*) FROM a5_render_outputs r JOIN a5_edit_projects p ON "
                             "p.project_id = r.project_id WHERE p.script_version_id = (SELECT script_version_id "
                             "FROM a5_edit_projects WHERE project_id = ?)", (project_id,)).fetchone()[0]

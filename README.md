@@ -122,6 +122,39 @@ Useful commands:
 | `recheck <topic>` | Checks the fact sheet's sources again before you post |
 | `backup`, `restore-check` | Copies the database and tests that the copy restores |
 
+## The intelligent editor (Agent 5)
+
+When Mira edits your recording it now listens to what you actually said, not to the script. Everything here is free and runs on
+your computer; the only network use is the optional picture search.
+
+```powershell
+python -m mira produce <topic> take1.mp4 --level balanced                 # conservative | balanced (default) | aggressive
+python -m mira produce <topic> take1.mp4 --background blur --visuals      # soft background + archival/illustrative pictures
+python -m mira review <topic>                                             # cuts and pictures waiting for your decision
+python -m mira review-decide media <id> approve                           # or: edit <id> reject
+```
+
+| What it does | How |
+|---|---|
+| **Speech analysis** of the original recording: word times, confidence, sentences, pauses | faster-whisper (MIT), run locally; Silero VAD is built into it |
+| **Cuts** fillers (um, uh), stutters, repeated words and restarts, false starts, abandoned sentences, long pauses | `conservative` cuts only the obvious; `balanced` also restarts and long pauses; `aggressive` tightens everything. Emphasis ("very, very") and names/numbers from your script are kept. Unsure cases stay in the video and go to `mira review` |
+| **Edit decision report** | `output\...\mira_<id>_edit_decisions.json`: time, issue, suggested action, confidence, what was applied |
+| **Visuals** at the spoken moment | each sentence is analysed, queries are built, and NASA, Smithsonian, the Met, Library of Congress, Europeana, Wikimedia Commons, Internet Archive and Openverse are searched in parallel. Only clearly licensed items (public domain, CC0, CC BY, CC BY-SA, with credit) are used; everything else waits in `mira review`. Archival footage and illustrative images are labelled as such; a statistic gets a generated graphic labelled "illustrative". Nothing is ever invented. Pictures keep clear of your face and the captions |
+| **Authenticity and rights are separate**: who published it vs. what you may do with it | stored per picture with its source page, original URL, licence evidence and retrieval time (`a5_media_candidates`, and in the timeline file) |
+| **Background** | `blur`, `subtle_blur`, `gradient`, `studio`, `image`, `video` using MediaPipe (already used for framing); falls back to your original background when the mask is not clean |
+| **Audio** | hum, hiss and rumble reduced into a separate `.wav`; if the voice would change by more than 4 dB it keeps the original. Your recording is never modified |
+| **Captions** from the word times: SRT, VTT, ASS (burned in), short (word-by-word) and documentary styles | if the recording could not be transcribed, captions come from the script and are flagged for review |
+| **One timeline** (`mira_<id>_timeline.json`) | every cut, picture, label and caption on one clock |
+| **Editorial QA** next to the technical QA | residual fillers, cuts through words, picture relevance/timing/licence/labels, covered face, caption sync and speed. A critical issue marks the video **not production-ready** (it still goes to you for review) |
+
+Settings (environment variables or `mira.settings.json`): `MIRA_SMART_EDIT=0` turns it off, `MIRA_EDIT_LEVEL`,
+`MIRA_ENHANCE_AUDIO=0`, `MIRA_BACKGROUND`, `MIRA_VISUALS=1`. Optional free keys raise rate limits; Mira works without them
+(Smithsonian and Europeana use their public demo keys): `NASA_API_KEY`, `SMITHSONIAN_API_KEY`, `EUROPEANA_API_KEY`.
+
+Install: nothing new for the editor itself (FFmpeg, numpy, OpenCV and MediaPipe are already used). Speech recognition needs
+`pip install faster-whisper` (about 150 MB for the small model, downloaded on first use to the Hugging Face cache). If it is not
+installed Mira looks for it in `D:\Coding\live-captions`; with none, the edit falls back to silence-based cuts and flags the captions.
+
 ## Option 2: a faceless video (no recording)
 
 At the recording step the app now offers two options. **Option 1** is the same as before: record yourself and
