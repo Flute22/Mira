@@ -1,4 +1,30 @@
 {
- "topics": [],
- "posts": []
+ "topics": [
+  {
+   "id": "7153e38a",
+   "for": "cloud",
+   "kind": "article",
+   "title": "GPT-Ada helps physicists make progress on decades-old problems",
+   "by": "openai.com",
+   "why": "Shows AI moving beyond simple text generation to actively solving fundamental physics mysteries that stumped humans for decades.",
+   "url": "https://openai.com/index/gpt-ada-physics",
+   "made": [
+    "carousel"
+   ]
+  }
+ ],
+ "posts": [
+  {
+   "id": "0ddfc02b05",
+   "topic": "GPT-Ada helps physicists make progress on decades-old problems",
+   "slides": 7,
+   "caption": "Artificial intelligence is helping physicists unlock new answers in cosmology and particle physics. Swipe through to learn how advanced models assist modern research.\n\nFrom an article on openai.com: https://openai.com/index/gpt-ada-physics\n\n#physics #artificialintelligence #science",
+   "status": "posted",
+   "problem": "",
+   "link": "https://www.instagram.com/p/DhPefhUjeId/",
+   "made_at": "2026-12-22T07:05:07Z",
+   "look": "classic",
+   "checked": "Every line checked against https://openai.com/index/gpt-ada-physics."
+  }
+ ]
 }
