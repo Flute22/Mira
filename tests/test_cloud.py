@@ -383,11 +383,52 @@ def test_the_laptop_learns_and_keeps_it_local(tmp_path: Path) -> None:
 
 
 def test_the_cloud_posts_at_8_am_ist(tmp_path: Path) -> None:
-    """mira.settings.json sets 8 AM; the workflow runs hourly from 02:30 UTC (8 AM IST)."""
+    """mira.settings.json sets 8 AM; the workflow tries three times an hour from 02:07 UTC (7:37 AM IST)."""
     o = world(tmp_path)
     o.settings.profile["cloud"] = {"post_hour": 8}
     assert cloud.choices(o)[0] == 8
     assert cloud.plan(o, at(21, 7, 30), call=o.api)[0] is False and cloud.plan(o, at(21, 8, 30), call=o.api)[0]
     root = Path(__file__).resolve().parents[1]
     assert json.loads((root / "mira.settings.json").read_text(encoding="utf-8"))["cloud"]["post_hour"] == 8
-    assert 'cron: "30 2-16 * * *"' in (root / ".github/workflows/daily-post.yml").read_text(encoding="utf-8")
+    assert 'cron: "7,27,47 2-16 * * *"' in (root / ".github/workflows/daily-post.yml").read_text(encoding="utf-8")
+
+
+def test_a_book_already_posted_is_never_picked_again(tmp_path: Path) -> None:
+    o = world(tmp_path)
+    o.fetch = lambda url: "too short"                           # no article today: only the backup book is left
+    o.api.media = [media("b1", at(20, 9), caption="Learn how small changes add up.\n\nA book by Peter Brown\n\n#books")]
+    with pytest.raises(cloud.CloudError):
+        cloud.post(o, at(21, 11), call=o.api, find=articles(TODAY), make=o.make, story=o.story)
+    assert not o.made
+    assert cloud.book_posted("Atomic Habits", "James Clear", ["This 2018 book... A book by James Clear"], [])
+    assert cloud.book_posted("The Psychology of Money", "Morgan Housel", [], ["The Psychology of Money"])
+    assert not cloud.book_posted("Make It Stick", "Peter Brown", ["A book by James Clear"], ["Deep Work"])
+
+
+def test_article_carousels_get_a_light_story_flow_and_books_do_not(tmp_path: Path) -> None:
+    from test_carousel import Gateway as Writer
+
+    class Seen(Writer):
+        rules: list[str] = []
+
+        def run(self, prompt: Any, **values: Any) -> Any:
+            if prompt.prompt_id == "carousel.summary":
+                self.rules.append(values["rules"])
+            return super().run(prompt, **values)
+
+    wiki = "Deep Work is a book by Cal Newport. " * 60
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key=""), env={}, gateway=Seen(),
+                        fetch=lambda url: wiki)
+    state = {"topics": [{"id": "a", "for": "cloud", "kind": "article", "title": "AI finds new physics",
+                         "by": "example.com", "why": "", "url": "https://example.com/a"},
+                        {"id": "b", "for": "cloud", "kind": "book", "title": "Deep Work", "by": "Cal Newport",
+                         "why": "", "url": ""}], "posts": []}
+    carousel._save(tmp_path, state, "main")
+
+    def painter(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None:
+        out.mkdir(parents=True, exist_ok=True)
+
+    for tid in ("a", "b"):
+        carousel.make(o, tid, painter=painter, facts=lambda *a: {"cover": "", "rating": ""}, space="main")
+    assert "story flow" in Seen.rules[0] and "made-up" in Seen.rules[0]
+    assert "story flow" not in Seen.rules[1]
