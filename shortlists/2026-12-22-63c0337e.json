@@ -1,0 +1,305 @@
+{
+  "shortlist_id": "63c0337e-bab9-48c1-9612-9edddfaa5f6b",
+  "correlation_id": "6169794b-b8ee-4d8c-b05c-8cb8d92f7c2a",
+  "created_at": "2026-12-22T09:24:41Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "78fe9b65-e9d6-4dec-8462-b300d29bc3a9",
+      "rank": 1,
+      "title_en": "The Physical AI Hardware Frontier in India",
+      "title_hi": null,
+      "topic_summary": "A Hubballi-based deep-tech startup called Physics Motors is building core hardware like precision actuators and motion systems for India's robotics and embodied AI push.",
+      "why_now": "It highlights the shift of AI from digital screens into physical hardware manufacturing within India.",
+      "audience_value": "Viewers discover how physical hardware bottlenecks are being tackled locally for robotics and embodied AI.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 2h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "Focus on the unsexy physical backbone of AI—motors and actuators—and how a startup outside major tech hubs is building it.",
+      "storytelling_potential": "It tells a compelling story of grassroots deep-tech engineering tackling a global physical bottleneck.",
+      "educational_value": "It teaches viewers about embodied AI and why hardware components like precision actuators matter just as much as software.",
+      "evidence_readiness": "The summary provides a clear company name and niche focus, but needs verification of production scale.",
+      "format_recommendation": "BOTH",
+      "score_total": 73.9,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 54/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Connects AI to tangible physical robotics and highlights regional deep-tech innovation in India."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Has a strong narrative about physical engineering and hardware creation away from typical tech hubs."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Focuses on the physical hardware bottleneck of embodied AI rather than general software chatbots."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Introduces viewers to embodied AI and the importance of actuators in robotics."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "Mentions a specific startup and focus area, but lacks deep metrics and product specifics."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Robotics, hardware components, and manufacturing workshops offer great visual B-roll."
+        },
+        "timeliness": {
+          "score": 9.7,
+          "weight": 0.05,
+          "reason": "published 2026-12-22T07:32:03Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Exact manufacturing scale and market adoption are unknown",
+        "Technical benchmarks of their hardware compared to global players",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "79a81cd2-530e-4c2b-b03d-ce61c5890a86",
+          "source_id": "0a1a245d-ead9-45c3-82f1-3e5c045f83eb",
+          "url": "https://yourstory.com/2026/12/ai-frontier-hubballi-physics-motors-robotics-revolution"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific challenges do precision actuators solve in embodied AI?",
+        "How is Physics Motors scaling hardware manufacturing from Hubballi?"
+      ]
+    },
+    {
+      "topic_id": "7612ba90-1353-4008-a91b-99b49b65909b",
+      "rank": 2,
+      "title_en": "AI Controlling Physical Robots",
+      "title_hi": null,
+      "topic_summary": "New developments show AI agents controlling Microduck robots within the Isaac Sim environment and on Jetson Orin Nano hardware.",
+      "why_now": "The bridge between digital intelligence and physical movement is the next frontier of AI.",
+      "audience_value": "It shows viewers that AI is moving out of the screen and into the physical world.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 16h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "We are teaching AI to have a 'body'; the transition from text-based prompts to physical action is happening now.",
+      "storytelling_potential": "Frame this as the 'robotics revolution' finally getting its brain.",
+      "educational_value": "It introduces the concept of agentic control in robotics and simulation environments.",
+      "evidence_readiness": "The report focuses on specific technical integration in a simulation environment.",
+      "format_recommendation": "BOTH",
+      "score_total": 59.9,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 55/100"
+        },
+        "audience_relevance": {
+          "score": 6.0,
+          "weight": 0.15,
+          "reason": "Robotics is fascinating, but this is a very technical implementation."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "The visual of a robot being controlled by an AI prompt is very strong."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Most people haven't seen how AI agents are being integrated into physical hardware."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Great for explaining the intersection of AI and robotics."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "The technical setup is clear but the real-world application is early."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "Simulation footage of robots performing tasks is highly engaging."
+        },
+        "timeliness": {
+          "score": 7.7,
+          "weight": 0.05,
+          "reason": "published 2026-12-21T17:08:49Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "How well does this translate from simulation to the real world?",
+        "What are the safety implications of agentic control in robotics?",
+        "Is this accessible to hobbyists or only enterprise developers?",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "27f9ddc5-7f26-47c3-8645-9ff620fc715f",
+          "source_id": "cda6258b-7628-4980-88fd-0bd80b5fbb01",
+          "url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck"
+        }
+      ],
+      "suggested_research_questions": [
+        "What is the difference between simulation and real-world performance here?",
+        "How does 'agentic control' differ from traditional programmed robotics?",
+        "What are the limitations of the Jetson Orin Nano for these tasks?"
+      ]
+    },
+    {
+      "topic_id": "c01772ac-84fa-47cd-819f-f7a7529ca66b",
+      "rank": 3,
+      "title_en": "AI and Smart Feeding in Livestock",
+      "title_hi": null,
+      "topic_summary": "Artificial intelligence and smart feeding technologies are changing how livestock nutrition is managed.",
+      "why_now": "Agricultural tech and efficiency automation are seeing increasing deployment.",
+      "audience_value": "Shows how deeply AI can penetrate unexpected sectors like agriculture and animal nutrition.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Look at how precision automation and AI are optimizing agriculture in ways most people never consider.",
+      "storytelling_potential": "The intersection of high-tech algorithms and farm animals provides a quirky premise for a short piece.",
+      "educational_value": "Introduces viewers to the concept of precision feeding driven by machine learning.",
+      "evidence_readiness": "The source headline indicates a trend, but detailed mechanisms are unknown.",
+      "format_recommendation": "SHORT",
+      "score_total": 48.2,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 4.0,
+          "weight": 0.15,
+          "reason": "Niche agricultural topic that may not immediately hook a general tech audience."
+        },
+        "storytelling_potential": {
+          "score": 5.0,
+          "weight": 0.15,
+          "reason": "Can be framed as an unexpected application of AI, though it remains quite niche."
+        },
+        "novelty": {
+          "score": 6.0,
+          "weight": 0.15,
+          "reason": "Most viewers are unaware of AI applications in animal nutrition."
+        },
+        "educational_value": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "Teaches a specific, uncommon industrial application of machine learning."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 2.0,
+          "weight": 0.1,
+          "reason": "Only a basic headline is provided with no explanatory body text."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Can feature automated barns, smart feeders, and livestock."
+        },
+        "timeliness": {
+          "score": 9.8,
+          "weight": 0.05,
+          "reason": "published 2026-12-22T08:00:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The source text is just a headline, so concrete examples and data are missing.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "b3f8488a-2733-4543-a17a-b353611e22ff",
+          "source_id": "92f37f9d-ab30-42bc-b47f-7306fbf20bbb",
+          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNa1pyMnYxamVZWjBWTlRSeEFwdE81MmZrZWp2bHFhSEtqZkU5RS0tSHBDTnY2dUZ6ZTVBc2tkYkozUDZNbWtQNTE3STBFTXM3YnZudW1FY1dWZVc0VE9QRVFUdnpUQVpkM2g1Y0FHbUpfYkRnYzdmcWlSYVFWQ1FXblpEU25SV2lVcTZRcXUtTVhsN3c4bGFfWnlxalNtYjVpa0Vpc05n?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "How do smart feeders use AI to adjust livestock diets?",
+        "What measurable improvements in health or output do these systems provide?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "The Hidden Cost of AI Profits: no page about it could be read",
+    "Anthropic's 14-Day Speed Bump on Self-Improvement: no page about it could be read",
+    "Is AI changing how you’re thinking about research? Scientists answer - The Hindu: lower trend score than the top 30",
+    "Boosting one protein helps the brain clear its own Alzheimer’s plaques - Science Daily: lower trend score than the top 30",
+    "Mindsets, Evals and Databases Were the MLDS 2026 Talks Developers Kept Replaying: lower trend score than the top 30",
+    "HCLTech Expands Swedish Vehicle Maker Deal With AI-Led SRE Work: lower trend score than the top 30",
+    "Asked about AI and student privacy, Govt cites plagiarism checks and rules not yet in force: lower trend score than the top 30",
+    "Hiring is no longer a proxy for growth, says Gaja Capital’s Gopal Jain: lower trend score than the top 30",
+    "Razorpay’s Pre-IPO Year: When AI Became The Other Side Of The Payments Giant: lower trend score than the top 30",
+    "Woori Bank targets 30% productivity boost in AI transformation - 매일경제: lower trend score than the top 30",
+    "2026 in Review: What education leaders questioned, challenged and changed! - ET Education: lower trend score than the top 30",
+    "Anthropic Releases Opus 5.6 and Sonnet 5.6, Tightens AI Research Restrictions: lower trend score than the top 30",
+    "Muse Network: Connect Your Muses and Get More Done Together: hard flag: COMMON_STORY",
+    "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters: hard flag: COMMON_STORY",
+    "70 of our most helpful tips and prompts of 2026: hard flag: COMMON_STORY",
+    "India is ChatGPT's Largest Market With 1.2 Billion Weekly Users Globally: hard flag: COMMON_STORY",
+    "Introducing OpenAI Voyager: hard flag: COMMON_STORY",
+    "83% of Indian AI users weigh AI features in bank choice: Study | Tap to know more | Inshorts - Inshorts: hard flag: COMMON_STORY",
+    "Triton Investment Advisors Closes Second VC Fund at ₹275 Crore, Exceeds Target: hard flag: COMMON_STORY",
+    "Are companies using AI as an excuse to justify layoffs? Economists raise doubts - India Today: hard flag: COMMON_STORY",
+    "AI Adoption Rising In India, But Are Companies Getting Bang For Their Buck? - NDTV: hard flag: COMMON_STORY",
+    "AI diffusion to workforce readiness: Microsoft Elevate and SBI Foundation bring together BFSI leaders to build AI workfo: hard flag: COMMON_STORY",
+    "Anthropic warns AI may weaken student critical thinking - Inshorts: hard flag: COMMON_STORY",
+    "DeepSeek plans to charge AI chatbot users for first time - NewsBytes: hard flag: COMMON_STORY",
+    "Industry Voice: The Modern Workspace: Enhancing Productivity Through Smarter Collaboration Tools - CRN Australia: hard flag: COMMON_STORY",
+    "Kunal Sood honours AI pioneer Yann LeCun at AudacityAI 100 Disruptors Summit exploring AI’s implications f - The Economi: hard flag: COMMON_STORY",
+    "RFAs: KIC Human Potential – Digital Innovation and Workforce Productivity Grant (Netherlands) - fundsforNGOs: hard flag: COMMON_STORY",
+    "Intel eyes a major breakthrough in China's AI chip market as Nvidia stumbles - investingLive: hard flag: COMMON_STORY",
+    "AI-led business transformation to drive enterprise value, make human leadership critical for future workfo - The Economi: hard flag: COMMON_STORY",
+    "AI is reshaping jobs, not just eliminating them: What the US SI Workforce Hub signals for the future of work - People Ma: hard flag: COMMON_STORY",
+    "How AI is changing the value of human skills and reshaping the future of work - People Matters - HR News: hard flag: COMMON_STORY",
+    "Anthropic: AI threatens students' critical thinking skills and young people's job prospects - BGNES: hard flag: COMMON_STORY",
+    "OpenAI Shuts Down Secret EIM1 Model After Its Agents Held a Wedding, Wrote Poetry and Trained a 'Daughter' Instead of Fi: hard flag: RUMOUR_ONLY",
+    "“Experience and Thinking Are a Competitive Edge”: Incheon Superintendent of Education Do Seong-hun Presents Vision for F: hard flag: COMMON_STORY",
+    "Scaler to invest Rs 3,000 Cr over 30 years in AI education, research: hard flag: ADVERTISING, COMMON_STORY",
+    "Cognizant Launches Oracle Finance Service With OpenAI Models: hard flag: COMMON_STORY",
+    "OpenAI Puts Its Frontier Models on Sale to Enterprises: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "gdelt: rate_limited",
+    "reddit: failed",
+    "Trend collection was partially_completed.",
+    "Only 3 topic(s) met the quality bar."
+  ]
+}
