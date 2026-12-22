@@ -8,7 +8,7 @@ on:
   schedule:
     # Three tries an hour from 8 AM to 10 PM IST, away from the busy start and half of the hour: GitHub delays
     # and sometimes drops scheduled runs at busy times. A later try posts a missed 8 AM; it never posts twice.
-    - cron: "7,27,47 2-16 * * *"
+    - cron: "13,33,53 2-16 * * *"
   workflow_dispatch:
     inputs:
       force:

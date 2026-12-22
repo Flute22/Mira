@@ -383,14 +383,14 @@ def test_the_laptop_learns_and_keeps_it_local(tmp_path: Path) -> None:
 
 
 def test_the_cloud_posts_at_8_am_ist(tmp_path: Path) -> None:
-    """mira.settings.json sets 8 AM; the workflow tries three times an hour from 02:07 UTC (7:37 AM IST)."""
+    """mira.settings.json sets 8 AM; the workflow tries three times an hour; the 02:33 UTC try is 8:03 AM IST."""
     o = world(tmp_path)
     o.settings.profile["cloud"] = {"post_hour": 8}
     assert cloud.choices(o)[0] == 8
     assert cloud.plan(o, at(21, 7, 30), call=o.api)[0] is False and cloud.plan(o, at(21, 8, 30), call=o.api)[0]
     root = Path(__file__).resolve().parents[1]
     assert json.loads((root / "mira.settings.json").read_text(encoding="utf-8"))["cloud"]["post_hour"] == 8
-    assert 'cron: "7,27,47 2-16 * * *"' in (root / ".github/workflows/daily-post.yml").read_text(encoding="utf-8")
+    assert 'cron: "13,33,53 2-16 * * *"' in (root / ".github/workflows/daily-post.yml").read_text(encoding="utf-8")
 
 
 def test_a_book_already_posted_is_never_picked_again(tmp_path: Path) -> None:
