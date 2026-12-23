@@ -1512,46 +1512,11 @@ function cardsView() {
   return page;
 }
 
-// Today's book (main account): three picks at 9 AM; yours makes a review and a carousel. No pick by 11 AM: Mira uses its top pick.
+// The daily post (main account) is made and posted by Mira in the cloud at 8 AM, by itself: nothing to pick here.
 function todayBox(s) {
-  const d = s.daily, today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);   // India date
-  const box = el("section", null, "topic today"), bt = s.best_time || {};
-  const at = new Date(2000, 0, 1, bt.hour || 11).toLocaleTimeString([], { hour: "numeric" });
-  const day = iso => new Date(iso + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
-  const fixed = bt.locked_at ? day(bt.locked_at) : "";
-  const check = bt.rechecked_at ? " Checked again on " + day(bt.rechecked_at) + "; no more checks."
-    : bt.recheck_on ? " One more check on " + day(bt.recheck_on) + ": Mira switches only if another hour is clearly better." : "";
-  const timing = add(el("p", null, "small muted"),
-                     el("strong", "Auto-post time: " + at + (fixed ? ", fixed on " + fixed + ". " : " for now. ")),
-                     fixed ? (bt.why || "") + check : "Mira posts at 11 AM until it can read your Instagram insights, then learns for 2 weeks and fixes the best hour. " + (bt.why || ""),
-                     bt.problem ? el("span", " " + bt.problem, "warn") : null);
-  if (!d || d.date !== today)
-    return add(box, el("strong", "Today's book"), el("p", "At 9 AM Mira suggests 3 books. Pick one and it makes a review and a matching carousel of it, checks every fact, and posts both to your main account. No pick by " + at + ": Mira posts its top pick. Mira must be running then.", "small muted"), timing);
-  const picks = d.picks.map(id => s.topics.find(t => t.id === id)).filter(Boolean);
-  if (d.status === "waiting") {
-    const hh = String(d.post_hour || 11).padStart(2, "0");
-    const late = new Date(Math.max(new Date(d.date + "T" + hh + ":00:00+05:30"), new Date(d.shown_at).getTime() + 2 * 3600000));
-    add(box, el("strong", "Pick today's book"),
-        el("p", "Pick one by " + late.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ", or Mira posts its top pick (the first one).", "small muted"));
-    const grid = el("div", null, "grid");
-    picks.forEach((t, i) => {
-      const card = el("section", null, "topic");
-      add(card, add(el("div"), i === 0 ? el("span", "Top pick", "chip ok") : null), el("strong", t.title),
-          el("span", t.by, "small muted"), el("p", t.why),
-          add(el("div", null, "row"), button("Pick this", async () => {
-            if (await sure("Make a review and a carousel of " + t.title + (s.connected ? " and post both to your main account?" : "?") + " Every fact is checked first.", "Pick it"))
-              act({ kind: "daily_pick", id: t.id });
-          }, "main")));
-      grid.append(card);
-    });
-    return add(box, grid, timing);
-  }
-  const chosen = s.topics.find(t => t.id === d.chosen);
-  const name = chosen ? chosen.title : "today's book";
-  const said = d.status === "making" ? "Making the review and carousel of " + name + " now…"
-    : d.status === "done" ? (d.by === "Mira" ? "Mira posted its top pick: " : "Done: ") + name + ". See them in Made."
-    : "Not everything was made for " + name + ". " + d.problem;
-  return add(box, el("strong", "Today's book"), el("p", said, "small " + (d.status === "failed" ? "" : "muted")), timing);
+  const box = el("section", null, "topic today");
+  return add(box, el("strong", "Today's post"),
+             el("p", "Mira picks the topic, checks every line and posts to your main account by itself at 8 AM from the cloud, once a day, with no story. Nothing to choose. See it in Made.", "small muted"));
 }
 
 function ideasList(s, c) {

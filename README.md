@@ -258,7 +258,7 @@ runners, with your laptop off. You don't pick the topic.
 
 It runs every hour from 9 AM to 10 PM and does nothing until the posting time has come. It never posts twice a
 day: if your main account already has a post today (from your laptop, or by hand), the cloud skips the day, and
-your laptop's 11 AM daily-book auto-post skips if the cloud already posted. If it can't tell, it doesn't post.
+the laptop no longer asks you to pick a book or auto-posts at 11 AM: the only daily post is the cloud's 8 AM one. If it can't tell, it doesn't post.
 
 **Learning stays on your laptop.** The cloud never reads your insights and never saves numbers to GitHub.
 While Mira is open on your laptop, the learning agent (`mira/learner.py`) reads your insights once a day and

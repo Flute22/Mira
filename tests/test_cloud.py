@@ -404,6 +404,19 @@ def test_an_outside_timer_can_start_the_run_without_forcing_a_post() -> None:
     assert "workflow_dispatch" not in readme and "daily-post.yml/dispatches" in readme and "Actions: Read and write" in readme
 
 
+def test_the_laptop_has_no_daily_pick_or_11_am_auto_post() -> None:
+    """Only the cloud posts the daily post: the app's timer never suggests or posts a book, and the page no longer
+    asks you to pick one."""
+    import inspect
+
+    from mira import web
+    root = Path(__file__).resolve().parents[1]
+    timer = inspect.getsource(web.App.daily) if hasattr(web, "App") else inspect.getsource(web)
+    assert "daily_book.due" not in timer and "daily_book.suggest" not in timer and 'by="Mira"' not in timer
+    page = (root / "mira/web_page.html").read_text(encoding="utf-8")
+    assert "Pick today's book" not in page and "Auto-post time" not in page and "Mira posts at 11 AM" not in page
+
+
 def test_a_book_already_posted_is_never_picked_again(tmp_path: Path) -> None:
     o = world(tmp_path)
     o.fetch = lambda url: "too short"                           # no article today: only the backup book is left

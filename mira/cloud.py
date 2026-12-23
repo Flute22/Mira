@@ -12,7 +12,7 @@ main account today yet. Then `mira cloud-daily --post`:
 The cloud never reads your insights and never saves numbers: learning runs only on your laptop
 (mira/learner.py), and its results stay there. What the cloud remembers is only which topics it used and the
 links of its posts (cloud/cloud.json), so topics never repeat. If your laptop already posted today, the cloud
-run does nothing; and the laptop's 11 AM auto-post does nothing if the cloud already posted (mira/daily_book.py).
+run does nothing. The laptop has no daily auto-post of its own any more.
 """
 from __future__ import annotations
 

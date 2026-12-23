@@ -1,4 +1,6 @@
-"""Your main account every day: one book, as a review and a matching carousel.
+"""Pick-a-book helper for the main account (no longer run by a timer: the daily post is the cloud's 8 AM post).
+
+One book, as a review and a matching carousel.
 
 At 9 AM (India time) Mira suggests 3 books, best first. You pick one in the app; Mira makes the review and the
 carousel, checks every line against a trusted source, and posts both to your main account (IG_USER_ID) only.

@@ -111,9 +111,9 @@ class App:
         return True
 
     def daily(self, every: float = 60.0) -> None:
-        """The daily book timer (main account): 9 AM picks, then Mira's top pick at 11 AM. Runs while Mira is open."""
+        """The laptop's background timer: best time, learning, top reels. It never picks or posts the daily post: that
+        is the cloud's 8 AM post (mira/cloud.py), so nothing here asks you to choose a book or posts at 11 AM."""
         def loop() -> None:
-            tried: dict[str, float] = {}
             while True:
                 time.sleep(every)
                 try:
@@ -133,17 +133,8 @@ class App:
                             t.name == "top-reels" for t in threading.enumerate()):
                         threading.Thread(target=lambda: log.info("%s", top_reels.run(self.make())),
                                          name="top-reels", daemon=True).start()
-                    step = daily_book.due(o)
-                    if step and time.monotonic() - tried.get(step, -1e9) < 1800:
-                        continue                        # failed lately: try again in half an hour, not every minute
-                    if step:
-                        tried[step] = time.monotonic()
-                    if step == "picks":
-                        self.start("Finding today's books", daily_book.suggest)
-                    elif step == "post":
-                        self.start("Posting today's book", lambda o: daily_book.choose(o, by="Mira"))
                 except Exception as exc:  # noqa: BLE001 - try again next minute
-                    log.warning("Daily book check failed: %s", exc)
+                    log.warning("Background check failed: %s", exc)
         threading.Thread(target=loop, daemon=True).start()
 
     # ---- reading
