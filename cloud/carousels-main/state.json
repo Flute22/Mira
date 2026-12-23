@@ -1,13 +1,13 @@
 {
  "topics": [
   {
-   "id": "7153e38a",
+   "id": "8309be58",
    "for": "cloud",
    "kind": "article",
-   "title": "GPT-Ada helps physicists make progress on decades-old problems",
-   "by": "openai.com",
-   "why": "Shows AI moving beyond simple text generation to actively solving fundamental physics mysteries that stumped humans for decades.",
-   "url": "https://openai.com/index/gpt-ada-physics",
+   "title": "The man who hunts hackers wants the laws of science fiction to govern AI",
+   "by": "indiatimes.com",
+   "why": "It bridges sci-fi concepts with real-world cybersecurity, giving readers a fascinating mental model to share.",
+   "url": "https://economictimes.indiatimes.com/ai/ai-insights/eugene-kaspersky-ai-regulation-isaac-asimov-three-laws-of-robotics-cybersecurity/articleshow/136911352.cms",
    "made": [
     "carousel"
    ]
@@ -25,6 +25,18 @@
    "made_at": "2026-12-22T07:05:07Z",
    "look": "classic",
    "checked": "Every line checked against https://openai.com/index/gpt-ada-physics."
+  },
+  {
+   "id": "f0a53ef230",
+   "topic": "The man who hunts hackers wants the laws of science fiction to govern AI",
+   "slides": 7,
+   "caption": "Artificial intelligence brings both risks and benefits to cybersecurity. Experts believe smart rules and human oversight are key.\n\nFrom an article on indiatimes.com: https://economictimes.indiatimes.com/ai/ai-insights/eugene-kaspersky-ai-regulation-isaac-asimov-three-laws-of-robotics-cybersecurity/articleshow/136911352.cms\n\n#ArtificialIntelligence #Cybersecurity #TechRegulation",
+   "status": "posted",
+   "problem": "",
+   "link": "https://www.instagram.com/p/DhSOgaRDFEP/",
+   "made_at": "2026-12-23T08:43:09Z",
+   "look": "classic",
+   "checked": "Every line checked against https://economictimes.indiatimes.com/ai/ai-insights/eugene-kaspersky-ai-regulation-isaac-asimov-three-laws-of-robotics-cybersecurity/articleshow/136911352.cms."
   }
  ]
 }
