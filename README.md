@@ -290,6 +290,20 @@ When you make a new `IG_ACCESS_TOKEN`, update the secret too. To try it: **Actio
 workflow** on `main`, tick **force**. If a day fails, GitHub opens an issue called "Mira's daily post failed"
 with a link to the run (at most one note a day).
 
+**A backup alarm, so 8 AM doesn't depend on GitHub's scheduler.** GitHub sometimes drops or delays scheduled
+runs for hours. A free outside timer can start the same workflow on time. It starts the run only; Mira still
+decides (wrong hour, already posted today, or two failed tries means it does nothing), so it never posts twice.
+One-time setup, no laptop needed:
+
+1. GitHub > Settings > Developer settings > Personal access tokens > **Fine-grained tokens** > Generate. Repository
+   access: **only `Flute22/Mira`**. Permissions: **Actions: Read and write** (nothing else). Expiry: 1 year.
+2. Make a free account at cron-job.org > Create cronjob. URL:
+   `https://api.github.com/repos/Flute22/Mira/actions/workflows/daily-post.yml/dispatches`
+   Method **POST**, body `{"ref":"main"}`, headers `Authorization: Bearer <the token>`,
+   `Accept: application/vnd.github+json`, `Content-Type: application/json`. Time zone Asia/Kolkata.
+   Schedule it at 8:05, 8:25 and 8:45 (do **not** tick force). A good answer is HTTP 204.
+3. The token lives only in cron-job.org, never in this repo or in GitHub Secrets.
+
 **Safety:** keys live only in GitHub Secrets. The workflow runs only on a schedule or when you start it, only
 from `main`; its actions are pinned to exact versions; it gets write access only to save `cloud/` and open the
 failure issue; GitHub's token isn't left in the checkout; the slide maker runs without any keys; every message,

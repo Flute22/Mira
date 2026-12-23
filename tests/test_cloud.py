@@ -393,6 +393,17 @@ def test_the_cloud_posts_at_8_am_ist(tmp_path: Path) -> None:
     assert 'cron: "13,33,53 2-16 * * *"' in (root / ".github/workflows/daily-post.yml").read_text(encoding="utf-8")
 
 
+def test_an_outside_timer_can_start_the_run_without_forcing_a_post() -> None:
+    """The backup alarm (README) calls workflow_dispatch with just a ref: it must stay available, still run only
+    from main, and 'force' must stay off by default so the posting hour and the once-a-day rule decide."""
+    root = Path(__file__).resolve().parents[1]
+    text = (root / ".github/workflows/daily-post.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in text and "github.ref == 'refs/heads/main'" in text
+    assert "default: false" in text and "group: daily-post" in text and "cancel-in-progress: false" in text
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    assert "workflow_dispatch" not in readme and "daily-post.yml/dispatches" in readme and "Actions: Read and write" in readme
+
+
 def test_a_book_already_posted_is_never_picked_again(tmp_path: Path) -> None:
     o = world(tmp_path)
     o.fetch = lambda url: "too short"                           # no article today: only the backup book is left
