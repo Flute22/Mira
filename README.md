@@ -256,9 +256,13 @@ They are two separate jobs with their own records, so one failing never stops th
 **The tech lesson** changes type every day: Monday a concept explained, Tuesday a practical workflow, Wednesday a case
 study, Thursday a podcast summary, Friday business tech, Saturday a big idea from research, Sunday productivity with AI.
 If today's type has no good page, another type is used (never yesterday's) and the reason is saved in `cloud/cloud.json`.
-Each slide teaches one thing and the last one is something to try today. Every post is written from one page Mira
+Every lesson is a clear explainer of one big idea for beginners, like "how LLMs really work". Each slide teaches one
+thing and the last one is something to try today. Every post is written from one page Mira
 fetched and read: official docs, engineering blogs, research pages, or a podcast that publishes its full transcript.
-The sources are listed in `mira/lessons.py` (`TYPES`). LinkedIn gets the slides as one PDF people swipe through, with
+The sources are listed in `mira/lessons.py` (`TYPES`). Your own learning picks go in `cloud/ideas.json`: on the day of
+their type, Mira looks at them first. Each needs a page with readable text on the same idea, because Mira can't read a video.
+Add `"days": ["2026-12-24"]` to a pick to allow it on that date, whatever that day's type is.
+LinkedIn gets the slides as one PDF people swipe through, with
 its own caption.
 
 **The book summary** is a book on philosophy, psychology, mindfulness, focus or human behaviour that was never posted

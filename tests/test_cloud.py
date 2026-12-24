@@ -457,6 +457,44 @@ def test_a_type_with_no_source_falls_back_and_says_why(tmp_path: Path) -> None:
     assert post["url"].startswith("https://example.com/research/") and "Site" in post["source"]
 
 
+def test_chosen_ideas_come_first_and_a_bad_file_never_stops_a_post(tmp_path: Path) -> None:
+    def no_feeds(*a: Any, **k: Any) -> bytes:
+        raise OSError("down")
+    pages = lessons.found_pages("concept", no_feeds)
+    assert pages[0]["chosen"] and pages[0]["title"] == "How large language models really work"
+    assert not pages[-1].get("chosen")
+    assert all(r["type"] in lessons.TYPES and r["url"].startswith("https://") for r in json.loads(lessons.IDEAS.read_text("utf-8")))
+    bad = tmp_path / "ideas.json"
+    assert lessons.ideas("concept", bad) == []
+    for text in ("{oops", "{}", '[1, {"type": "concept"}, {"type": "concept", "title": "x", "by": "y", "url": "http://a"}]'):
+        bad.write_text(text, "utf-8")
+        assert lessons.ideas("concept", bad) == []
+
+    class Seen(Writer):
+        def run(self, prompt: Any, **values: Any) -> Any:
+            if prompt.prompt_id == "lesson.pick":
+                self.listed = values["listed"]
+            return super().run(prompt, **values)
+    w = Seen()
+    find = lambda kind: [{**pages_for(kind)[0], "chosen": True}, pages_for(kind)[1]]
+    lessons.lesson(scene(tmp_path, w), dt.date(2026, 12, 21), None, set(), [], find)
+    assert "1. [chosen] concept alpha" in w.listed and "2. concept beta" in w.listed
+
+
+def test_ideas_with_days_go_before_the_days_own_type_but_never_repeat_yesterdays(tmp_path: Path) -> None:
+    thursday, friday = dt.date(2026, 12, 24), dt.date(2026, 12, 25)
+    assert lessons.early(thursday) == lessons.early(friday) == ["concept", "research"] and lessons.early(dt.date(2026, 12, 26)) == []
+    post = lessons.lesson(scene(tmp_path, Writer()), thursday, None, set(), [], pages_for, first=lessons.early(thursday))
+    assert post["type"] == "concept"
+    last = {"date": "2026-12-24", "type": "concept"}
+    post = lessons.lesson(scene(tmp_path, Writer()), friday, last, set(), [], pages_for, first=lessons.early(friday))
+    assert post["type"] == "research"
+    bad = tmp_path / "ideas.json"
+    for text in ("{oops", "{}", "[1]", '[{"type": "concept", "days": 5}]', '[{"type": "nope", "days": ["2026-12-24"]}]'):
+        bad.write_text(text, "utf-8")
+        assert lessons.early(thursday, bad) == []
+
+
 def test_a_podcast_needs_a_real_transcript(tmp_path: Path) -> None:
     o = scene(tmp_path, Writer())                                                  # a page with no speaker times
     post = lessons.lesson(o, dt.date(2026, 12, 24), None, set(), [], pages_for)

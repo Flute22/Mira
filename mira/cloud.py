@@ -271,7 +271,8 @@ def write(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable
         except ValueError as exc:                            # LinkedIn may still go out without Instagram
             log.warning("%s", exc)
         last = next((h for h in reversed(state["history"]) if h.get("type")), None)
-        post = lessons.lesson(o, day, last, urls, list(dict.fromkeys(titles)), find=lessons.found_pages)
+        post = lessons.lesson(o, day, last, urls, list(dict.fromkeys(titles)), find=lessons.found_pages,
+                              first=lessons.early(day))
         link = f"{post['source']}\n{post['url']}"
         tags = " ".join(t for t in post["hashtags"] if "soulnity" not in t.lower())
         post["linkedin_text"] = "\n\n".join(filter(None, [post["linkedin"], link, tags]))[:2900]
