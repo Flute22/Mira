@@ -166,12 +166,13 @@ def _verdicts(raw: Any) -> dict[int, bool]:
     return found
 
 
-def check(o: Any, source: str, lines: list[str]) -> list[bool]:
-    """Each line, checked against the source; every line must get a verdict. Lines the checker skipped are
-    asked about again once; any still unchecked count as not checked and are cut, never posted unchecked."""
+def check(o: Any, source: str, lines: list[str], limit: int = 12000) -> list[bool]:
+    """Each line, checked against the source (its first `limit` characters); every line must get a verdict.
+    Lines the checker skipped are asked about again once; any still unchecked count as not checked and are cut,
+    never posted unchecked."""
     numbered = "\n".join(f"{i}: {line}" for i, line in enumerate(lines, 1))
     try:
-        found = o.gateway.run(CHECK, source=source[:12000], lines=numbered, validate=_verdicts, temperature=0)
+        found = o.gateway.run(CHECK, source=source[:limit], lines=numbered, validate=_verdicts, temperature=0)
     except ClassifiedError as exc:
         log.warning("Fact check failed: %s", exc)
         raise ValueError("Mira couldn't finish checking the facts: the checking service gave no usable answer "
@@ -180,7 +181,7 @@ def check(o: Any, source: str, lines: list[str]) -> list[bool]:
     if missing and len(missing) < len(lines):
         again = "\n".join(f"{n}: {lines[i - 1]}" for n, i in enumerate(missing, 1))
         try:
-            more = o.gateway.run(CHECK, source=source[:12000], lines=again, validate=_verdicts, temperature=0)
+            more = o.gateway.run(CHECK, source=source[:limit], lines=again, validate=_verdicts, temperature=0)
             found.update({i: more.get(n, False) for n, i in enumerate(missing, 1)})
         except ClassifiedError as exc:
             log.warning("Second fact check failed: %s", exc)
@@ -190,7 +191,8 @@ def check(o: Any, source: str, lines: list[str]) -> list[bool]:
 def book_source(o: Any, title: str, author: str) -> tuple[str, str]:
     """A trusted page about the book (Wikipedia), and its address. ("", "") when none can be found."""
     surname = author.split()[-1].lower() if author.split() else ""
-    for name in (f"{title} (book)", title):
+    short = title.split(":")[0].strip()          # Wikipedia usually leaves the subtitle out
+    for name in dict.fromkeys((f"{title} (book)", title, f"{short} (book)", short)):
         url = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(name.replace(" ", "_"))
         try:
             text = (o.fetch or a3.fetch_page)(url)

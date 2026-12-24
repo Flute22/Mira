@@ -1,12 +1,14 @@
 name: daily post
 
-# Mira in the cloud: every hour from 8 AM to 10 PM (India time) it checks whether today's post is due.
-# At the posting time (cloud.post_hour: 8 AM; 11 AM if unset) it picks a fresh topic, makes the carousel, checks every
-# line and posts it to your main account. Laptop off is fine. It never reads insights and saves no numbers:
-# learning runs only on your laptop.
+# Two separate daily posts at 8 AM (India time), with your laptop off:
+#   main      a useful tech lesson, to your main Instagram account and your LinkedIn profile
+#   soulnity  a book summary, to the Soulnity Instagram account only
+# Each is its own job, so one failing never stops the other. The alarm that starts this on time is cron-job.org
+# (see README); the times below are the backup. A run that finds nothing to do stops within a minute.
+# It never reads insights and saves no numbers. All text comes from Gemini's free tier.
 on:
   schedule:
-    # Three tries an hour from 8 AM to 10 PM IST, away from the busy start and half of the hour: GitHub delays
+    # Three tries an hour from 7:43 AM to 10 PM IST, away from the busy start and half of the hour: GitHub delays
     # and sometimes drops scheduled runs at busy times. A later try posts a missed 8 AM; it never posts twice.
     - cron: "13,33,53 2-16 * * *"
   workflow_dispatch:
@@ -18,25 +20,37 @@ on:
 
 permissions: {}     # nothing by default; the job below asks only for what it needs
 
-concurrency:
-  group: daily-post
-  cancel-in-progress: false
-
 env:
   MIRA_DATA_DIR: cloud
   PYTHONUNBUFFERED: "1"
 
 jobs:
   post:
+    name: ${{ matrix.auto }}
     if: github.ref == 'refs/heads/main'      # only the code on main ever posts, never a test branch
+    strategy:
+      fail-fast: false                       # one failing never stops the other
+      matrix:
+        include:
+          - auto: main
+            state: cloud/cloud.json
+          - auto: soulnity
+            state: cloud/soulnity.json
+    concurrency:
+      group: daily-post-${{ matrix.auto }}   # never two runs of the same post at once
+      cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash     # with this, a failing command is seen even when its words are also sent to the summary
     permissions:
-      contents: write   # saves cloud/cloud.json (used topics and post links only) back to the repo
-      issues: write     # opens an issue when the daily post fails
+      contents: write   # saves cloud/*.json (topics, the words of the post, links) back to the repo
+      issues: write     # opens an issue when a post fails or a token is about to end
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
+          ref: main                         # the newest record, even if this run waited behind another one
           persist-credentials: false        # the slide maker and other tools never see GitHub's token
 
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
@@ -49,17 +63,21 @@ jobs:
       - name: Check the time
         id: plan
         env:
+          AUTO: ${{ matrix.auto }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID_2: ${{ secrets.IG_USER_ID_2 }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
           HAS_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
           FORCE: ${{ inputs.force && '--force' || '' }}
         run: |
-          if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ] || [ "$HAS_GEMINI" != "true" ]; then
-            echo "::warning::Add GEMINI_API_KEY, IG_USER_ID and IG_ACCESS_TOKEN in Settings > Secrets and variables > Actions."
+          if [ "$HAS_GEMINI" != "true" ]; then
+            echo "::warning::Add GEMINI_API_KEY in Settings > Secrets and variables > Actions."
             echo "post=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          python -m mira cloud-daily --plan --output "$GITHUB_OUTPUT" $FORCE
+          python -m mira cloud-daily "$AUTO" plan --output "$GITHUB_OUTPUT" $FORCE
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         if: steps.plan.outputs.post == 'true'
@@ -76,65 +94,82 @@ jobs:
           npm ci --no-audit --no-fund
           npx remotion browser ensure
 
-      - name: Make and post today's post
+      - name: Make today's post
+        id: make
         if: steps.plan.outputs.post == 'true'
         env:
+          AUTO: ${{ matrix.auto }}
+          FORCE: ${{ inputs.force && '--force' || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          FB_PAGE_ID_MAIN: ${{ secrets.FB_PAGE_ID_MAIN }}
-          MAIN_HANDLE: ${{ secrets.MAIN_HANDLE }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID_2: ${{ secrets.IG_USER_ID_2 }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          MAIN_HANDLE: ${{ secrets.MAIN_HANDLE }}
+          SOULNITY_HANDLE: ${{ secrets.SOULNITY_HANDLE }}
           MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
+        run: python -m mira cloud-daily "$AUTO" make $FORCE | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Before posting: if this can't be saved, the next step doesn't run and nothing goes out.
+      - name: Save that it is about to post
+        id: note
+        if: steps.make.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # only so the check can make sure none of them is in the file before it is saved
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-        run: python -m mira cloud-daily --post | tee -a "$GITHUB_STEP_SUMMARY"
+        run: bash .github/scripts/save-cloud.sh "${{ matrix.state }}"
+
+      - name: Post it
+        id: send
+        if: steps.note.outcome == 'success'
+        env:
+          AUTO: ${{ matrix.auto }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID_2: ${{ secrets.IG_USER_ID_2 }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ID_MAIN: ${{ secrets.FB_PAGE_ID_MAIN }}
+          MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
+          # the Soulnity job never even sees the LinkedIn token
+          LINKEDIN_ACCESS_TOKEN: ${{ matrix.auto == 'main' && secrets.LINKEDIN_ACCESS_TOKEN || '' }}
+        run: python -m mira cloud-daily "$AUTO" send | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save what Mira remembers
+        id: save
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          # only so the check below can make sure none of them is in a file before it is saved
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-        run: |
-          for f in cloud/cloud.json cloud/carousels-main/state.json; do
-            [ -f "$f" ] && git add "$f"
-          done
-          if git diff --cached --quiet; then exit 0; fi
-          # never save a key or token to the public repo: stop if any saved file holds one
-          python -m mira.safety $(git diff --cached --name-only)
-          # and never numbers from insights: those stay on the laptop
-          if git diff --cached --name-only | grep -qiE 'learned|learner'; then
-            echo "::error::Learning files belong on the laptop only."; exit 1
-          fi
-          gh auth setup-git
-          git config user.name "mira-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Mira cloud $(date -u +%F)"
-          for i in 1 2 3; do
-            git pull --rebase --autostash && git push && exit 0
-            sleep 5
-          done
-          echo "::error::Couldn't save the cloud/ folder."
-          exit 1
+        run: bash .github/scripts/save-cloud.sh "${{ matrix.state }}"
 
-      - name: Tell you it failed
-        if: failure()
+      - name: Tell you if something needs you
+        if: always() && steps.plan.outputs.tell == 'true'
+        env:
+          AUTO: ${{ matrix.auto }}
+          GH_TOKEN: ${{ github.token }}
+          MIRA_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
+          LINKEDIN_TOKEN_EXPIRES: ${{ vars.LINKEDIN_TOKEN_EXPIRES }}
+          IG_TOKEN_EXPIRES: ${{ vars.IG_TOKEN_EXPIRES }}
+        run: python -m mira cloud-daily "$AUTO" tell
+
+      # Anything else that broke (an install, a save). A post that failed is told about by the step above.
+      - name: Tell you the run itself broke
+        if: failure() && steps.make.outcome != 'failure' && steps.send.outcome != 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="Mira's daily post failed"
-          open=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' || true)
-          body="Today's cloud run didn't post. Open the run to see why: $RUN"
-          if [ -n "$open" ]; then
-            # at most one note a day, so a broken token doesn't send you a message every hour
-            last=$(gh issue view "$open" --json updatedAt --jq '.updatedAt')
-            if [ $(( $(date -u +%s) - $(date -u -d "$last" +%s) )) -gt 72000 ]; then
-              gh issue comment "$open" --body "$body"
-            fi
-          else
-            gh issue create --title "$title" --body "$body"
+          title="Mira's daily run broke (${{ matrix.auto }}, $(TZ=Asia/Kolkata date +%F))"
+          there=$(gh issue list --state all --limit 100 --json title --jq '.[].title')
+          if ! grep -qxF "$title" <<< "$there"; then
+            gh issue create --title "$title" --body "The run stopped before it could post. Open it to see why: $RUN"
           fi

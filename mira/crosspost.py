@@ -12,15 +12,21 @@ import json
 import logging
 import re
 import secrets
+import time
 import urllib.parse
 from pathlib import Path
 from typing import Any, Callable
 
+from .http import HttpError
 from .safety import redact
 
 log = logging.getLogger("mira.crosspost")
 NAMES = {"facebook": "Facebook", "linkedin": "LinkedIn"}
 LINKEDIN_VERSION = "202611"                  # LinkedIn retires a version after about a year
+
+
+class Unclear(RuntimeError):
+    """The last step got no clear answer, so the post may be up. Never tried again by itself: look first."""
 
 
 def targets(env: dict[str, str], space: str = "main") -> list[str]:
@@ -82,8 +88,38 @@ def facebook(files: list[Path], caption: str, env: dict[str, str], space: str, v
     return f"https://www.facebook.com/{done}"
 
 
+def pdf(slides: list[Path], out: Path, title: str = "") -> Path:
+    """The slides as one PDF, a page each: LinkedIn shows it as a post people swipe through."""
+    from PIL import Image
+    first, *rest = [Image.open(f).convert("RGB") for f in slides]
+    first.save(out, "PDF", save_all=True, append_images=rest, resolution=150, quality=95, title=title)
+    return out
+
+
+def _wait_for_document(urn: str, head: dict[str, str], send: Callable, sleep: Callable[[float], None]) -> None:
+    """Wait until LinkedIn has read the PDF (up to a minute). A token that may only post can't always ask, so
+    then it just waits a little."""
+    for _ in range(12):
+        sleep(5)
+        try:
+            status = _data(send("https://api.linkedin.com/rest/documents/" + urllib.parse.quote(urn, safe=""),
+                                headers=head)).get("status")
+        except HttpError as exc:
+            log.info("Couldn't ask LinkedIn about the PDF: %s", exc)
+            sleep(10)
+            return
+        if status == "AVAILABLE":
+            return
+        if status == "PROCESSING_FAILED":
+            raise ValueError("LinkedIn couldn't read the PDF.")
+
+
 def linkedin(files: list[Path], caption: str, env: dict[str, str], space: str, video: bool,
-             send: Callable = _send) -> str:
+             send: Callable = _send, title: str = "", sleep: Callable[[float], None] = time.sleep) -> str:
+    """One PDF goes out as a document people swipe through; pictures as a multi-image post. Raises Unclear when
+    the post may be up but LinkedIn gave no clear answer."""
+    if space != "main":
+        raise ValueError("Only the main account goes to LinkedIn.")
     token = (env.get("LINKEDIN_ACCESS_TOKEN") or "").strip()
     if not token:
         raise ValueError("Add LINKEDIN_ACCESS_TOKEN to .env.")
@@ -112,6 +148,11 @@ def linkedin(files: list[Path], caption: str, env: dict[str, str], space: str, v
         api("videos?action=finalizeUpload", {"finalizeUploadRequest": {
             "video": start["video"], "uploadToken": start.get("uploadToken", ""), "uploadedPartIds": parts}})
         content = {"media": {"id": start["video"]}}
+    elif files[0].suffix.lower() == ".pdf":
+        start = _data(api("documents?action=initializeUpload", {"initializeUploadRequest": {"owner": owner}}))["value"]
+        put(start["uploadUrl"], files[0].read_bytes())
+        _wait_for_document(start["document"], head, send, sleep)
+        content = {"media": {"id": start["document"], "title": (title or "Swipe through")[:100]}}
     else:
         images = []
         for f in files[:20]:
@@ -122,10 +163,19 @@ def linkedin(files: list[Path], caption: str, env: dict[str, str], space: str, v
                    {"multiImage": {"images": [{"id": i, "altText": f"Slide {n}"} for n, i in enumerate(images, 1)]}})
     # LinkedIn reads these characters as markup, so each is escaped (# stays, for the hashtags)
     text = re.sub(r"([\\|{}@\[\]()<>*_~])", r"\\\1", caption)[:2900].rstrip("\\")
-    reply = api("posts", {"author": owner, "commentary": text, "visibility": "PUBLIC", "content": content,
-                          "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [],
-                                           "thirdPartyDistributionChannels": []},
-                          "lifecycleState": "PUBLISHED", "isReshareDisabledByAuthor": False})
+    body = {"author": owner, "commentary": text, "visibility": "PUBLIC", "content": content,
+            "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [], "thirdPartyDistributionChannels": []},
+            "lifecycleState": "PUBLISHED", "isReshareDisabledByAuthor": False}
+    try:
+        reply = api("posts", body)
+    except HttpError as exc:
+        if "DUPLICATE_POST" in str(exc):           # LinkedIn already has this exact post
+            return ""
+        if exc.status and 400 <= exc.status < 500 and exc.status != 408:
+            raise                                  # a clear no: nothing went up
+        raise Unclear(f"LinkedIn gave no clear answer, so the post may be up: {exc}") from exc
+    except Exception as exc:
+        raise Unclear(f"LinkedIn gave no clear answer, so the post may be up: {exc}") from exc
     made = {k.lower(): v for k, v in reply[1].items()}.get("x-restli-id", "")
     return f"https://www.linkedin.com/feed/update/{made}/" if made else ""
 

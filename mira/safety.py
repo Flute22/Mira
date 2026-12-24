@@ -68,7 +68,7 @@ def india_mentions(text: str) -> list[str]:
 
 SECRET_NAMES = ("IG_ACCESS_TOKEN", "LINKEDIN_ACCESS_TOKEN", "FB_PAGE_TOKEN", "GEMINI_API_KEY", "PIXABAY_API_KEY", "PEXELS_API_KEY",
                 "YOUTUBE_API_KEY", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN", "APIFY_TOKEN", "MIRA_APP_CODE",
-                "GITHUB_TOKEN", "GH_TOKEN")
+                "GITHUB_TOKEN", "GH_TOKEN", "ANTHROPIC_API_KEY")
 # Token shapes, for tokens that are never in the environment (a Page's own token, fetched at run time)
 _TOKEN_SHAPES = re.compile(
     r"EAA[A-Za-z0-9]{20,}|IGQ[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|ya29\.[0-9A-Za-z._-]{20,}"

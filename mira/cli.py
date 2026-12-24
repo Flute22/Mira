@@ -146,11 +146,14 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--min-age-hours", type=float, default=24)
     c = sub.add_parser("recheck", help="Check the sources of a topic's approved fact sheet again")
     c.add_argument("workflow")
-    c = sub.add_parser("cloud-daily", help="Mira in the cloud: learn from insights, then pick, make and post today's post")
-    c.add_argument("--plan", action="store_true", help="Only learn and say whether it's time to post")
-    c.add_argument("--post", action="store_true", help="Pick, make and post today's post")
-    c.add_argument("--force", action="store_true", help="Don't wait for today's posting time")
-    c.add_argument("--output", type=Path, help="With --plan: add post=true/false to this file (GITHUB_OUTPUT)")
+    c = sub.add_parser("cloud-daily", help="The two daily posts: main (Instagram and LinkedIn) and soulnity (a book)")
+    c.add_argument("auto", nargs="?", choices=["main", "soulnity"], default="main")
+    c.add_argument("step", nargs="?", choices=["plan", "make", "send", "tell", "dry-run"], default="plan",
+                   help="plan: is it time? make: write and draw it. send: post it. tell: open GitHub issues if needed. "
+                        "dry-run: make it for any day and post nothing")
+    c.add_argument("--force", action="store_true", help="Don't wait for today's posting time (still never posts twice)")
+    c.add_argument("--output", type=Path, help="With plan: add post=true/false to this file (GITHUB_OUTPUT)")
+    c.add_argument("--day", help="With dry-run: which day, like 2026-12-25 (tomorrow if left out)")
     sub.add_parser("backup", help="Copy the database to data/backups (keeps 30)")
     sub.add_parser("restore-check", help="Test that the latest backup restores")
     return p
@@ -247,20 +250,31 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
     elif cmd == "cloud-daily":
         from . import cloud
         from .safety import redact
+        from . import alerts
+        due, said = False, ""
         try:
-            if args.post:
-                print(redact(cloud.post(orch), orch.env))
-                due = False
+            if args.step == "plan":
+                due, said = cloud.plan(orch, force=args.force, auto=args.auto)
+            elif args.step == "make":
+                said = cloud.make(orch, args.auto, force=args.force)
+            elif args.step == "send":
+                said = cloud.send(orch, args.auto)
+            elif args.step == "tell":
+                said = alerts.tell(orch, args.auto)
             else:
-                due, why = cloud.plan(orch, force=args.force)
-                print(redact(why, orch.env))
+                import datetime as dt
+                root = Path(__file__).resolve().parent.parent
+                day = dt.date.fromisoformat(args.day) if args.day else cloud.now_ist().date() + dt.timedelta(days=1)
+                said = cloud.dry_run(orch, args.auto, day, root / "output" / "dry-run", root / "cloud")
+            print(redact(said, orch.env))
         except Exception as exc:  # noqa: BLE001 - the message is cleaned before anything is printed
             raise CloudFailed(redact(str(exc), orch.env)) from None
         finally:
             cloud.scrub(orch)
-        if args.output and not args.post:
+        if args.output and args.step == "plan":
             with args.output.open("a", encoding="utf-8") as f:
-                f.write(f"post={'true' if due else 'false'}\n")
+                tell = due or cloud.needs_you(orch, args.auto)
+                f.write(f"post={'true' if due else 'false'}\ntell={'true' if tell else 'false'}\n")
     elif cmd == "backup":
         print(f"Saved: {orch.backup()}")
     elif cmd == "restore-check":

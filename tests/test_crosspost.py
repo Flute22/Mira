@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from mira import crosspost
 
 ENV = {"MIRA_CROSSPOST": "facebook,linkedin", "IG_USER_ID": "main", "IG_USER_ID_2": "soul",
@@ -64,3 +66,43 @@ def test_a_failure_is_noted_and_hides_tokens(tmp_path):
 
     out = crosspost.share(files(tmp_path), "c", ENV, send=broken)
     assert "[hidden]" in out["linkedin"]["problem"] and "didn't go out" in crosspost.said(out)
+
+
+def pdf_calls(tmp_path, answer):
+    doc = tmp_path / "post.pdf"
+    doc.write_bytes(b"%PDF")
+    calls = []
+
+    def send(url, **kw):
+        calls.append((url, kw))
+        if "documents?action=initializeUpload" in url:
+            return 200, {}, json.dumps({"value": {"document": "urn:li:document:1", "uploadUrl": "https://up/1"}}).encode()
+        if "/rest/documents/" in url:
+            return 200, {}, b'{"status": "AVAILABLE"}'
+        if "rest/posts" in url and isinstance(answer, Exception):
+            raise answer
+        return 201, {"x-restli-id": "urn:li:share:9"}, b'{"sub": "me"}'
+
+    return calls, lambda space="main": crosspost.linkedin([doc], "c", ENV, space, False, send=send, title="Learn", sleep=lambda s: None)
+
+
+def test_a_pdf_goes_out_as_a_document(tmp_path):
+    calls, go = pdf_calls(tmp_path, None)
+    assert "urn:li:share:9" in go()
+    post = json.loads(calls[-1][1]["data"])
+    assert post["content"] == {"media": {"id": "urn:li:document:1", "title": "Learn"}}
+    assert any(u == "https://up/1" and kw["data"] == b"%PDF" for u, kw in calls)
+    calls.clear()
+    with pytest.raises(ValueError):
+        go("soulnity")
+    assert not calls
+
+
+def test_unclear_and_clear_answers_from_linkedin(tmp_path):
+    from mira.http import HttpError
+    for answer in (HttpError(None, "network error: timed out"), HttpError(502, "bad gateway"), RuntimeError("cut off")):
+        with pytest.raises(crosspost.Unclear):
+            pdf_calls(tmp_path, answer)[1]()
+    with pytest.raises(HttpError):
+        pdf_calls(tmp_path, HttpError(401, "expired"))[1]()
+    assert pdf_calls(tmp_path, HttpError(422, "DUPLICATE_POST"))[1]() == ""      # it is there already

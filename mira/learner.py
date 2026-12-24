@@ -322,8 +322,8 @@ def summary(seen: dict[str, Any], best_time: dict[str, Any], history: list[dict[
         lines += [f"- {h['date']}: {h['topic']} ({h.get('format', 'carousel')}, {h.get('category', '')})"
                   + (f" {h['link']}" if h.get("link") else "") for h in reversed(recent)]
     lines += ["", "## Using this in the cloud", "", "Mira in the cloud doesn't read this file. To have it follow "
-              "what Mira learned, set `\"cloud\": {\"post_hour\": 11, \"format\": \"carousel\"}` in "
-              "mira.settings.json (format: carousel or single) and push it to GitHub."]
+              "what Mira learned, set `\"cloud\": {\"post_hour\": 11}` in mira.settings.json and push it to GitHub. "
+              "The cloud always makes carousels."]
     return "\n".join(lines) + "\n"
 
 

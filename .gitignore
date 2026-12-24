@@ -41,7 +41,8 @@ data/LEARNED.md
 LEARNED.md
 **/LEARNED.md
 learner.json
-# Mira in the cloud: only cloud/cloud.json (topics and links) and cloud/carousels-main/state.json are kept
+# Mira in the cloud: only cloud/cloud.json and cloud/soulnity.json (topics, words and links) are kept
+cloud/slides/
 cloud/*.sqlite3*
 cloud/backups/
 cloud/carousels-main/*/

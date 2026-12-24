@@ -241,81 +241,129 @@ python -m mira import shortlists\<file>.json
 To turn it on, open the repo on GitHub, go to **Settings > Secrets and variables
 > Actions**, and add `GEMINI_API_KEY` (and `YOUTUBE_API_KEY` or `APIFY_TOKEN` if you have them).
 
-## A daily post while your laptop is off (Mira in the cloud)
+## Two daily posts while your laptop is off (Mira in the cloud)
 
-`.github/workflows/daily-post.yml` posts one fresh post to your **main account** every day on GitHub's free
-runners, with your laptop off. You don't pick the topic.
+`.github/workflows/daily-post.yml` makes and posts two things every day at **8:00 AM IST** on GitHub's free runners.
+You don't pick or approve anything.
 
-1. **Waits for the posting time:** `"cloud": {"post_hour": 11}` in `mira.settings.json` (9 to 22).
-2. **Picks a topic by itself:** a fresh, readable article on AI, technology, the future, productivity, learning,
-   education or upgrading yourself in the AI era (AI companies' blogs, Indian tech news, Hacker News), or a
-   book when no article can be read. A topic is never used twice: used topics are kept in `cloud/cloud.json`,
-   close look-alikes count as used, and so do your account's last 25 posts.
-3. **Makes and posts it** with Mira's own carousel pipeline: every line checked against the source (lines that
-   can't be checked are cut), minimal slides, this month's colour (cream, sage, night), your main account's
-   look with no Soulnity mark, posted to `IG_USER_ID` only. `"format": "single"` makes a one-picture book review
-   instead. The cover also goes up as a story (turn off with `"stories": {"teaser": false}`).
+| | Goes to | What it is |
+|---|---|---|
+| **main** | your main Instagram and your LinkedIn profile | one useful tech lesson |
+| **soulnity** | the Soulnity Instagram only | one book summary |
 
-It runs every hour from 9 AM to 10 PM and does nothing until the posting time has come. It never posts twice a
-day: if your main account already has a post today (from your laptop, or by hand), the cloud skips the day, and
-the laptop no longer asks you to pick a book or auto-posts at 11 AM: the only daily post is the cloud's 8 AM one. If it can't tell, it doesn't post.
+They are two separate jobs with their own records, so one failing never stops the other.
+
+**The tech lesson** changes type every day: Monday a concept explained, Tuesday a practical workflow, Wednesday a case
+study, Thursday a podcast summary, Friday business tech, Saturday a big idea from research, Sunday productivity with AI.
+If today's type has no good page, another type is used (never yesterday's) and the reason is saved in `cloud/cloud.json`.
+Each slide teaches one thing and the last one is something to try today. Every post is written from one page Mira
+fetched and read: official docs, engineering blogs, research pages, or a podcast that publishes its full transcript.
+The sources are listed in `mira/lessons.py` (`TYPES`). LinkedIn gets the slides as one PDF people swipe through, with
+its own caption.
+
+**The book summary** is a book on philosophy, psychology, mindfulness, focus or human behaviour that was never posted
+on either account. It is checked against the book's Wikipedia page; a book without one is skipped. It keeps the
+Soulnity mark and the colour of the month (cream, sage, night).
+
+**Checks.** Every line is checked against the page and cut if the page doesn't say it. A number or quotation that isn't
+on the page is always cut. All text comes from Gemini's free tier. If Gemini fails, the post fails and you are told;
+no paid AI is ever used here.
+
+**Nothing goes out twice.** Main Instagram, LinkedIn and Soulnity Instagram each have their own record for the day.
+Before posting, Mira saves "sending" to GitHub, so a run that dies half way is noticed by the next one.
+
+- Instagram: Mira looks at the account before every try. If you already posted something that day, it skips Instagram
+  (LinkedIn still goes out).
+- LinkedIn: Mira can't look there. If LinkedIn gives no clear answer, Mira doesn't try again and opens an issue asking you to look.
+- At most 2 failed tries a day for each place, 45 minutes or more apart. Then a GitHub issue names the place and the
+  reason. The second try uses the same words, so it needs no new Gemini call.
+
+### Setup
+
+On GitHub, open **Settings > Secrets and variables > Actions**. Under **Secrets**:
+
+| Secret | For | What |
+|---|---|---|
+| `GEMINI_API_KEY` | both | the same free key as in `.env` |
+| `IG_ACCESS_TOKEN` | both | long-lived token with `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` |
+| `IG_USER_ID` | both | your main Instagram account's ID (Soulnity uses it only to avoid repeating books) |
+| `IG_USER_ID_2` | soulnity | the Soulnity Instagram account's ID |
+| `FB_PAGE_ID` | soulnity | the Facebook Page linked to Soulnity |
+| `SOULNITY_HANDLE` | soulnity | the handle on the slides, `@_soulnity` |
+| `MIRA_CROSSPOST` | LinkedIn | `linkedin` turns LinkedIn on |
+| `LINKEDIN_ACCESS_TOKEN` | LinkedIn | lasts 60 days, see below |
+| `FB_PAGE_ID_MAIN`, `MAIN_HANDLE` | main, optional | Mira finds them by itself otherwise |
+| `PIXABAY_API_KEY` | both, optional | free line drawings on the slides |
+
+Under **Variables** (not Secrets):
+
+| Variable | What |
+|---|---|
+| `LINKEDIN_TOKEN_EXPIRES` | the date your LinkedIn token ends, like `2027-02-20` |
+| `IG_TOKEN_EXPIRES` | optional; Mira asks Instagram itself and only uses this if that fails |
+
+The two daily posts don't go to Facebook. `MIRA_CROSSPOST=facebook,linkedin` in `.env` still does that for posts you
+make on your laptop.
+
+### LinkedIn token, every 60 days
+
+1. The first time only: make a free app at https://www.linkedin.com/developers/ (it asks for a company page) and add the
+   products "Share on LinkedIn" and "Sign In with LinkedIn using OpenID Connect".
+2. Open https://www.linkedin.com/developers/tools/oauth/token-generator, pick the app, tick `openid`, `profile` and
+   `w_member_social`, and make a token.
+3. Replace the secret `LINKEDIN_ACCESS_TOKEN`, and set the variable `LINKEDIN_TOKEN_EXPIRES` to 60 days from today.
+
+Mira opens a GitHub issue 7 days before the date, for LinkedIn and for Instagram. LinkedIn gives tokens that renew
+themselves only to approved partners, so this step stays yours.
+
+### The 8 AM alarm (cron-job.org)
+
+GitHub's own timer can be hours late, so a free outside timer starts the run and GitHub's timer is the backup. The timer
+only starts it; Mira still decides what is due, so extra starts never post twice.
+
+1. GitHub > your picture > Settings > Developer settings > Personal access tokens > **Fine-grained tokens** > Generate.
+   Repository access: **Only select repositories**, `Flute22/Mira`. Permissions: **Actions: Read and write** and nothing
+   else (GitHub adds "Metadata: Read-only" itself). Expiry: up to 1 year; put the date in your calendar.
+2. Make a free account at https://cron-job.org > Create cronjob:
+   - URL `https://api.github.com/repos/Flute22/Mira/actions/workflows/daily-post.yml/dispatches`
+   - Schedule: every day at **7:50**, **8:05** and **9:00**, time zone **Asia/Kolkata**
+   - Advanced: method **POST**, body `{"ref":"main"}`
+   - Headers: `Authorization: Bearer <the token>`, `Accept: application/vnd.github+json`, `Content-Type: application/json`
+3. Press **Test run**. A good answer is HTTP 204. The token lives only in cron-job.org.
+
+7:50 makes the post and waits until 8:00 to send it. 8:05 is there if that start was lost, 9:00 for a second try. Don't send
+`force`.
+
+### Try it without posting
+
+```powershell
+python -m mira cloud-daily main dry-run
+```
+
+```powershell
+python -m mira cloud-daily soulnity dry-run
+```
+
+This makes tomorrow's slides, the LinkedIn PDF and the captions in `output\dry-run\` and posts nothing. Add
+`--day 2026-12-27` for another day. To post for real by hand: **Actions > daily post > Run workflow** on `main`, and tick
+**force** if it isn't 8 AM yet.
 
 **Learning stays on your laptop.** The cloud never reads your insights and never saves numbers to GitHub.
 While Mira is open on your laptop, the learning agent (`mira/learner.py`) reads your insights once a day and
-writes `data/LEARNED.md`: which format, subjects, headlines and hour did best (it changes slowly: carousel for
-two weeks, then fixed, one more check after three months, switching only if 15%+ better). `data/` is in
-`.gitignore`, so none of it goes to GitHub. To have the cloud follow it, change `cloud.post_hour` or
-`cloud.format` in `mira.settings.json` and push.
+writes `data/LEARNED.md`: which format, subjects, headlines and hour did best. `data/` is in `.gitignore`, so none of
+it goes to GitHub. To change the posting hour, set `cloud.post_hour` in `mira.settings.json` (8 to 22) and push; move
+the cron-job.org times too.
 
-**Setup:** open the repo on GitHub, **Settings > Secrets and variables > Actions > New repository secret**:
-
-| Secret | Needed | What |
-|---|---|---|
-| `GEMINI_API_KEY` | yes | the same free key as in `.env` |
-| `IG_USER_ID` | yes | your main Instagram account's ID |
-| `IG_ACCESS_TOKEN` | yes | long-lived token with `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` (the cloud doesn't need `instagram_manage_insights`) |
-| `FB_PAGE_ID_MAIN` | no | the Facebook Page linked to your main account (Mira finds it by itself otherwise) |
-| `MAIN_HANDLE` | no | your @handle for the slides (Mira asks Instagram otherwise) |
-| `PIXABAY_API_KEY` | no | free line drawings on the slides |
-| `MIRA_CROSSPOST` | no | `facebook,linkedin` to post there too |
-| `LINKEDIN_ACCESS_TOKEN` | no | for LinkedIn; lasts 60 days |
-
-**Facebook and LinkedIn too.** Set `MIRA_CROSSPOST=facebook,linkedin` in `.env`. After a post or reel is up on
-Instagram, Mira puts it on the linked Facebook Page (same `IG_ACCESS_TOKEN`) and, for the main account, on your
-LinkedIn profile. For LinkedIn, make a free app at linkedin.com/developers (it asks for a company page), add
-"Share on LinkedIn" and "Sign In with LinkedIn using OpenID Connect", and create a token with `openid`,
-`profile` and `w_member_social` in its OAuth token generator.
-
-When you make a new `IG_ACCESS_TOKEN`, update the secret too. To try it: **Actions > daily post > Run
-workflow** on `main`, tick **force**. If a day fails, GitHub opens an issue called "Mira's daily post failed"
-with a link to the run (at most one note a day).
-
-**A backup alarm, so 8 AM doesn't depend on GitHub's scheduler.** GitHub sometimes drops or delays scheduled
-runs for hours. A free outside timer can start the same workflow on time. It starts the run only; Mira still
-decides (wrong hour, already posted today, or two failed tries means it does nothing), so it never posts twice.
-One-time setup, no laptop needed:
-
-1. GitHub > Settings > Developer settings > Personal access tokens > **Fine-grained tokens** > Generate. Repository
-   access: **only `Flute22/Mira`**. Permissions: **Actions: Read and write** (nothing else). Expiry: 1 year.
-2. Make a free account at cron-job.org > Create cronjob. URL:
-   `https://api.github.com/repos/Flute22/Mira/actions/workflows/daily-post.yml/dispatches`
-   Method **POST**, body `{"ref":"main"}`, headers `Authorization: Bearer <the token>`,
-   `Accept: application/vnd.github+json`, `Content-Type: application/json`. Time zone Asia/Kolkata.
-   Schedule it at 8:05, 8:25 and 8:45 (do **not** tick force). A good answer is HTTP 204.
-3. The token lives only in cron-job.org, never in this repo or in GitHub Secrets.
-
-**Safety:** keys live only in GitHub Secrets. The workflow runs only on a schedule or when you start it, only
-from `main`; its actions are pinned to exact versions; it gets write access only to save `cloud/` and open the
-failure issue; GitHub's token isn't left in the checkout; the slide maker runs without any keys; every message,
-log line and saved file is cleaned of anything that looks like a key or token, and the save step refuses to
-commit a file that still holds one (or any learning file). In **Settings > Actions > General**, choose
-"Require approval for all external contributors" so nobody else's pull request runs workflows without your OK
-(pull requests from forks never get your secrets either way).
+**Safety:** keys live only in GitHub Secrets. The workflow runs only on a schedule or when it is started, only
+from `main`; its actions are pinned to exact versions; it gets write access only to save `cloud/` and open
+issues; GitHub's token isn't left in the checkout; the slide maker runs without any keys; the Soulnity job never
+gets the LinkedIn token to post with; every message, log line and saved file is cleaned of anything that looks like a
+key or token, and the save step refuses to commit a file that still holds one (or any learning file). In
+**Settings > Actions > General**, choose "Require approval for all external contributors" so nobody else's pull request
+runs workflows without your OK (pull requests from forks never get your secrets either way).
 
 What Instagram's API can't do: add music, stickers, polls or links to a story; show a story's numbers after
-it's gone (24 hours); schedule a post (Mira posts at the time instead). Meta also caps how many posts an account
-can publish through the API each day (see "content publishing limit" in Meta's docs); one post and one story a
-day stays far below it.
+it's gone (24 hours); schedule a post (Mira posts at the time instead).
 
 ## Posting to Instagram
 
