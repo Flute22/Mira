@@ -1,13 +1,30 @@
 {
- "history": [],
+ "history": [
+  {
+   "date": "2026-12-24",
+   "status": "posted",
+   "topic": "Meditations",
+   "type": "book",
+   "url": "",
+   "source_title": "Meditations",
+   "kind": "book",
+   "category": "books",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhUz2SOj5iw/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhUz2SOj5iw/"
+   }
+  }
+ ],
  "day": {
   "date": "2026-12-24",
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-24T14:17:01.959556+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhUz2SOj5iw/"
    }
   },
   "post": {
