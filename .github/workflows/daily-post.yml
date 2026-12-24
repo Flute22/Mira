@@ -1,7 +1,7 @@
 name: daily post
 
 # Two separate daily posts at 8 AM (India time), with your laptop off:
-#   main      a useful tech lesson, to your main Instagram account and your LinkedIn profile
+#   main      a useful tech lesson, to your main Instagram account, your LinkedIn profile and your Facebook Page
 #   soulnity  a book summary, to the Soulnity Instagram account only
 # Each is its own job, so one failing never stops the other. The alarm that starts this on time is cron-job.org
 # (see README); the times below are the backup. A run that finds nothing to do stops within a minute.

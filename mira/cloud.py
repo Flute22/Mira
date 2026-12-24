@@ -1,6 +1,7 @@
 """Mira in the cloud: two separate daily posts at 8 AM (India time), with your laptop off.
 
-  main      one useful tech lesson, to your main Instagram account and (as a swipeable PDF) your LinkedIn profile
+  main      one useful tech lesson, to your main Instagram account, your LinkedIn profile (as a swipeable PDF)
+            and the Facebook Page linked to that Instagram account
   soulnity  one book summary, to the Soulnity Instagram account only
 
 .github/workflows/daily-post.yml runs each one as its own job, so one failing never stops the other:
@@ -11,8 +12,8 @@
   4. alerts    (mira/alerts.py) a GitHub issue after two failed tries, or when a token is about to run out
 
 Why nothing goes out twice: each place has its own record for the day. "sending" is saved first, so if a run dies
-half way, the next one knows. Instagram is then asked whether the post is up. LinkedIn can't be asked with the
-permission a normal app gets, so an unclear LinkedIn post is never tried again: you get an issue instead.
+half way, the next one knows. Instagram is then asked whether the post is up. An unclear LinkedIn or
+Facebook post is never tried again: you get an issue instead.
 
 The words are kept for the day, so a second try posts the same thing and needs no new Gemini call.
 The cloud never reads your insights and never saves numbers: only topics, the words of the post, and links.
@@ -40,7 +41,7 @@ DEFAULT_HOUR = 11
 LEAD = dt.timedelta(minutes=20)                 # a run may start this early, make the post, and wait for the hour
 TRIES, GAP = 2, dt.timedelta(minutes=45)        # failed tries per place per day, and the wait between them
 AUTOS: dict[str, dict[str, Any]] = {
-    "main": {"state": "cloud.json", "places": ("instagram", "linkedin"), "account": "IG_USER_ID"},
+    "main": {"state": "cloud.json", "places": ("instagram", "linkedin", "facebook"), "account": "IG_USER_ID"},
     "soulnity": {"state": "soulnity.json", "places": ("instagram",), "account": "IG_USER_ID_2"},
 }
 DONE = ("posted", "skipped", "unclear")
@@ -55,7 +56,7 @@ def now_ist() -> dt.datetime:
 
 
 def place_name(auto: str, place: str) -> str:
-    return "LinkedIn" if place == "linkedin" else "Soulnity Instagram" if auto == "soulnity" else "main Instagram"
+    return crosspost.NAMES.get(place) or ("Soulnity Instagram" if auto == "soulnity" else "main Instagram")
 
 
 # ------------------------------------------------------------------ memory (the cloud/ folder)
@@ -163,9 +164,10 @@ def _opening(o: Any, now: dt.datetime) -> dt.datetime:
 
 
 def places(o: Any, auto: str) -> list[str]:
-    """Where this post goes. LinkedIn only when it is switched on, and never for Soulnity."""
+    """Where this post goes. LinkedIn and Facebook only when switched on (MIRA_CROSSPOST), and never
+    for Soulnity."""
     return [p for p in AUTOS[auto]["places"]
-            if p != "linkedin" or (auto == "main" and "linkedin" in crosspost.targets(o.env, "main"))]
+            if p == "instagram" or (auto == "main" and p in crosspost.targets(o.env, "main"))]
 
 
 def _today(state: dict[str, Any], day: dt.date) -> dict[str, Any]:
@@ -180,9 +182,10 @@ def _today(state: dict[str, Any], day: dt.date) -> dict[str, Any]:
 def _settle(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable[..., bytes]) -> None:
     """Clear up what an earlier run left: "sending" with no answer, and Instagram posts that are up after all."""
     today = _today(state, day)
-    spot = today["places"].get("linkedin")
-    if spot and spot["status"] == "sending":
-        spot.update(status="unclear", why="The run stopped while posting to LinkedIn, so the post may be up.")
+    for place, name in crosspost.NAMES.items():
+        spot = today["places"].get(place)
+        if spot and spot["status"] == "sending":
+            spot.update(status="unclear", why=f"The run stopped while posting to {name}, so the post may be up.")
     spot = today["places"].get("instagram")
     if spot and spot["status"] in DONE:
         return
@@ -226,7 +229,7 @@ def plan(o: Any, now: dt.datetime | None = None, force: bool = False, call: Call
     before = copy.deepcopy(state)
     try:
         _settle(o, auto, state, now.date(), call)
-    except ValueError as exc:                        # Instagram can't be asked: a failed try, and LinkedIn may still go out
+    except ValueError as exc:                        # Instagram can't be asked: a failed try, and the others may still go out
         log.warning("%s", exc)
         spot = _today(state, now.date())["places"].setdefault("instagram", {"status": "failed", "tries": 0})
         if spot["status"] == "sending":              # that try is counted already; Mira looks again before the next one
@@ -389,7 +392,7 @@ def _to_instagram(o: Any, auto: str, post: dict[str, Any], files: list[Path], da
 
 def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Callable[..., bytes] = request,
          publish: Callable[..., str] = carousel.publish, linkedin: Callable[..., str] = crosspost.linkedin,
-         sleep: Callable[[float], None] = time.sleep) -> str:
+         sleep: Callable[[float], None] = time.sleep, facebook: Callable[..., str] = crosspost.facebook) -> str:
     """Post to every place noted "sending". Each is tried once and saved at once. Raises CloudError if one failed."""
     data_dir = o.settings.data_dir
     now = now or now_ist()
@@ -407,10 +410,12 @@ def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Calla
             continue
         name = place_name(auto, place)
         try:
+            if place != "instagram" and auto != "main":
+                raise ValueError(f"Only the main account goes to {name}.")
             if place == "linkedin":
-                if auto != "main":
-                    raise ValueError("Only the main account goes to LinkedIn.")
                 link = linkedin([folder / "post.pdf"], post["linkedin_text"], o.env, "main", False, title=post["title"])
+            elif place == "facebook":
+                link = facebook(files, post["instagram_text"], o.env, "main", False)
             else:
                 link = _to_instagram(o, auto, post, files, now.date(), call, publish, sleep)
             spot.update(status="posted", link=link, why="")

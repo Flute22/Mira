@@ -248,7 +248,7 @@ You don't pick or approve anything.
 
 | | Goes to | What it is |
 |---|---|---|
-| **main** | your main Instagram and your LinkedIn profile | one useful tech lesson |
+| **main** | your main Instagram, your LinkedIn profile and your Facebook Page | one useful tech lesson |
 | **soulnity** | the Soulnity Instagram only | one book summary |
 
 They are two separate jobs with their own records, so one failing never stops the other.
@@ -273,12 +273,12 @@ Soulnity mark and the colour of the month (cream, sage, night).
 on the page is always cut. All text comes from Gemini's free tier. If Gemini fails, the post fails and you are told;
 no paid AI is ever used here.
 
-**Nothing goes out twice.** Main Instagram, LinkedIn and Soulnity Instagram each have their own record for the day.
+**Nothing goes out twice.** Main Instagram, LinkedIn, Facebook and Soulnity Instagram each have their own record for the day.
 Before posting, Mira saves "sending" to GitHub, so a run that dies half way is noticed by the next one.
 
 - Instagram: Mira looks at the account before every try. If you already posted something that day, it skips Instagram
-  (LinkedIn still goes out).
-- LinkedIn: Mira can't look there. If LinkedIn gives no clear answer, Mira doesn't try again and opens an issue asking you to look.
+  (LinkedIn and Facebook still go out).
+- LinkedIn and Facebook: if there is no clear answer, Mira doesn't try again and opens an issue asking you to look.
 - At most 2 failed tries a day for each place, 45 minutes or more apart. Then a GitHub issue names the place and the
   reason. The second try uses the same words, so it needs no new Gemini call.
 
@@ -294,7 +294,7 @@ On GitHub, open **Settings > Secrets and variables > Actions**. Under **Secrets*
 | `IG_USER_ID_2` | soulnity | the Soulnity Instagram account's ID |
 | `FB_PAGE_ID` | soulnity | the Facebook Page linked to Soulnity |
 | `SOULNITY_HANDLE` | soulnity | the handle on the slides, `@_soulnity` |
-| `MIRA_CROSSPOST` | LinkedIn | `linkedin` turns LinkedIn on |
+| `MIRA_CROSSPOST` | LinkedIn, Facebook | `linkedin,facebook` turns both on; `linkedin` is LinkedIn only |
 | `LINKEDIN_ACCESS_TOKEN` | LinkedIn | lasts 60 days, see below |
 | `FB_PAGE_ID_MAIN`, `MAIN_HANDLE` | main, optional | Mira finds them by itself otherwise |
 | `PIXABAY_API_KEY` | both, optional | free line drawings on the slides |
@@ -306,8 +306,9 @@ Under **Variables** (not Secrets):
 | `LINKEDIN_TOKEN_EXPIRES` | the date your LinkedIn token ends, like `2027-02-20` |
 | `IG_TOKEN_EXPIRES` | optional; Mira asks Instagram itself and only uses this if that fails |
 
-The two daily posts don't go to Facebook. `MIRA_CROSSPOST=facebook,linkedin` in `.env` still does that for posts you
-make on your laptop.
+Facebook gets the tech lesson only, with the Instagram words, on the Page linked to your main Instagram. It uses
+`IG_ACCESS_TOKEN`, which needs `pages_manage_posts`; a personal profile can't be posted to. Soulnity stays on Instagram.
+In `.env`, `MIRA_CROSSPOST=facebook,linkedin` does the same for posts you make on your laptop.
 
 ### LinkedIn token, every 60 days
 

@@ -1,6 +1,6 @@
 """GitHub issues that tell you when a daily post needs you. Each title is used once, so you never get it twice.
 
-  - a place (main Instagram, LinkedIn, Soulnity Instagram) failed twice today, or LinkedIn gave no clear answer
+  - a place (main Instagram, LinkedIn, Facebook, Soulnity Instagram) failed twice today, or gave no clear answer
   - the LinkedIn or Instagram token runs out within 7 days
 
 LinkedIn doesn't tell a normal app when its token ends, so you save the date as the repository variable
@@ -67,7 +67,7 @@ def wanted(o: Any, auto: str, now: dt.datetime, call: Callable[..., bytes] = req
             if spot["status"] == "unclear":
                 out.append((f"Mira: check {name} for {day['date']}",
                             f"Mira can't tell if today's post is on {name}, so it won't try again.\n\nReason: {spot['why']}\n\n"
-                            "Please look at your profile. If the post isn't there, you can post it by hand."))
+                            "Please look there yourself. If the post isn't there, you can post it by hand."))
             elif spot["status"] == "failed" and spot.get("tries", 0) >= cloud.TRIES:
                 out.append((f"Mira: {name} didn't post on {day['date']}",
                             f"Today's post didn't go out on {name} after {spot['tries']} tries. Mira tries again tomorrow.\n\n"

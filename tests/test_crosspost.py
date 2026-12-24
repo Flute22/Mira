@@ -106,3 +106,25 @@ def test_unclear_and_clear_answers_from_linkedin(tmp_path):
     with pytest.raises(HttpError):
         pdf_calls(tmp_path, HttpError(401, "expired"))[1]()
     assert pdf_calls(tmp_path, HttpError(422, "DUPLICATE_POST"))[1]() == ""      # it is there already
+
+
+def test_unclear_and_clear_answers_from_facebook(tmp_path):
+    from mira.http import HttpError
+
+    def go(step, answer):
+        calls = []
+        ok = fake(calls)
+
+        def send(url, **kw):
+            if step in url:
+                raise answer
+            return ok(url, **kw)
+        return crosspost.facebook(files(tmp_path), "c", ENV, "main", False, send=send)
+
+    for answer in (HttpError(None, "timed out"), HttpError(500, "oops"), HttpError(400, '{"error": {"is_transient": true}}')):
+        with pytest.raises(crosspost.Unclear):
+            go("/feed", answer)
+    with pytest.raises(HttpError):
+        go("/feed", HttpError(403, "no permission"))
+    with pytest.raises(HttpError):                          # the hidden photos: nothing is up, so it may be tried again
+        go("/photos", HttpError(500, "oops"))

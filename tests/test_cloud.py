@@ -169,6 +169,7 @@ class World:
         self.api, self.sent, self.slept, self.written = Accounts(), [], [], 0
         self.instagram_fails: Any = None
         self.linkedin_fails: Any = None
+        self.facebook_fails: Any = None
         self.o = SimpleNamespace(env=dict(env or FULL), gateway=None, fetch=None, settings=SimpleNamespace(
             data_dir=tmp_path, pixabay_api_key="", profile={"cloud": {"post_hour": 8}}))
 
@@ -199,6 +200,13 @@ class World:
         self.sent.append(("linkedin", space))
         return "https://li/1"
 
+    def facebook(self, files: list[Path], text: str, env: Any, space: str, video: bool) -> str:
+        if self.facebook_fails:
+            raise self.facebook_fails
+        assert [f.name for f in files] == ["01.jpg", "02.jpg"] and text.startswith("Words for main") and not video
+        self.sent.append(("facebook", space))
+        return "https://fb/1"
+
     def plan(self, now: dt.datetime, auto: str = "main", force: bool = False) -> bool:
         return cloud.plan(self.o, now, force, self.api, auto)[0]
 
@@ -207,7 +215,7 @@ class World:
 
     def send(self, now: dt.datetime, auto: str = "main") -> str:
         self.now = now
-        return cloud.send(self.o, auto, now, self.api, self.publish, self.linkedin, self.slept.append)
+        return cloud.send(self.o, auto, now, self.api, self.publish, self.linkedin, self.slept.append, self.facebook)
 
     def run(self, now: dt.datetime, auto: str = "main") -> str:
         """What the workflow does; returns what was said, or the error."""
@@ -237,6 +245,45 @@ def test_main_goes_to_both_places_once_and_soulnity_only_to_its_own(tmp_path: Pa
     entry = cloud.load(tmp_path)["history"][-1]
     assert entry["link"] == "https://ig/main" and entry["places"]["linkedin"] == "https://li/1" and entry["type"] == "concept"
     assert w.run(at(25, 8, 5)) != "nothing" and w.written == 3              # the next day is a new post
+
+
+BOTH = {**FULL, "MIRA_CROSSPOST": "linkedin,facebook"}
+
+
+def test_facebook_gets_the_main_lesson_once_and_never_soulnity(tmp_path: Path) -> None:
+    w = World(tmp_path, BOTH)
+    for hour in (8, 9, 12, 20):
+        w.run(at(24, hour, 5))
+        w.run(at(24, hour, 5), "soulnity")
+        assert not w.plan(at(24, hour, 55), force=True)
+    assert sorted(w.sent) == [("facebook", "main"), ("instagram", "main"), ("instagram", "soulnity"), ("linkedin", "main")]
+    assert cloud.load(tmp_path)["history"][-1]["places"]["facebook"] == "https://fb/1"
+    assert cloud.places(World(tmp_path).o, "main") == ["instagram", "linkedin"]          # off until switched on
+
+
+def test_facebook_failing_never_reposts_the_others(tmp_path: Path) -> None:
+    w = World(tmp_path, BOTH)
+    w.facebook_fails = ValueError("HTTP 400: no")
+    assert "Facebook" in w.run(at(24, 8, 5))
+    w.run(at(24, 9, 5))
+    w.facebook_fails = None
+    assert w.run(at(24, 12, 5)) == "nothing" and w.written == 1
+    assert sorted(w.sent) == [("instagram", "main"), ("linkedin", "main")]
+    assert any("Facebook didn't post" in t for t, _ in alerts.wanted(w.o, "main", at(24, 12, 5), w.api))
+
+
+def test_an_unclear_facebook_answer_or_a_dead_run_is_never_tried_again(tmp_path: Path) -> None:
+    w = World(tmp_path, BOTH)
+    w.facebook_fails = crosspost.Unclear("no clear answer")
+    w.run(at(24, 8, 5))
+    w.facebook_fails = None
+    assert w.run(at(24, 9, 5)) == "nothing" and w.spots()["facebook"] == "unclear"
+    w = World(tmp_path / "b", BOTH)
+    w.plan(at(24, 8, 5))
+    w.make(at(24, 8, 5))                                                    # saved "sending", then the machine died
+    w.run(at(24, 9, 5))
+    assert w.spots()["facebook"] == "unclear" and ("facebook", "main") not in w.sent
+    assert any("check Facebook" in t for t, _ in alerts.wanted(w.o, "main", at(24, 9, 5), w.api))
 
 
 def test_an_early_start_waits_for_8_o_clock(tmp_path: Path) -> None:

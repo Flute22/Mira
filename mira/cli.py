@@ -146,7 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--min-age-hours", type=float, default=24)
     c = sub.add_parser("recheck", help="Check the sources of a topic's approved fact sheet again")
     c.add_argument("workflow")
-    c = sub.add_parser("cloud-daily", help="The two daily posts: main (Instagram and LinkedIn) and soulnity (a book)")
+    c = sub.add_parser("cloud-daily", help="The two daily posts: main (Instagram, LinkedIn and Facebook) and soulnity (a book)")
     c.add_argument("auto", nargs="?", choices=["main", "soulnity"], default="main")
     c.add_argument("step", nargs="?", choices=["plan", "make", "send", "tell", "dry-run"], default="plan",
                    help="plan: is it time? make: write and draw it. send: post it. tell: open GitHub issues if needed. "

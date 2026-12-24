@@ -43,6 +43,18 @@ def _data(reply: tuple[int, dict[str, str], bytes]) -> dict[str, Any]:
     return json.loads(reply[2] or b"{}")
 
 
+def _last_step(name: str, post: Callable[[], Any]) -> Any:
+    """The one call that makes a post public. A clear no is raised as it is; anything else means it may be up."""
+    try:
+        return post()
+    except HttpError as exc:
+        if exc.status and 400 <= exc.status < 500 and exc.status != 408 and '"is_transient":true' not in str(exc).replace(" ", ""):
+            raise
+        raise Unclear(f"{name} gave no clear answer, so the post may be up: {exc}") from exc
+    except Exception as exc:
+        raise Unclear(f"{name} gave no clear answer, so the post may be up: {exc}") from exc
+
+
 def _multipart(fields: dict[str, str], file: Path, kind: str) -> tuple[bytes, str]:
     edge = secrets.token_hex(16)
     body = b"".join(f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
@@ -54,6 +66,8 @@ def _multipart(fields: dict[str, str], file: Path, kind: str) -> tuple[bytes, st
 
 def facebook(files: list[Path], caption: str, env: dict[str, str], space: str, video: bool,
              send: Callable = _send) -> str:
+    """Pictures go out as one post with several photos. Raises Unclear when the post may be up but Facebook gave no
+    clear answer; the photos before it are uploaded hidden, so failing there leaves nothing on the Page."""
     version = env.get("IG_GRAPH_VERSION") or "v26.0"
     base = f"https://graph.facebook.com/{version}"
     ig = (env.get("IG_USER_ID" if space == "main" else "IG_USER_ID_2") or "").strip()
@@ -83,8 +97,8 @@ def facebook(files: list[Path], caption: str, env: dict[str, str], space: str, v
         for i, f in enumerate(files):
             photo = upload(f"{base}/{page}/photos", {"published": "false"}, f, "image/jpeg")
             form[f"attached_media[{i}]"] = json.dumps({"media_fbid": photo})
-        done = _data(send(f"{base}/{page}/feed", method="POST", headers=auth,
-                          data=urllib.parse.urlencode(form).encode()))["id"]
+        done = _last_step("Facebook", lambda: _data(send(f"{base}/{page}/feed", method="POST", headers=auth,
+                                                         data=urllib.parse.urlencode(form).encode()))["id"])
     return f"https://www.facebook.com/{done}"
 
 
@@ -167,15 +181,11 @@ def linkedin(files: list[Path], caption: str, env: dict[str, str], space: str, v
             "distribution": {"feedDistribution": "MAIN_FEED", "targetEntities": [], "thirdPartyDistributionChannels": []},
             "lifecycleState": "PUBLISHED", "isReshareDisabledByAuthor": False}
     try:
-        reply = api("posts", body)
+        reply = _last_step("LinkedIn", lambda: api("posts", body))
     except HttpError as exc:
         if "DUPLICATE_POST" in str(exc):           # LinkedIn already has this exact post
             return ""
-        if exc.status and 400 <= exc.status < 500 and exc.status != 408:
-            raise                                  # a clear no: nothing went up
-        raise Unclear(f"LinkedIn gave no clear answer, so the post may be up: {exc}") from exc
-    except Exception as exc:
-        raise Unclear(f"LinkedIn gave no clear answer, so the post may be up: {exc}") from exc
+        raise
     made = {k.lower(): v for k, v in reply[1].items()}.get("x-restli-id", "")
     return f"https://www.linkedin.com/feed/update/{made}/" if made else ""
 
