@@ -33,6 +33,22 @@
    "post_id": "f0a53ef230",
    "at": "2026-12-23T14:12:24.005526+05:30",
    "story": ""
+  },
+  {
+   "date": "2026-12-24",
+   "status": "posted",
+   "topic": "Predict protein shapes using artificial intelligence",
+   "type": "research",
+   "url": "https://www.nobelprize.org/prizes/chemistry/2024/popular-information/",
+   "source_title": "AlphaFold: how AI learned to predict the shape of proteins",
+   "kind": "article",
+   "category": "future",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhU0E9hn6Pg/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhU0E9hn6Pg/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541787463497867264/"
+   }
   }
  ],
  "day": {
@@ -40,15 +56,17 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-24T14:16:42.303930+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhU0E9hn6Pg/"
    },
    "linkedin": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-24T14:16:42.303930+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541787463497867264/"
    }
   },
   "post": {
