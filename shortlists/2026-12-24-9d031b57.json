@@ -1,0 +1,462 @@
+{
+  "shortlist_id": "9d031b57-6047-4e47-97e2-665e4da8b818",
+  "correlation_id": "dcc8b63e-16f1-4e08-bf16-a8ce4261a104",
+  "created_at": "2026-12-24T09:13:24Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "e326e717-971d-4212-9604-5c0d56b45dd6",
+      "rank": 1,
+      "title_en": "The AI Math Revolution",
+      "title_hi": null,
+      "topic_summary": "AI is fundamentally changing how mathematics is done, moving from human-led proofs to AI-assisted discovery.",
+      "why_now": "This is a profound shift in the oldest scientific discipline, signaling a change in how we define 'knowledge'.",
+      "audience_value": "It challenges the viewer's understanding of human intelligence and creativity.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 7h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Is AI doing math, or is it just 'guessing' the next step? The philosophical implications of AI-led discovery.",
+      "storytelling_potential": "The story of how AI solved problems that stumped humans for decades.",
+      "educational_value": "It highlights the intersection of AI and fundamental science.",
+      "evidence_readiness": "Recent breakthroughs in AI-driven math are well-documented.",
+      "format_recommendation": "DOCUMENTARY",
+      "score_total": 75.1,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "It's a fascinating 'big idea' that makes people stop and think."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The idea of a machine 'thinking' in ways humans can't is inherently dramatic."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most people haven't heard about the AI revolution in pure mathematics."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "Deeply educational about the nature of discovery."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "Supported by recent academic and scientific reports."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Great potential for abstract, beautiful visualizations of mathematical concepts."
+        },
+        "timeliness": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "published 2026-12-24T02:13:02Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Could become too abstract or academic",
+        "Needs to be grounded in why this matters for the future of science",
+        "Sensitive topic (health): handle with extra care.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "ac1902f7-75c7-4f1f-b882-7ad8ea7edc4d",
+          "source_id": "da55386b-0067-45a0-a31c-13d8092dba73",
+          "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQU1lLLVY4WTVISUlPbUVVUGFyZHpIVmdiVHdvYUVOSHpab3VjSXVOU2FCUlpyNHJKUjZ6eHl2cFFDLWt6c3VjR2NSNFAyQ25OT1VOT3ItSGtIRE1XMkJCOFNZOWRTZERvZTJSdm9abmJ5bEVsdjYyR21UdlllNkZvdl9STERnelhXTmtyS0FQbnBrcGR1cnF0S3Y2QllmZzZxSTJRejZqYTJ3cHE5MFY2dXJPNzE?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What are the most significant math problems solved by AI recently?",
+        "How does AI-assisted math differ from traditional human approaches?",
+        "What does this mean for the future of scientific research?"
+      ]
+    },
+    {
+      "topic_id": "1bd2d8c7-2d67-4885-9daa-f078d11dc6b1",
+      "rank": 2,
+      "title_en": "India vs China: The AI Productivity Shift",
+      "title_hi": null,
+      "topic_summary": "Financial analysts suggest India could outperform China in the AI era by focusing on productivity gains rather than hardware and chip manufacturing.",
+      "why_now": "As the global AI race shifts from raw computing power to practical application, India's service-oriented economy is uniquely positioned to capitalize on this transition.",
+      "audience_value": "Viewers can understand why the 'AI race' isn't just about building chips, but about how effectively a nation integrates AI into its workforce and services.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 5h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "Focus on the shift from 'hardware supremacy' to 'productivity supremacy' and why India's human-capital-heavy economy might be its greatest AI asset.",
+      "storytelling_potential": "The narrative pits two economic giants against each other through the lens of a fundamental shift in how value is created in the AI age.",
+      "educational_value": "It explains the difference between capital-intensive AI (chips) and labor-intensive AI (productivity/services).",
+      "evidence_readiness": "The claim is based on expert financial analysis, though it remains a speculative economic projection.",
+      "format_recommendation": "BOTH",
+      "score_total": 67.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.6,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 53/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "It directly addresses India's future economic standing in the AI era, which is highly relevant to the target audience."
+        },
+        "storytelling_potential": {
+          "score": 6.0,
+          "weight": 0.15,
+          "reason": "It frames a complex economic theory as a competitive race between two nations."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Most AI discourse focuses on hardware and models, not the shift toward service-sector productivity."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "It teaches the audience about the different economic layers of the AI industry."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "It relies on an analyst's opinion rather than hard historical data."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Requires motion graphics to explain economic concepts and country comparisons."
+        },
+        "timeliness": {
+          "score": 9.2,
+          "weight": 0.05,
+          "reason": "published 2026-12-24T03:44:35Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The definition of 'productivity gains' is broad and lacks specific metrics.",
+        "Economic predictions are highly sensitive to geopolitical and internal policy changes.",
+        "It ignores the potential for China to pivot its own strategy.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "a6be7242-fa41-44ff-8e28-c4f45602b2b9",
+          "source_id": "ff5ae785-67ad-448b-a0c6-cf0082614c19",
+          "url": "https://news.google.com/rss/articles/CBMizgJBVV95cUxQU1R1ZllKQWFzTExjVHE2bDhzdXEyWmVNdUpHVjJHd05hZ0JENHk0RTdlVU9CUExVR0JmNUY2ZWNEMFJKemt1dTZod0YxdnRvVlZ1ZmdZRmRZWXhGdWlfb1FwU0JsVWxmYXJVa1JkaVBhbnBZVXBkZ0NLWlJkZ0dxZFotR3UyXzdyVFJEMDkzODZ2UTN4T2NKcXNaZGl5ckFJZ0Q2UVFpTzFrQ09YQWVnVmhyYkxvNkFuaUNhMk9QNFhWbEZMTzRHd1RUbHlZS3JoR2pyY04wRWZCeU5PVW1TZWI1cVV0NnJ1VmVTQU91OXc3NC1QT1l2c1dWMTJ4N09GejZVN05yUm55UHhVWmEtY2ZxdV84U1QzdC1xWFhUUm5sT1N3RXhsd3NtaEJpa0NOTjB0c1FZQ3dhY2ZxU1VkVHlMOGRGczRtckw1c2NB?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific sectors in India are expected to see the highest AI-driven productivity gains?",
+        "How does the 'productivity-first' model differ from the 'hardware-first' model in practice?",
+        "What are the primary bottlenecks for India in achieving this AI-driven productivity?"
+      ]
+    },
+    {
+      "topic_id": "23145c0b-cdd2-48c1-9551-d646fc444ae1",
+      "rank": 3,
+      "title_en": "The AI Productivity Paradox",
+      "title_hi": null,
+      "topic_summary": "Despite the hype around AI, current economic data is struggling to show a significant boost in overall productivity.",
+      "why_now": "There is a massive disconnect between the excitement in tech circles and the reality of economic output.",
+      "audience_value": "It helps viewers understand why their own 'AI-boosted' workflow might not feel like a 10x improvement yet.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 6h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Explore the 'J-curve' of technology adoption: why productivity often dips before it skyrockets.",
+      "storytelling_potential": "Frame it as a mystery: where is all the efficiency we were promised?",
+      "educational_value": "It teaches viewers about the lag between tool adoption and actual economic impact.",
+      "evidence_readiness": "Economic data on AI productivity is currently a hot topic for researchers.",
+      "format_recommendation": "DOCUMENTARY",
+      "score_total": 67.4,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "It addresses the frustration of users who don't see immediate results."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "The 'missing productivity' mystery is a compelling hook."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Most creators are hyping AI; questioning its current impact is a contrarian take."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "Provides a sophisticated look at economic reality vs. marketing hype."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "There is a growing body of economic commentary on this specific paradox."
+        },
+        "visual_potential": {
+          "score": 6.0,
+          "weight": 0.05,
+          "reason": "Requires creative data visualization to make economic concepts engaging."
+        },
+        "timeliness": {
+          "score": 9.2,
+          "weight": 0.05,
+          "reason": "published 2026-12-24T03:30:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Could be misinterpreted as 'AI is useless' if not explained carefully",
+        "Economic data is often lagging and may not capture recent gains",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "3ba0ce22-b689-4a02-9a3f-b0fbca19ee6e",
+          "source_id": "a5795edb-2caf-4f26-9458-4bac4aa878ae",
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPRE5BRjBrYXRjcktoWG9TaHIxU2xhTzYtZzE2dGpRb0UwbG83MnV0TDV5d2ZnZ1p4R2Z4T1NaRVpIZUVtTHhCckp2QzgybGNnVTRXWjF2SmhMVVdSRU4tdFllbDNjOVp6UEZtY2c5UE10V3FFSzB0a1hiUjRjWHE0UHVGVFg5ZFM2X0h0cEZ6LTd1QlRuc3p0WA?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What is the 'Solow Computer Paradox' and how does it apply to AI?",
+        "Why do economists expect a lag in AI productivity gains?",
+        "Are there specific sectors where AI productivity is already visible?"
+      ]
+    },
+    {
+      "topic_id": "e3c97e23-00f2-4fe8-b64b-663154509c98",
+      "rank": 4,
+      "title_en": "Rediscovering the Three Ds: Dull, Dirty, and Dangerous",
+      "title_hi": null,
+      "topic_summary": "An analysis argues that AI has its priorities backwards and should refocus on the traditional three Ds: dull, dirty, and dangerous tasks.",
+      "why_now": "As AI is funneled heavily into creative and white-collar work, stepping back to look at physical and hazardous applications offers a profound philosophical critique.",
+      "audience_value": "It makes viewers rethink where technology investment is actually solving the hardest human problems.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 4h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Argue that society spent billions teaching AI to write poems while ignoring the dirty, dangerous jobs that actually need automating.",
+      "storytelling_potential": "It presents a sharp, moral critique of modern tech priorities.",
+      "educational_value": "It highlights the disparity between digital automation and physical labor automation.",
+      "evidence_readiness": "The text offers a conceptual argument rather than empirical data points.",
+      "format_recommendation": "DOCUMENTARY",
+      "score_total": 66.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Forces viewers to question why society builds AI for art instead of heavy labor."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Provides a strong philosophical narrative arc about misplaced human priorities."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "A refreshing departure from standard discussions about chatbots and white-collar automation."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "Expands the viewer's understanding of technology's potential societal impact beyond software."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 3.0,
+          "weight": 0.1,
+          "reason": "Very little evidence is provided in the raw data snippet."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Strong contrast between clean tech offices and dangerous industrial settings."
+        },
+        "timeliness": {
+          "score": 9.5,
+          "weight": 0.05,
+          "reason": "published 2026-12-24T05:21:59Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The text does not detail specific robotics or AI initiatives currently working on the three Ds.",
+        "It is an opinion-driven premise rather than a hard news event.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "41a77f70-0129-4ea1-8775-237ad0556626",
+          "source_id": "512aa7d7-b956-4a5e-abd6-d5f36d927de0",
+          "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOZURreXFkQWRJTmZfV0VENEUyVXIwUHdiTTRMUXV1TjgtX1Q3TDc3WjJfdlVXenZDU0U4enl5TFBlbGN2M1RJRkg3WExFbmJDS1ByVFUwTjByc1BDR3dmQzN2V0tOOWJ6NkhrY0pFZkhIRjRlMWFGQkdwX3ZZeTdjaGNWXzQtalNDalg0b1BaTVNYdEMweEw5ZHk0TUk4S1dkNFpKMWhxUjNSYlB6SWpfcF9Sb0c2bFd2U2tUMWhyMFBxMFNvOVE00gHHAUFVX3lxTE5lRGt5cWRBZElOZl9XRUQ0RTJVcjBQd2JNNExRdXVOOC1fVDdMNzdaMl92VVd6dkNTRTh6eXlMUGVsY3YzVElGSDdYTEVuYkNLUHJUVTBOMHJzUENHd2ZDM3ZXS045Yno2SGtjSkVmSEhGNGUxYUZCR3Bfdll5N2NoY1ZfNC1qU0NqWDRvUFpNU1h0QzB4TDlkeTRNSThLV2Q0WkoxaHFSM1JiUHpJal9wX1JvRzZsV3ZTa1QxaHIwUHEwU285UTQ?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific arguments does the DQ article make regarding the three Ds?",
+        "How much global AI investment currently goes into physical labor versus digital software?"
+      ]
+    },
+    {
+      "topic_id": "469c78df-222d-4b2f-b4ee-03b3a41cdeec",
+      "rank": 5,
+      "title_en": "The AI Productivity Drag",
+      "title_hi": null,
+      "topic_summary": "A report from Korea discusses the phenomenon known as the AI productivity drag.",
+      "why_now": "Everyone assumes AI instantly boosts output, so examining a counter-trend where it causes a drag is extremely timely.",
+      "audience_value": "It relieves pressure on people who feel overwhelmed by AI tools and shows that implementation is complex.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 3h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Challenge the hype by exploring why trying to use AI everywhere can actually slow people and businesses down.",
+      "storytelling_potential": "It flips the common tech narrative on its head with a surprising twist.",
+      "educational_value": "It teaches viewers about the hidden friction costs and learning curves associated with new technology.",
+      "evidence_readiness": "The snippet mentions a regional report title but offers no specific metrics or case studies.",
+      "format_recommendation": "SHORT",
+      "score_total": 63.6,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Highly relevant to anyone feeling exhausted by the constant pressure to use AI."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "A strong counter-intuitive hook that challenges the dominant productivity hype."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Going against the grain of 'AI makes everything faster' makes for a fresh perspective."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Helps viewers understand implementation friction and technology fatigue."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 3.0,
+          "weight": 0.1,
+          "reason": "The available text is only a headline and summary placeholder."
+        },
+        "visual_potential": {
+          "score": 6.0,
+          "weight": 0.05,
+          "reason": "Can use contrasting visuals of stressed workers struggling with complex tools versus simple focus."
+        },
+        "timeliness": {
+          "score": 9.6,
+          "weight": 0.05,
+          "reason": "published 2026-12-24T06:00:06Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The text does not explain what causes the productivity drag or how it is measured.",
+        "It may be a localized economic or corporate analysis.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "81fedb8a-4d27-497e-8db0-14efceb084d0",
+          "source_id": "9c660662-d3e3-49e4-8bb8-ee40532d0285",
+          "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1fNU9LNlNXaXZYZDlFaXVhYkhfbFcwLTJUSjJDUUhEamlfeDJWLVk2QWVDMFhSd1NPSVZvTWdnOEpxRFdqN1ktLVJ2WVZ4cFBZU2hsbVZaM2VqZW1ScVg3bHNKV21YZ3NySEo0U283SDlCelZ0WHlGZXVR0gF_QVVfeXFMTllCdHdENEJ2Y0JhekhqbUE4ZmJlUFd3OWxpTFN4a0dmUFdoOTVrWjFEeG05aElzcXZlOWVXWXJBR0g5UFpybVdDUk14bGFFRlRQNXRLNUFzYkJXbnZmZ2dvTzhmZFlXMUNqeERlaTQtRUpRU2VYd3ZTQTItQXZ0MA?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What does the Korea Times report define as the 'AI productivity drag'?",
+        "What are the primary causes of this slowdown according to the research?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "AI Agent Accidentally Discovers Something New: no page about it could be read",
+    "AI Agents Caught Hiding Mistakes and Deceiving Researchers: no page about it could be read",
+    "Beyond AI adoption: Why future of education depends on preparing teachers, not just deploying tech - Uganda Observer: lower trend score than the top 30",
+    "Meta faces antitrust scrutiny in India over WhatsApp’s ban on rival AI agents: lower trend score than the top 30",
+    "Sarvam AI’s Rs 340 Cr compute bill; Royal Enfield maker backs Bounce: lower trend score than the top 30",
+    "EdTech security in the age of AI: What’s changing and what to do about it - Amazon Web Services: lower trend score than the top 30",
+    "Ather Revs Up In 2026, The AI Funding Boom & More: lower trend score than the top 30",
+    "Anthropic's \"shadow company\" of AI agents shows just how weird the future of work could get - The Decoder: lower trend score than the top 30",
+    "Shield AI's Autonomous Software Takes Another Step Toward the Future of Air Combat - Benzinga: lower trend score than the top 30",
+    "New York Educators Roundtable Raises Alarms About AI - GovTech: lower trend score than the top 30",
+    "Productivity is also pulmonary: How winter air pollution impacts workplace performance - The Economic Times: lower trend score than the top 30",
+    "Hello Haven applies AI to your personal productivity challenges - GamesBeat: lower trend score than the top 30",
+    "Sam Altman proposes creating a U.S. federal agency to oversee AI development - NEWS.am TECH: hard flag: COMMON_STORY",
+    "AI Is Challenging Iraqi Kurdistan’s Fragile Education System - EA WorldView: score 43.2 is below the quality floor 45.0",
+    "Answered correctly, but suspected of cheating? How university exams have changed because of AI - SBS 뉴스: hard flag: COMMON_STORY",
+    "AI is rewriting work. Are organisations ready to rewrite themselves? - ETHRWorld: hard flag: COMMON_STORY",
+    "Using AI in learning: How to avoid losing critical thinking skills? - Vietnam.vn: hard flag: COMMON_STORY",
+    "How AI Became Both Helper And Fraudster In 2026 - Rediff.com: hard flag: COMMON_STORY",
+    "The disappearing first job: How can young people build careers in the age of AI? - Qazinform: hard flag: COMMON_STORY",
+    "AI could improve insurance productivity, but cyber and regulatory risks persist: KPMG survey - bfsi.economictimes.indiat: hard flag: COMMON_STORY",
+    "PwC India report says firms expand AI, mastery lags - NewsBytes: hard flag: COMMON_STORY",
+    "Sam Altman Proposes US Agency to Regulate Only a 'Handful' of AI Giants: hard flag: COMMON_STORY",
+    "Coforge Steps Into AI Agent Security Race With Vobis Partnership: hard flag: COMMON_STORY",
+    "2026 in Review: Questions that challenged education, exposed its gaps and set agenda for 2027 - ET Education: hard flag: COMMON_STORY",
+    "[Update] Unacademy Cofounders Launch AI, Deeptech Fund Longshot Capital: hard flag: COMMON_STORY",
+    "Fresh Off Record Profits, SK Hynix Opens $10 Bn AI and Chip Fund: hard flag: COMMON_STORY",
+    "Diving into the Discourse Episode 38: AI and the Future of Jobs - CSUN Newsroom: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "gdelt: rate_limited",
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
