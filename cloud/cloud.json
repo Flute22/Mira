@@ -34,5 +34,77 @@
    "at": "2026-12-23T14:12:24.005526+05:30",
    "story": ""
   }
- ]
+ ],
+ "day": {
+  "date": "2026-12-24",
+  "places": {
+   "instagram": {
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-24T14:16:42.303930+05:30",
+    "why": ""
+   },
+   "linkedin": {
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-24T14:16:42.303930+05:30",
+    "why": ""
+   }
+  },
+  "post": {
+   "title": "Predict protein shapes using artificial intelligence",
+   "subtitle": "Learn how computer models solve a fifty-year biochemical puzzle.",
+   "action": "Search online for the public database of protein structures and view a predicted model of a human protein today.",
+   "caption": "Artificial intelligence can now predict protein shapes in minutes instead of years. This discovery helps us understand life and disease better.",
+   "linkedin": "Artificial intelligence can now predict protein shapes in minutes instead of years, solving a major biochemical challenge.\n\nHere is what you can take to work:\n- Understand how computer models can find hidden patterns in complex data.\n- Learn how prediction tools speed up research tasks.\n- Recognise that automated tools still need careful checks.\n- Explore how open data helps teams solve large problems together.\n\nHow could predictive technology change your daily work?",
+   "slides": [
+    {
+     "heading": "Proteins are life's chemical tools",
+     "text": "Proteins are long strings of building blocks called amino acids. These strings twist and fold into a distinct three-dimensional shape that gives the protein its function.",
+     "picture": "twisted protein chain"
+    },
+    {
+     "heading": "The great prediction problem",
+     "text": "Scientists knew a protein's shape depends on its amino acid sequence. But finding that shape manually took years of hard work and often failed.",
+     "picture": "question mark puzzle"
+    },
+    {
+     "heading": "An artificial intelligence breakthrough",
+     "text": "Researchers built an artificial intelligence model trained on known protein structures. Artificial intelligence means computer systems that can learn patterns from vast amounts of data.",
+     "picture": "computer screen patterns"
+    },
+    {
+     "heading": "What the research proved",
+     "text": "The computer model successfully predicted the three-dimensional structures of almost all known proteins from their amino acid sequences in just a few minutes.",
+     "picture": "fast clock shape"
+    },
+    {
+     "heading": "What the model does not prove",
+     "text": "The artificial intelligence model is not perfect. It estimates how reliable its own predictions are, but it does not replace testing every physical result in a lab.",
+     "picture": "shield with gap"
+    }
+   ],
+   "hashtags": [
+    "#ArtificialIntelligence",
+    "#Science",
+    "#Research",
+    "#Technology",
+    "#Innovation"
+   ],
+   "cut": 0,
+   "type": "research",
+   "kind": "article",
+   "category": "future",
+   "topic": "Predict protein shapes using artificial intelligence",
+   "source_title": "AlphaFold: how AI learned to predict the shape of proteins",
+   "by": "The Nobel Prize",
+   "url": "https://www.nobelprize.org/prizes/chemistry/2024/popular-information/",
+   "source": "From The Nobel Prize: AlphaFold: how AI learned to predict the shape of proteins",
+   "fell_back": "concept explained: 'What is ChatGPT doing, and why does it work?': the action for today didn't match the source",
+   "linkedin_text": "Artificial intelligence can now predict protein shapes in minutes instead of years, solving a major biochemical challenge.\n\nHere is what you can take to work:\n- Understand how computer models can find hidden patterns in complex data.\n- Learn how prediction tools speed up research tasks.\n- Recognise that automated tools still need careful checks.\n- Explore how open data helps teams solve large problems together.\n\nHow could predictive technology change your daily work?\n\nFrom The Nobel Prize: AlphaFold: how AI learned to predict the shape of proteins\nhttps://www.nobelprize.org/prizes/chemistry/2024/popular-information/\n\n#ArtificialIntelligence #Science #Research #Technology #Innovation",
+   "instagram_text": "Artificial intelligence can now predict protein shapes in minutes instead of years. This discovery helps us understand life and disease better.\n\nFrom The Nobel Prize: AlphaFold: how AI learned to predict the shape of proteins\nhttps://www.nobelprize.org/prizes/chemistry/2024/popular-information/\n\n#ArtificialIntelligence #Science #Research #Technology #Innovation",
+   "look": "classic",
+   "pages": 7
+  }
+ }
 }
