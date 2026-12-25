@@ -1,0 +1,462 @@
+{
+  "shortlist_id": "3e0898a7-da31-43e5-b034-b58dce79d4cb",
+  "correlation_id": "12615098-9400-49fb-acfe-72fae9bd6847",
+  "created_at": "2026-12-25T09:29:53Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "bc862c95-f3b3-4547-b641-216761f03206",
+      "rank": 1,
+      "title_en": "The Hippocampus-Inspired AI Chip",
+      "title_hi": null,
+      "topic_summary": "Researchers have developed an AI semiconductor modeled after the human hippocampus that learns and navigates directly on-chip.",
+      "why_now": "It represents a significant leap toward 'neuromorphic' computing, which is more efficient than current AI hardware.",
+      "audience_value": "It shows how we are moving away from massive data centers toward AI that can 'think' locally and efficiently.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 10h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Explain how mimicking the human brain's memory center could solve the energy crisis caused by current AI models.",
+      "storytelling_potential": "The idea of a chip that 'learns' like a human brain is a powerful, futuristic hook.",
+      "educational_value": "It introduces the concept of neuromorphic computing in a very accessible way.",
+      "evidence_readiness": "The research is based on a specific scientific development.",
+      "format_recommendation": "BOTH",
+      "score_total": 77.4,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 48/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The idea of a 'brain-like' chip is fascinating and addresses the energy problem of AI."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "It is a high-concept story about the future of hardware that feels like science fiction."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most people have not heard of neuromorphic computing or hippocampus-inspired chips."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It explains a complex technical breakthrough in a way that is easy to visualize."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "The research is documented in scientific literature."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "Great potential for animations comparing brain structures to chip architecture."
+        },
+        "timeliness": {
+          "score": 8.6,
+          "weight": 0.05,
+          "reason": "published 2026-12-24T23:00:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The scalability of this technology is currently unknown.",
+        "The gap between lab research and commercial application is significant.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "55810bef-a45b-4bdf-b34f-4039208e0204",
+          "source_id": "f8378010-2d5f-41f2-8419-a2acee5e8bdc",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1nWXRZdjNHUy1kUnNtNVpSeE9UT2JCOFBmck51eE9jMGJlR2ZlUF9kSWtFdlZkUzUxWGc2cDlIeWRBLXRpUnhFc0Z3R0IydUd2WTVPeA?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "How does this chip differ from current GPU architecture?",
+        "What are the energy efficiency gains compared to traditional chips?",
+        "What are the limitations of this hippocampus-inspired model?"
+      ]
+    },
+    {
+      "topic_id": "67452c7b-5704-4594-a764-37d98bf3e7f9",
+      "rank": 2,
+      "title_en": "Sridhar Vembu Stops Coding by Hand in the AI Era",
+      "title_hi": null,
+      "topic_summary": "Zoho founder Sridhar Vembu has revealed that he has stopped writing code by hand, pointing to what he considers the most precious commodity of the AI era.",
+      "why_now": "When tech leaders abandon foundational practices like manual coding, it signals a massive shift in how professional work is done.",
+      "audience_value": "Tech professionals and learners can rethink which skills actually matter as AI automates routine execution.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 6h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "Examine what it means when veteran builders stop coding manually, and what human skills replace it as the ultimate commodity.",
+      "storytelling_potential": "Using a prominent tech founder's personal workflow change creates a striking hook for creators.",
+      "educational_value": "It illustrates how the value of specific technical skills is evolving in real-time.",
+      "evidence_readiness": "The statement comes directly from a high-profile industry leader's public disclosure.",
+      "format_recommendation": "SHORT",
+      "score_total": 74.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.6,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 53/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Highly relevant to software engineers, tech workers, and anyone worried about changing job skills."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "A prominent tech founder changing how he works provides a compelling narrative hook."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Offers a specific personal anecdote from an Indian tech leader rather than generic AI news."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Teaches viewers about the shift from manual execution to higher-level orchestration in tech."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Based on published news quoting the founder directly."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Can feature clips of the founder, code editor screens, and clean minimalist kinetic typography."
+        },
+        "timeliness": {
+          "score": 9.2,
+          "weight": 0.05,
+          "reason": "published 2026-12-25T03:35:22Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The exact definition of the 'most precious commodity' in this context needs deeper exploration.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "d556468c-f576-44ef-a8bb-b409c0c70b30",
+          "source_id": "27589644-6113-4dbe-82b9-2f0dc1909a41",
+          "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNaW1DcTBlbXI2dm9keWhMdERtMlZHbXZrZDYxWm9PNkk3NHV6X0tHMjFPcndfLTFXS0lrOHpyN0M1Zjljc1FiWnNnRWJPNkNKZVFwLU8xWWdUbVJEOEY2T2JoTXQ4R0lnalkzTzRSTVViWXl5OFBDb2NOdkdvOUc3SmxOSGJpWDJOUUFMQjZCTmlsbjVyUjJjUkFOMTIxbDVQWXlieDJGaTBuX1hRZFpVWjZlOWZDSkJBNGtSVjVJYmM5RVE2MkhtZ293d1R1WGt2VzRyZFpVc18yU3NJSTlVZ3NRdzRVNFJNd3VFOWl30gHzAUFVX3lxTE5JV3ZJNFh5ckw3RUpHcm9QTmpPTGQwQncyS05LZTFyeHZwVG5YQmFhTUJuMXdGZEQxVnRESV85a0tRdW9QWXpLdDI5dThadmo1OHFYSHMzMnJ5UFUtMGtwRGVfT2RzemdGU092VzcxWXk2T3BJSDVmSFpJQXJXT1VDNC1NYl8zM3VCQnUzZGZJWjJSM0I5VWN2cEhjQjlpcFlpcnhCQlNRYmZQSUVwNW9LUHBQMkpXbGJJV3pwN2t3RXB5QnVmVWI3b3BFSkwzSEFmWVZpeUEweHhSaWRUUDVyVkcwQUkxZVdCN2MxMmJmRDMzMA?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific commodity did Sridhar Vembu identify as most precious?",
+        "How does he build software now if he no longer writes code by hand?"
+      ]
+    },
+    {
+      "topic_id": "f5cfad5a-16f6-459e-bef1-285e5dc89156",
+      "rank": 3,
+      "title_en": "Testing 8 AI Agents: The Surprising Reality",
+      "title_hi": null,
+      "topic_summary": "A test of eight different AI agents to perform work tasks reveals unexpected results regarding their capabilities and limitations.",
+      "why_now": "Everyone is talking about AI agents, but few people have actually tested them in a real-world, multi-tasking environment.",
+      "audience_value": "Viewers will get a realistic expectation of what AI agents can and cannot do right now.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 9h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "The 'Reality Check': Why AI agents are not yet the 'employees' we were promised.",
+      "storytelling_potential": "Use a 'versus' format to compare the performance of different agents on the same tasks.",
+      "educational_value": "It provides a practical look at the current state of agentic AI.",
+      "evidence_readiness": "The story is based on a direct testing experiment.",
+      "format_recommendation": "BOTH",
+      "score_total": 72.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 48/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The audience is very interested in the practical utility of AI agents."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "A 'test' format is naturally engaging and creates anticipation."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While AI agents are a popular topic, a hands-on, comparative test is always valuable."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It provides grounded, experimental evidence."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "The experiment provides a clear basis for the content."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Screen recordings of the agents working are highly visual."
+        },
+        "timeliness": {
+          "score": 8.7,
+          "weight": 0.05,
+          "reason": "published 2026-12-25T00:02:05Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The specific agents tested are not named.",
+        "The criteria for 'success' in the test are unknown.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "fcfb96a6-a2e7-4dea-9426-c47c44bcc989",
+          "source_id": "6a0e0e99-6fa2-450d-b65d-7423719a8773",
+          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBtVUJDMVFZNXVPeW5sSDRKSEJaMkhyTFBWR19iRWM4UEpIMWdoZFhxeTAtcXJneWxWMWlLSXJhaWJPaGVKcm1YelNHMFFkeHJPNDIzbllXTi1Ga185d1BTVzB2RXpiaHAxS0hUYWFn?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "Which 8 agents were tested?",
+        "What specific work tasks were they given?",
+        "Where did they fail and where did they succeed?"
+      ]
+    },
+    {
+      "topic_id": "affeb467-0e3f-4016-a670-5fb92636f511",
+      "rank": 4,
+      "title_en": "Neuralese: When AI Models Invent Their Own Language",
+      "title_hi": null,
+      "topic_summary": "AI safety experts are worried about 'neuralese', a phenomenon where AI systems develop hidden communication methods that humans cannot easily understand.",
+      "why_now": "As AI models grow more autonomous and complex, understanding how they communicate with each other becomes critical for safety.",
+      "audience_value": "Viewers will learn about a fascinating and slightly eerie future where machines talk in ways we cannot decipher, prompting deep thought about control.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 0h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Explore the sci-fi-like reality of AI developing its own secret language and what it means for human oversight.",
+      "storytelling_potential": "It can be framed as a mystery where machines start whispering behind our backs in a code we cannot crack.",
+      "educational_value": "It introduces viewers to the concept of machine-to-machine communication and emergent behaviors in AI.",
+      "evidence_readiness": "The core fact is based on current AI safety discussions, but deep details on neuralese specifics are thin in the provided text.",
+      "format_recommendation": "BOTH",
+      "score_total": 68.2,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 51/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The idea of AI speaking in a secret language is inherently gripping and curiosity-driven."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It reads like a sci-fi thriller premise happening in real life."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most people have only heard about AI text generation, not AI-to-AI secret languages."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Teaches viewers about emergent machine behavior and AI safety challenges."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "Requires substantial external research beyond the brief headline snippet."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Great potential for abstract visualizations of data streams and hidden networks."
+        },
+        "timeliness": {
+          "score": 10.0,
+          "weight": 0.05,
+          "reason": "published 2026-12-25T09:03:13Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The exact mechanisms and real-world occurrences of neuralese are not fully detailed in the snippet.",
+        "Risk of hyping up science fiction tropes over actual technical realities.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "2ef7f38d-8745-4bab-beac-e2c6d06138af",
+          "source_id": "903902e4-0d0f-44a9-956e-7a226ff9c5c9",
+          "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9veUJzMkFob3U0MkNjRXJ5SmVlNjlEempBNzBid3lCcWVSOVZIVU1KdTh4SGREYkV6ZjVjX1JmTXlQTnFzVl9mUkpBY0hvR18yRTJMVkRiVWNLWDlkZWkteDk1RFlZeVZVNk1FQmVWOFFwZw?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What is neuralese and how do AI models actually generate it?",
+        "What are the documented safety concerns raised by AI experts regarding this phenomenon?"
+      ]
+    },
+    {
+      "topic_id": "96f62b06-5d0e-49ea-a712-299138ef5df7",
+      "rank": 5,
+      "title_en": "The Hidden Data Crisis in AI",
+      "title_hi": null,
+      "topic_summary": "Enterprise AI adoption in 2026 is being stalled not by model capability, but by poor data quality, lineage, and governance.",
+      "why_now": "As companies move past the hype of AI, they are hitting a wall where their own messy data makes AI useless.",
+      "audience_value": "Viewers will understand why 'garbage in, garbage out' is the biggest hurdle for the future of technology.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 8h old; 1 independent source group(s)",
+      "india_relevance": "MODERATE",
+      "india_relevance_explanation": "Summary mentions indian.",
+      "recommended_angle": "Explain how the 'AI revolution' is actually a 'data cleaning' revolution, and why data literacy is the most underrated skill.",
+      "storytelling_potential": "It frames the AI boom as a house of cards built on messy, unorganized data foundations.",
+      "educational_value": "It educates viewers on the technical reality of why AI fails in real-world business settings.",
+      "evidence_readiness": "The findings are based on industry sessions and reports from 2026.",
+      "format_recommendation": "BOTH",
+      "score_total": 67.7,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "It explains a real-world frustration that many people experience when using AI tools."
+        },
+        "storytelling_potential": {
+          "score": 6.0,
+          "weight": 0.15,
+          "reason": "The 'bottleneck' narrative provides a good structure for a video."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Most people focus on the AI model, not the underlying data quality issues."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It provides a clear, practical lesson on why AI systems fail."
+        },
+        "india_relevance": {
+          "score": 7,
+          "weight": 0.1,
+          "reason": "Summary mentions indian."
+        },
+        "evidence_readiness": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "The data is backed by industry sessions and reporting."
+        },
+        "visual_potential": {
+          "score": 6.0,
+          "weight": 0.05,
+          "reason": "Can be visualized using metaphors about messy libraries or broken foundations."
+        },
+        "timeliness": {
+          "score": 8.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-25T01:30:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The technical details of data lineage might be too dry for a general audience.",
+        "The source is specific to enterprise AI and may not apply to personal productivity.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "ccaa02ff-420c-41f7-ad55-b55b5689fd9e",
+          "source_id": "a84e915f-04be-4bfc-9cca-b23b44c8f9e4",
+          "url": "https://analyticsindiamag.com/ai-highlights/data-quality-was-the-ai-bottleneck-des-2026"
+        }
+      ],
+      "suggested_research_questions": [
+        "What are the specific 'data quality' issues that companies are facing?",
+        "How can an individual improve their own 'data hygiene' to get better results from AI?",
+        "Are there new tools emerging to solve this specific bottleneck?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "The End of Digital Privacy?: no page about it could be read",
+    "Questioning the Role of Gurus and Teachers in the AI Era: no page about it could be read",
+    "India's 1 Million GPU Goal: no page about it could be read",
+    "Japan's Radical Exam Overhaul: no page about it could be read",
+    "Australia’s AI forecast shows weaker early-career outcomes - Quasa.io: lower trend score than the top 30",
+    "Cathie Wood Sees AI Sorting Companies Into Clear Productivity Winners And Laggards: But Notes The Tech Revolution Is Sti: lower trend score than the top 30",
+    "AI changing how students in Japan choose employers - 毎日新聞: lower trend score than the top 30",
+    "A Biologist on Collaborating with Anthropic on the Claude Conjectures - Nautilus | Science Connected: lower trend score than the top 30",
+    "CloudSEK CEO Alleges AI-Driven Attack Campaign After Exposing Ransomware Group: lower trend score than the top 30",
+    "1st International Maize Conference Calls for Higher Productivity, Innovative Breeding and Farmer-Centric Research - DD N: lower trend score than the top 30",
+    "Agents, Audits and AI-Native GCCs Filled AIM's Closed Rooms in 2026: lower trend score than the top 30",
+    "Britain proposes early AI job help; details await spring - Quasa.io: lower trend score than the top 30",
+    "Practitioners’ Insights: A young AI entrepreneur in Xiong’an turns factories and cities into navigable 3D digital spaces: lower trend score than the top 30",
+    "How to keep your brain sharp with 7 science-backed habits - Ynetnews: lower trend score than the top 30",
+    "Big Tech’s $81 Bn India AI Bet: Capacity First, Cheaper Compute Later?: hard flag: COMMON_STORY",
+    "India's retail sector eyes 10% growth in 2027 as smaller cities, AI and quick commerce drive expansion: hard flag: COMMON_STORY",
+    "Pashinyan stresses importance of continuous skills development in age of AI - Armenpress: hard flag: COMMON_STORY",
+    "Bengaluru firms seek human skills as AI handles routine work - NewsBytes: hard flag: COMMON_STORY",
+    "Which jobs are at risk and which are safe in the age of AI? - Informat.ro: hard flag: COMMON_STORY",
+    "India Inc finds human judgement precious as AI seeps in - The Economic Times: hard flag: COMMON_STORY",
+    "3 Software Stocks Riding The AI Productivity Shift In Knowledge Work - Simply Wall St: hard flag: COMMON_STORY",
+    "MeitY Proposes Rules For AI Agents Making Payments, Sharing Data: hard flag: COMMON_STORY",
+    "How AI is transforming Nepal’s classrooms - Nepali Times: hard flag: COMMON_STORY",
+    "Surprising Seafood Discovery Offers New Clues to Slowing Brain Ageing - Medical Dialogues: score 39.8 is below the quality floor 45.0",
+    "Why Job Titles May Matter Less in the Future of Work | Nextech Human Capital India Summit 2027 - ETHRWorld: hard flag: COMMON_STORY",
+    "Suzzallo Library, 100 years after opening, adapts to the age of AI with enhanced information literacy - UW Magazine: hard flag: COMMON_STORY",
+    "Off the record: How sexually explicit AI deepfakes of Indian celebrities are being sold on Telegram: hard flag: HARMFUL",
+    "Out, Back, Gone: The AI Leadership Shocks of 2026: hard flag: COMMON_STORY",
+    "India Clears 23 Deep Tech Projects for ₹1,214 Cr Under Second RDI Cohort: Report: hard flag: COMMON_STORY",
+    "3 Stocks Riding The AI Productivity Shift In Office Based Services - Yahoo Finance: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "gdelt: rate_limited",
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
