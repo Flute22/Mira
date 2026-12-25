@@ -49,6 +49,22 @@
     "instagram": "https://www.instagram.com/p/DhU0E9hn6Pg/",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7541787463497867264/"
    }
+  },
+  {
+   "date": "2026-12-25",
+   "status": "posted",
+   "topic": "How AI models turn words into vectors",
+   "type": "concept",
+   "url": "https://www.understandingai.org/p/large-language-models-explained-with",
+   "source_title": "How large language models really work",
+   "kind": "article",
+   "category": "AI",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhW4AXBDeLK/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhW4AXBDeLK/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542077638027182080/"
+   }
   }
  ],
  "day": {
@@ -56,15 +72,17 @@
   "places": {
    "instagram": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-25T09:32:08.951030+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhW4AXBDeLK/"
    },
    "linkedin": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-25T09:32:08.951030+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542077638027182080/"
    }
   },
   "post": {
