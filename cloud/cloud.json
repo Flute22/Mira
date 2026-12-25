@@ -55,18 +55,72 @@
   "date": "2026-12-25",
   "places": {
    "instagram": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-25T09:01:21.824189+05:30",
-    "why": "The post couldn't be made. Mira couldn't finish checking the facts: the checking service gave no usable answer after 3 tries. Nothing was made or posted. Try again in a minute."
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-25T09:32:08.951030+05:30",
+    "why": ""
    },
    "linkedin": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-25T09:01:21.824189+05:30",
-    "why": "The post couldn't be made. Mira couldn't finish checking the facts: the checking service gave no usable answer after 3 tries. Nothing was made or posted. Try again in a minute."
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-25T09:32:08.951030+05:30",
+    "why": ""
    }
   },
-  "post": null
+  "post": {
+   "title": "How AI models turn words into vectors",
+   "subtitle": "Learn how language models use lists of numbers to think.",
+   "action": "Write down three related words and try to place them on an imaginary map based on their meanings.",
+   "caption": "Ever wonder how AI understands words? It turns them into lists of numbers! Swipe to learn how word vectors work.",
+   "linkedin": "Want to know how AI actually thinks about words?\n\nIt does not use letters like we do.\n\nIt turns every word into a long list of numbers.\n\nSimilar words sit close together in an imaginary space.\n\nThis lets computers reason about language using simple math.\n\nHow does this change how you view smart software?",
+   "slides": [
+    {
+     "heading": "Words become lists of numbers",
+     "text": "Language models use a long list of numbers called a word vector to represent each word.",
+     "picture": "simple number list"
+    },
+    {
+     "heading": "Similar words stay close",
+     "text": "Words with similar meanings are placed close together in an imaginary space.",
+     "picture": "dots on a map"
+    },
+    {
+     "heading": "Math works on words",
+     "text": "You can add and subtract word vectors to solve analogies like word puzzles.",
+     "picture": "plus and minus signs"
+    },
+    {
+     "heading": "Context changes word meanings",
+     "text": "Language models use different vectors for the same word depending on its context.",
+     "picture": "overlapping circles"
+    },
+    {
+     "heading": "Why this matters for you",
+     "text": "This number system helps computers understand subtle relationships and hidden meanings in everyday text.",
+     "picture": "brain with gears"
+    }
+   ],
+   "hashtags": [
+    "#ArtificialIntelligence",
+    "#MachineLearning",
+    "#TechBasics",
+    "#WordVectors",
+    "#LearnAI"
+   ],
+   "cut": 0,
+   "type": "concept",
+   "kind": "article",
+   "category": "AI",
+   "topic": "How AI models turn words into vectors",
+   "source_title": "How large language models really work",
+   "by": "Understanding AI",
+   "url": "https://www.understandingai.org/p/large-language-models-explained-with",
+   "source": "From Understanding AI: How large language models really work",
+   "fell_back": "",
+   "linkedin_text": "Want to know how AI actually thinks about words?\n\nIt does not use letters like we do.\n\nIt turns every word into a long list of numbers.\n\nSimilar words sit close together in an imaginary space.\n\nThis lets computers reason about language using simple math.\n\nHow does this change how you view smart software?\n\nFrom Understanding AI: How large language models really work\nhttps://www.understandingai.org/p/large-language-models-explained-with\n\n#ArtificialIntelligence #MachineLearning #TechBasics #WordVectors #LearnAI",
+   "instagram_text": "Ever wonder how AI understands words? It turns them into lists of numbers! Swipe to learn how word vectors work.\n\nFrom Understanding AI: How large language models really work\nhttps://www.understandingai.org/p/large-language-models-explained-with\n\n#ArtificialIntelligence #MachineLearning #TechBasics #WordVectors #LearnAI",
+   "look": "classic",
+   "pages": 7
+  }
  }
 }
