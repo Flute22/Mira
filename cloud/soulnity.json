@@ -17,76 +17,15 @@
   }
  ],
  "day": {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-24T14:17:01.959556+05:30",
-    "why": "",
-    "link": "https://www.instagram.com/p/DhUz2SOj5iw/"
+    "status": "failed",
+    "last": "2026-12-25T09:01:15.985876+05:30",
+    "why": "The post couldn't be made. No book passed every check today. Man's Search for Meaning: the action for today didn't match the source | Thinking, Fast and Slow: only 2 slides matched the source | Deep Work: the action for today didn't match the source | The Art of Living: no trusted page | Flow: The Psychology of Optimal Experience: no trusted page | Tao Te Ching: only 1 slides matched the source | Digital Minimalism: no trusted page"
    }
   },
-  "post": {
-   "title": "Meditations",
-   "subtitle": "Simple lessons for a focused and peaceful life",
-   "action": "Next time you feel upset by a screen notification, pause for one minute and label only the facts, not your feelings.",
-   "caption": "Life feels busy, but you can choose to stay calm. These simple ideas help you focus on what actually matters. Which one will you try today?",
-   "linkedin": "Meditations\n\n1. Stop adding to your stress\n2. Focus on what you control\n3. Stay calm when you feel angry\n4. Keep your mind clear\n5. Be open to the truth\n6. Look at the big picture\n\nTry this today: Next time you feel upset by a screen notification, pause for one minute and label only the facts, not your feelings.",
-   "slides": [
-    {
-     "heading": "Stop adding to your stress",
-     "text": "When you see bad news, just accept the facts. Do not add extra thoughts or feelings to them in your head.",
-     "picture": "quiet open mind"
-    },
-    {
-     "heading": "Focus on what you control",
-     "text": "Things like fame or what others think are not in your control. Focus only on your own actions and choices.",
-     "picture": "simple circle target"
-    },
-    {
-     "heading": "Stay calm when you feel angry",
-     "text": "Anger is not a sign of strength. Being gentle and civil is a much better way to handle any situation.",
-     "picture": "calm water surface"
-    },
-    {
-     "heading": "Keep your mind clear",
-     "text": "Avoid getting lost in sensory affections, which are things that just distract your senses. This keeps your mind free and clear.",
-     "picture": "clear blue sky"
-    },
-    {
-     "heading": "Be open to the truth",
-     "text": "If someone shows you that you are wrong, be happy to change. Seeking the truth is better than being stubborn.",
-     "picture": "open book pages"
-    },
-    {
-     "heading": "Look at the big picture",
-     "text": "You have the power to step back and see the whole world. This helps you realize that most troubles are small.",
-     "picture": "distant mountain view"
-    }
-   ],
-   "hashtags": [
-    "#stoicism",
-    "#focus",
-    "#calm",
-    "#mindset",
-    "#simpleliving"
-   ],
-   "cut": 0,
-   "type": "book",
-   "kind": "book",
-   "category": "books",
-   "topic": "Meditations",
-   "source_title": "Meditations",
-   "by": "Marcus Aurelius",
-   "url": "",
-   "checked_against": "https://en.wikipedia.org/wiki/Meditations",
-   "source": "A book by Marcus Aurelius",
-   "book": "Meditations",
-   "fell_back": "",
-   "instagram_text": "Life feels busy, but you can choose to stay calm. These simple ideas help you focus on what actually matters. Which one will you try today?\n\nMeditations. A book by Marcus Aurelius\n\n#stoicism #focus #calm #mindset #simpleliving",
-   "look": "classic",
-   "pages": 8
-  }
+  "post": null
  }
 }
