@@ -14,6 +14,21 @@
    "places": {
     "instagram": "https://www.instagram.com/p/DhUz2SOj5iw/"
    }
+  },
+  {
+   "date": "2026-12-25",
+   "status": "posted",
+   "topic": "Deep Work",
+   "type": "book",
+   "url": "",
+   "source_title": "Deep Work",
+   "kind": "book",
+   "category": "books",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhW4CFUml2u/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhW4CFUml2u/"
+   }
   }
  ],
  "day": {
@@ -21,9 +36,10 @@
   "places": {
    "instagram": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-25T09:32:04.880840+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhW4CFUml2u/"
    }
   },
   "post": {
