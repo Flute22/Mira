@@ -20,12 +20,67 @@
   "date": "2026-12-25",
   "places": {
    "instagram": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-25T09:01:15.985876+05:30",
-    "why": "The post couldn't be made. No book passed every check today. Man's Search for Meaning: the action for today didn't match the source | Thinking, Fast and Slow: only 2 slides matched the source | Deep Work: the action for today didn't match the source | The Art of Living: no trusted page | Flow: The Psychology of Optimal Experience: no trusted page | Tao Te Ching: only 1 slides matched the source | Digital Minimalism: no trusted page"
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-25T09:32:04.880840+05:30",
+    "why": ""
    }
   },
-  "post": null
+  "post": {
+   "title": "Build a focused life with deep work",
+   "subtitle": "Learn how to manage your attention in a noisy world.",
+   "action": "Put your phone in another room and work on one task for ten minutes without checking any screens.",
+   "caption": "Learn how to protect your attention from screens. Try these simple ideas today.",
+   "linkedin": "",
+   "slides": [
+    {
+     "heading": "What is deep work",
+     "text": "Deep work means working on hard tasks for focused chunks of time without distractions like email and social media.",
+     "picture": "simple brain outline"
+    },
+    {
+     "heading": "Stay away from constant pings",
+     "text": "Distractions pull your mind away. You need quiet time to do good tasks without checking your phone constantly.",
+     "picture": "smartphone with crosses"
+    },
+    {
+     "heading": "Choose digital minimalism",
+     "text": "Digital minimalism means being very careful about how you use screens so you can live a focused life.",
+     "picture": "minimal square box"
+    },
+    {
+     "heading": "Avoid the hive mind",
+     "text": "The hyperactive hive mind means endless messages and chats that make us miserable and stop real work.",
+     "picture": "interlocked chat bubbles"
+    },
+    {
+     "heading": "Think twice about phones",
+     "text": "Smartphones take all our attention. We might look back at them the same way we look at cigarettes.",
+     "picture": "phone outline"
+    }
+   ],
+   "hashtags": [
+    "#focus",
+    "#deepwork",
+    "#minimalism",
+    "#attention",
+    "#calm"
+   ],
+   "cut": 0,
+   "type": "book",
+   "kind": "book",
+   "category": "books",
+   "topic": "Deep Work",
+   "source_title": "Deep Work",
+   "by": "Cal Newport",
+   "url": "",
+   "checked_against": "https://en.wikipedia.org/wiki/Deep_Work",
+   "source": "A book by Cal Newport",
+   "book": "Deep Work",
+   "fell_back": "",
+   "instagram_text": "Learn how to protect your attention from screens. Try these simple ideas today.\n\nDeep Work. A book by Cal Newport\n\n#focus #deepwork #minimalism #attention #calm",
+   "look": "classic",
+   "pages": 7
+  }
  }
 }
