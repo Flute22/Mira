@@ -29,6 +29,21 @@
    "places": {
     "instagram": "https://www.instagram.com/p/DhW4CFUml2u/"
    }
+  },
+  {
+   "date": "2026-12-26",
+   "status": "posted",
+   "topic": "Thinking, Fast and Slow",
+   "type": "book",
+   "url": "",
+   "source_title": "Thinking, Fast and Slow",
+   "kind": "book",
+   "category": "books",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhaiWrAjdvf/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhaiWrAjdvf/"
+   }
   }
  ],
  "day": {
@@ -36,9 +51,10 @@
   "places": {
    "instagram": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T19:40:04.264612+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhaiWrAjdvf/"
    }
   },
   "post": {
