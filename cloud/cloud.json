@@ -68,75 +68,73 @@
   }
  ],
  "day": {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "places": {
    "instagram": {
-    "tries": 2,
-    "status": "posted",
-    "last": "2026-12-25T09:32:08.951030+05:30",
-    "why": "",
-    "link": "https://www.instagram.com/p/DhW4AXBDeLK/"
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-26T14:03:44.892319+05:30",
+    "why": ""
    },
    "linkedin": {
-    "tries": 2,
-    "status": "posted",
-    "last": "2026-12-25T09:32:08.951030+05:30",
-    "why": "",
-    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542077638027182080/"
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-26T14:03:44.892319+05:30",
+    "why": ""
    }
   },
   "post": {
-   "title": "How AI models turn words into vectors",
-   "subtitle": "Learn how language models use lists of numbers to think.",
-   "action": "Write down three related words and try to place them on an imaginary map based on their meanings.",
-   "caption": "Ever wonder how AI understands words? It turns them into lists of numbers! Swipe to learn how word vectors work.",
-   "linkedin": "Want to know how AI actually thinks about words?\n\nIt does not use letters like we do.\n\nIt turns every word into a long list of numbers.\n\nSimilar words sit close together in an imaginary space.\n\nThis lets computers reason about language using simple math.\n\nHow does this change how you view smart software?",
+   "title": "Build software just by talking to agents",
+   "subtitle": "How new AI systems changed writing code forever.",
+   "action": "Think of a small 5 percent tool you wish existed on your computer and ask an AI agent to build it today.",
+   "caption": "AI tools let you build custom software just by describing your ideas. The bottleneck is no longer coding, but knowing what you want to create.",
+   "linkedin": "The biggest bottleneck in building software used to be human communication and implementation time.\n\nNow, AI agents can take a vague problem description and build functional code almost completely on their own.\n\nThis means you no longer need to be an expert in every programming language to create tools that fit your exact needs.\n\nInstead of managing massive teams through endless meetings, you can interact directly with agents to ship projects at record speed.\n\nHow has AI changed the way you build things at work?",
    "slides": [
     {
-     "heading": "Words become lists of numbers",
-     "text": "Language models use a long list of numbers called a word vector to represent each word.",
-     "picture": "simple number list"
+     "heading": "Moving past the driver seat",
+     "text": "Early AI tools needed constant guidance and review. New models just need a vague problem and map the path themselves.",
+     "picture": "person relaxing watching computer"
     },
     {
-     "heading": "Similar words stay close",
-     "text": "Words with similar meanings are placed close together in an imaginary space.",
-     "picture": "dots on a map"
+     "heading": "Building custom personal tools",
+     "text": "You can now build small apps designed only for your exact needs, like a clean writing tool, in minutes.",
+     "picture": "simple writing app window"
     },
     {
-     "heading": "Math works on words",
-     "text": "You can add and subtract word vectors to solve analogies like word puzzles.",
-     "picture": "plus and minus signs"
+     "heading": "Handling open source contributions",
+     "text": "Maintainers get a flood of new ideas and pull requests. AI can sort out the good code from the bad automatically.",
+     "picture": "stacked folders and papers"
     },
     {
-     "heading": "Context changes word meanings",
-     "text": "Language models use different vectors for the same word depending on its context.",
-     "picture": "overlapping circles"
+     "heading": "Becoming a polyglot programmer",
+     "text": "You can write apps in complex languages like C++ or Rust without knowing every detail yourself.",
+     "picture": "code lines on screen"
     },
     {
-     "heading": "Why this matters for you",
-     "text": "This number system helps computers understand subtle relationships and hidden meanings in everyday text.",
-     "picture": "brain with gears"
+     "heading": "A massive leap in speed",
+     "text": "Instead of slow human communication and meetings, you interact directly with agents to bridge ideas to software.",
+     "picture": "rocket launching straight up"
     }
    ],
    "hashtags": [
-    "#ArtificialIntelligence",
-    "#MachineLearning",
-    "#TechBasics",
-    "#WordVectors",
-    "#LearnAI"
+    "#artificialintelligence",
+    "#software",
+    "#programming",
+    "#tech",
+    "#futureofwork"
    ],
    "cut": 0,
-   "type": "concept",
+   "type": "podcast",
    "kind": "article",
    "category": "AI",
-   "topic": "How AI models turn words into vectors",
-   "source_title": "How large language models really work",
-   "by": "Understanding AI",
-   "url": "https://www.understandingai.org/p/large-language-models-explained-with",
-   "source": "From Understanding AI: How large language models really work",
-   "fell_back": "",
-   "linkedin_text": "Want to know how AI actually thinks about words?\n\nIt does not use letters like we do.\n\nIt turns every word into a long list of numbers.\n\nSimilar words sit close together in an imaginary space.\n\nThis lets computers reason about language using simple math.\n\nHow does this change how you view smart software?\n\nFrom Understanding AI: How large language models really work\nhttps://www.understandingai.org/p/large-language-models-explained-with\n\n#ArtificialIntelligence #MachineLearning #TechBasics #WordVectors #LearnAI",
-   "instagram_text": "Ever wonder how AI understands words? It turns them into lists of numbers! Swipe to learn how word vectors work.\n\nFrom Understanding AI: How large language models really work\nhttps://www.understandingai.org/p/large-language-models-explained-with\n\n#ArtificialIntelligence #MachineLearning #TechBasics #WordVectors #LearnAI",
+   "topic": "Build software just by talking to agents",
+   "source_title": "Transcript for DHH: Future of Programming, AI, Agentic Engineering, Vibe Coding & Linux | Lex Fridman Podcast #501",
+   "by": "Lex Fridman Podcast",
+   "url": "https://lexfridman.com/dhh-2-transcript/?utm_source=rss&utm_medium=rss&utm_campaign=dhh-2-transcript",
+   "source": "From the Lex Fridman Podcast: DHH: Future of Programming, AI, Agentic Engineering, Vibe Coding & Linux | Lex Fridman Podcast #501",
+   "fell_back": "big idea from research: 'How AI changed the science of proteins': the action for today didn't match the source | practical workflow: nothing useful enough | case study: nothing useful enough",
+   "linkedin_text": "The biggest bottleneck in building software used to be human communication and implementation time.\n\nNow, AI agents can take a vague problem description and build functional code almost completely on their own.\n\nThis means you no longer need to be an expert in every programming language to create tools that fit your exact needs.\n\nInstead of managing massive teams through endless meetings, you can interact directly with agents to ship projects at record speed.\n\nHow has AI changed the way you build things at work?\n\nFrom the Lex Fridman Podcast: DHH: Future of Programming, AI, Agentic Engineering, Vibe Coding & Linux | Lex Fridman Podcast #501\nhttps://lexfridman.com/dhh-2-transcript/?utm_source=rss&utm_medium=rss&utm_campaign=dhh-2-transcript\n\n#artificialintelligence #software #programming #tech #futureofwork",
+   "instagram_text": "AI tools let you build custom software just by describing your ideas. The bottleneck is no longer coding, but knowing what you want to create.\n\nFrom the Lex Fridman Podcast: DHH: Future of Programming, AI, Agentic Engineering, Vibe Coding & Linux | Lex Fridman Podcast #501\nhttps://lexfridman.com/dhh-2-transcript/?utm_source=rss&utm_medium=rss&utm_campaign=dhh-2-transcript\n\n#artificialintelligence #software #programming #tech #futureofwork",
    "look": "classic",
    "pages": 7
   }
