@@ -1,6 +1,7 @@
 // Soulnity pictures (1080 x 1350). mira/carousel.py fills in the words.
 //   Slide   a minimal carousel slide, in three colour looks; with media="photo" a real photo (or, as SlideClip,
-//           a short real video clip) sits in a rounded frame with its credit under it
+//           a short real video clip) sits in a rounded frame with its credit under it. A Soulnity book carousel
+//           brings a `theme` (mira/book_theme.py: colours and font taken from the book's cover) in place of a look
 //   Review  a one-picture book review, scrapbook style
 import React from "react";
 import { AbsoluteFill, Img, OffthreadVideo, staticFile } from "remotion";
@@ -44,16 +45,21 @@ const Photo = ({ image, clip, credit, soft, night }) => {
   );
 };
 
-export const Slide = ({ look, kind, label, heading, text, image, cover, number, total, handle, brand = "SOULNITY",
-  media = "", credit = "", clip = "" }) => {
-  const { paper, ink, soft, accent } = LOOKS[look] || LOOKS.classic;
+const HEX = /^#[0-9a-f]{6}$/i;
+const usable = (t) => !!t && ["paper", "ink", "soft", "accent"].every((k) => HEX.test(t[k] || ""));
+
+export const Slide = ({ look, theme = null, kind, label, heading, text, image, cover, number, total, handle,
+  brand = "SOULNITY", media = "", credit = "", clip = "" }) => {
+  const fromCover = usable(theme);
+  const { paper, ink, soft, accent } = fromCover ? theme : (LOOKS[look] || LOOKS.classic);
+  const face = fromCover && theme.font === "sans" ? sans : book;
   const centre = kind !== "point";
-  const night = look === "night";
+  const night = fromCover ? !!theme.dark : look === "night";
   const real = kind === "point" && (clip || (image && media === "photo"));
   const picture = real ? <Photo image={image} clip={clip} credit={credit} soft={soft} night={night} />
     : image ? <Art image={image} accent={accent} night={night} /> : null;
   return (
-    <AbsoluteFill style={{ background: paper, color: ink, fontFamily: book, padding: real ? "150px 110px" : "190px 120px",
+    <AbsoluteFill style={{ background: paper, color: ink, fontFamily: face, padding: real ? "150px 110px" : "190px 120px",
       justifyContent: "center", textAlign: centre ? "center" : "left" }}>
       {brand ? <div style={{ position: "absolute", top: 80, left: 90, display: "flex", gap: 18, alignItems: "center",
         fontFamily: sans, fontSize: 26, letterSpacing: 6, color: soft }}>
@@ -63,7 +69,7 @@ export const Slide = ({ look, kind, label, heading, text, image, cover, number, 
       {number % 2 === 0 ? picture : null}
       {kind === "cover" && cover ? <div style={{ display: "flex", justifyContent: "center", marginBottom: 64 }}>
         <Img src={cover} style={{ height: 330, maxWidth: 250, objectFit: "cover", borderRadius: 8,
-          boxShadow: look === "night" ? "0 18px 40px rgba(0,0,0,0.55)" : "0 18px 36px rgba(60,40,20,0.22)",
+          boxShadow: night ? "0 18px 40px rgba(0,0,0,0.55)" : "0 18px 36px rgba(60,40,20,0.22)",
           outline: `1px solid ${soft}33` }} /></div> : null}
       {label ? <div style={{ fontFamily: sans, fontSize: 28, fontWeight: 700, letterSpacing: 6, marginBottom: 36, color: accent }}>
         {label}</div> : null}

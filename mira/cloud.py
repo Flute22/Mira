@@ -366,8 +366,12 @@ def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[.
     # a Pixabay drawing only for the slides that got no real picture
     plain_slides = [{**sl, "picture": "" if i < len(real) and real[i] else sl.get("picture", "")}
                     for i, sl in enumerate(post["slides"])]
+    theme = carousel.cover_theme(cover) if auto == "soulnity" and cover else None    # a Soulnity book: its cover's colours
+    post.pop("theme", None)
+    if theme:
+        post["theme"] = theme
     slides = carousel.pages({**post, "takeaway": post["action"]}, post["source"], carousel.handle_for(o.env, auto),
-                            post["look"], carousel.drawings(o, plain_slides), cover, brand, found)
+                            post["look"], carousel.drawings(o, plain_slides), cover, brand, found, theme)
     for i, s in enumerate(slides[1:-1], 1):
         s["label"] = str(i)
     slides[-1]["label"] = "TRY THIS TODAY"
