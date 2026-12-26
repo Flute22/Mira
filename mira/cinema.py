@@ -120,8 +120,9 @@ def download(option: dict[str, Any], folder: Path, call: Callable[..., bytes] = 
 
 
 def build(db: Any, model: Any, key: str | None, body: dict[str, Any], seconds: float,
-          folder: Path, note: str = "") -> list[dict[str, Any]]:
-    """Every moment with its kind, pictures, highlighted word and source card."""
+          folder: Path, note: str = "", hub: Any = None, budget: Any = None) -> list[dict[str, Any]]:
+    """Every moment with its kind, pictures, highlighted word and source card. With `hub`, a moment that names a
+    real thing gets a real public-domain photo first (carousel_media); Pixabay adds the rest."""
     shots = pictures.shot_plan(body, seconds)
     shown: set[str] = set()
     for shot in shots:
@@ -131,6 +132,13 @@ def build(db: Any, model: Any, key: str | None, body: dict[str, Any], seconds: f
             shown.add(shot["proof"]["title"])
     for shot, kind in zip(shots, kinds(shots)):
         shot["kind"], shot["pictures"], shot["keyword"] = kind, [], ""
+    if hub is not None:
+        wanted = [s for s in shots if WANT[s["kind"]] > 0]
+        pictures.real_photos(model, wanted, hub, folder, budget)
+        for shot in wanted:
+            real = shot.pop("photo", None)
+            if real is not None:                  # the real one first; Pixabay may add more for a card shot
+                shot["pictures"].append(real)
     if not key:
         return shots
     directed = _searches(model, shots, note)

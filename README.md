@@ -265,6 +265,24 @@ Add `"days": ["2026-12-24"]` to a pick to allow it on that date, whatever that d
 LinkedIn gets the slides as one PDF people swipe through, with
 its own caption.
 
+**Real photos and clips.** For each slide of both daily posts, Gemini names the real thing to show (the actual chip,
+lab, person or place the page talks about). Mira searches every free source at once: Wikimedia Commons, NASA's Image
+and Video Library, Openverse, the Smithsonian, the Library of Congress, the Met, Europeana and the Internet Archive.
+It keeps only files it may reuse with no one looking (public domain, CC0, CC BY, CC BY-SA, checked at the source;
+never a NonCommercial or NoDerivatives licence, never a repost, and never a news article's own picture). Gemini
+then looks at small copies of the best few for each slide (one free call) and keeps a pick only when it really
+shows the thing. Up to 2 slides can be a short real video clip (7 seconds, silent, cut with FFmpeg): Instagram gets
+them as video slides; LinkedIn and Facebook get a still from the clip. Every photo and clip is credited under the
+picture and in a "Pictures and clips" list at the end of each caption. A slide where nothing real fits keeps its
+Pixabay line drawing, as before. A book summary keeps the book's own cover on its first slide. A search or clip that
+fails never stops the post. Settings in `mira.settings.json`, under `cloud`: `"real_media": false` turns this off,
+`"max_clips": 0` keeps photos but no clips.
+
+The same search works on your laptop: carousels you make in the app (`"real_media"` and `"real_media_clips"` at the top
+of `mira.settings.json`), and the videos. In faceless, "With visuals" and cinematic videos, a moment that names a real
+thing ("the James Webb Space Telescope", "Alan Turing") gets a real photo or clip first and stock fills the rest.
+Videos use only public domain and CC0 files, because a video has no caption line here for a credit.
+
 **The book summary** is a book on philosophy, psychology, mindfulness, focus or human behaviour that was never posted
 on either account. It is checked against the book's Wikipedia page; a book without one is skipped. It keeps the
 Soulnity mark and the colour of the month (cream, sage, night).
@@ -297,7 +315,7 @@ On GitHub, open **Settings > Secrets and variables > Actions**. Under **Secrets*
 | `MIRA_CROSSPOST` | LinkedIn, Facebook | `linkedin,facebook` turns both on; `linkedin` is LinkedIn only |
 | `LINKEDIN_ACCESS_TOKEN` | LinkedIn | lasts 60 days, see below |
 | `FB_PAGE_ID_MAIN`, `MAIN_HANDLE` | main, optional | Mira finds them by itself otherwise |
-| `PIXABAY_API_KEY` | both, optional | free line drawings on the slides |
+| `PIXABAY_API_KEY` | both, optional | free line drawings on the slides (real photos need no key) |
 
 Under **Variables** (not Secrets):
 

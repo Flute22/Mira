@@ -30,7 +30,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import carousel, crosspost, lessons
+from . import carousel, carousel_media, crosspost, lessons
 from .http import request
 from .retry import ClassifiedError
 from .safety import redact
@@ -290,9 +290,20 @@ def write(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable
     return post
 
 
+def real_media_on(o: Any) -> dict[str, Any]:
+    """The cloud's real-picture settings (mira.settings.json "cloud"): real_media on by default, max_clips 2."""
+    cloud_cfg = (getattr(o.settings, "profile", None) or {}).get("cloud") or {}
+    return {"on": cloud_cfg.get("real_media", True) is not False,
+            "max_clips": max(0, min(int(cloud_cfg.get("max_clips", carousel_media.MAX_CLIPS) or 0), 4))}
+
+
 def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[..., None] = carousel.draw,
-         facts: Callable[[str, str], dict[str, str]] = carousel.book_facts) -> list[Path]:
-    """The slides, and for the main account the PDF for LinkedIn."""
+         facts: Callable[[str, str], dict[str, str]] = carousel.book_facts,
+         media: Callable[..., list[dict[str, Any]]] = carousel_media.choose,
+         clipper: Callable[..., list[Path]] = carousel.draw_clips) -> list[Path]:
+    """The slides, and for the main account the PDF for LinkedIn. Both posts get real photos and up to two short
+    real clips (Instagram only) on their point slides where they fit, with their credits in every caption; a book
+    keeps its own cover on the first slide."""
     cover = ""
     if post["kind"] == "book":
         try:
@@ -300,17 +311,40 @@ def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[.
         except Exception:  # noqa: BLE001 - the cover is a nice-to-have, never a reason to fail
             cover = ""
     brand = carousel.SPACES[auto]["brand"]
+    shutil.rmtree(out, ignore_errors=True)                   # only this automation's own slides folder
+    out.mkdir(parents=True, exist_ok=True)
+    found: list[dict[str, Any]] = []
+    wanted = real_media_on(o)
+    if wanted["on"]:                                         # both posts; a book keeps its cover slide
+        found = media(o, post["topic"], post["slides"], out / "media", max_clips=wanted["max_clips"])
+    real = [bool(m.get("image")) for m in found]
+    # a Pixabay drawing only for the slides that got no real picture
+    plain_slides = [{**sl, "picture": "" if i < len(real) and real[i] else sl.get("picture", "")}
+                    for i, sl in enumerate(post["slides"])]
     slides = carousel.pages({**post, "takeaway": post["action"]}, post["source"], carousel.handle_for(o.env, auto),
-                            post["look"], carousel.drawings(o, post["slides"]), cover, brand)
+                            post["look"], carousel.drawings(o, plain_slides), cover, brand, found)
     for i, s in enumerate(slides[1:-1], 1):
         s["label"] = str(i)
     slides[-1]["label"] = "TRY THIS TODAY"
-    shutil.rmtree(out, ignore_errors=True)                   # only this automation's own slides folder
-    out.mkdir(parents=True, exist_ok=True)
-    painter(slides, out)
+    painter([{k: v for k, v in s.items() if k != "clip"} for s in slides], out)      # stills: the clip's own frame
     files = [out / f"{i:02d}.jpg" for i in range(1, len(slides) + 1)]
     if missing := [f.name for f in files if not f.is_file()]:
         raise CloudError("The slide maker left out " + ", ".join(missing))
+    clips: list[Path] = []
+    if any(s.get("clip") for s in slides):
+        try:
+            clips = clipper(slides, out, out / "media")
+        except Exception as exc:  # noqa: BLE001 - the stills still go out; the clips are a bonus
+            log.warning("Clip slides skipped: %s", redact(str(exc), o.env)[:300])
+            for f in out.glob("*.mp4"):
+                f.unlink()
+    post["media"] = carousel_media.provenance(found)
+    post["clips"] = [int(f.stem) for f in clips]
+    credits = [m["credit_full"] for m in found if m.get("image")]
+    if "instagram_text" in post:
+        post["instagram_text"] = carousel_media.with_credits(post["instagram_text"], credits, 2200)
+    if post.get("linkedin_text"):
+        post["linkedin_text"] = carousel_media.with_credits(post["linkedin_text"], credits, 2900)
     if auto == "main":
         crosspost.pdf(files, out / "post.pdf", post["title"])
     return files
@@ -373,11 +407,14 @@ def _remember(state: dict[str, Any], auto: str) -> None:
 
 
 def _to_instagram(o: Any, auto: str, post: dict[str, Any], files: list[Path], day: dt.date, call: Callable[..., bytes],
-                  publish: Callable[..., str], sleep: Callable[[float], None]) -> str:
+                  publish: Callable[..., str], sleep: Callable[[float], None],
+                  clips: dict[int, Path] | None = None) -> str:
     account = AUTOS[auto]["account"]
     if on_day(recent_posts(o.env, account, call, limit=10), day):       # last look before posting
         raise ValueError("Something went up on this account a moment ago, so Mira didn't post.")
     try:
+        if clips:                                            # the clip slides go up as video, the rest as pictures
+            return publish(files, post["instagram_text"], o.env, space=auto, videos=clips)
         return publish(files, post["instagram_text"], o.env, space=auto)
     except Exception as exc:
         sleep(30)                                            # no clear answer: is it up after all?
@@ -401,6 +438,7 @@ def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Calla
         raise CloudError("There is no post for today to send.")
     post, folder = state["day"]["post"], slides_folder(data_dir, auto)
     files = [folder / f"{i:02d}.jpg" for i in range(1, post["pages"] + 1)]
+    clips = {n: folder / f"{n:02d}.mp4" for n in post.get("clips") or [] if (folder / f"{n:02d}.mp4").is_file()}
     wait = (_opening(o, now) - now).total_seconds()
     if 0 < wait <= LEAD.total_seconds():
         sleep(wait)
@@ -417,7 +455,7 @@ def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Calla
             elif place == "facebook":
                 link = facebook(files, post["instagram_text"], o.env, "main", False)
             else:
-                link = _to_instagram(o, auto, post, files, now.date(), call, publish, sleep)
+                link = _to_instagram(o, auto, post, files, now.date(), call, publish, sleep, clips)
             spot.update(status="posted", link=link, why="")
             said.append(f"Posted to {name}: {link or 'no link came back'}")
         except Exception as exc:  # noqa: BLE001 - one place failing never stops the other

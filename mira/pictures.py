@@ -135,15 +135,29 @@ def proof(db: Any, claim_ids: list[str]) -> dict[str, str] | None:
     return None
 
 
+def real_photos(model: Any, shots: list[dict[str, Any]], hub: Any, folder: Path, budget: Any = None,
+                fetch: Any = None) -> None:
+    """A real public-domain photo for each moment that names a real thing (carousel_media), before any stock."""
+    from . import carousel_media
+    for shot, real in zip(shots, carousel_media.for_shots(model, shots, folder / "real", hub=hub, budget=budget,
+                                                                     fetch=fetch)):
+        if real.get("file"):
+            shot["photo"], shot["credit"] = Path(real["file"]), real["credit_full"]
+
+
 def build(db: Any, model: Any, key: str | None, body: dict[str, Any], seconds: float,
-          folder: Path, note: str = "") -> list[dict[str, Any]]:
-    """Every moment with its photo (None: you fill the screen) and proof card (None: no card)."""
+          folder: Path, note: str = "", hub: Any = None, budget: Any = None) -> list[dict[str, Any]]:
+    """Every moment with its photo (None: you fill the screen) and proof card (None: no card). With `hub`, a moment
+    that names a real thing gets a real photo first; Pixabay fills the rest."""
     shots = shot_plan(body, seconds)
+    if hub is not None:
+        real_photos(model, shots, hub, folder, budget)
     queries = searches(model, shots, note) if key else []
     used: set[int] = set()
     shown: set[str] = set()
     for i, shot in enumerate(shots):
-        shot["photo"] = photo(key, queries[i], folder, used) if key else None
+        if shot.get("photo") is None:
+            shot["photo"] = photo(key, queries[i], folder, used) if key else None
         card = proof(db, shot["claim_ids"])
         shot["proof"] = card if card and card["title"] not in shown else None
         if shot["proof"]:

@@ -869,7 +869,7 @@ class Orchestrator:
                 data_dir=self.settings.data_dir, topic=wf["subject"], note=note,
                 proofs=lambda ids: pictures.proof(self.db, ids), voices=tools.get("voices"),
                 runner=tools.get("runner"), call=tools.get("call") or faceless.request,
-                recording=Path(recording) if recording else None)
+                recording=Path(recording) if recording else None, hub=self._real_hub(), budget=self.budget)
 
         master = self._task(wf_id, "RECORDING_PRODUCTION", "agent5", key, lambda: a5.produce_faceless(
             self.db, script_version, self.settings.output_dir / wf_id[:8], workflow_id=wf_id,
@@ -949,7 +949,8 @@ class Orchestrator:
                 shots=lambda body, seconds: (cinema.build if (style or self.profile["video_style"]) == "cinema"
                                              else pictures.build)(self.db, self.gateway.model, self.settings.pixabay_api_key, body,
                                                            seconds, self.settings.data_dir / "pictures",
-                                                           pictures_note)), **extra))
+                                                           pictures_note, hub=self._real_hub(),
+                                                           budget=self.budget)), **extra))
         with self.db.tx() as con:
             options = json.loads(con.execute("SELECT options_json FROM orchestrator_workflows WHERE workflow_id = ?",
                                              (wf_id,)).fetchone()[0] or "{}")
@@ -958,12 +959,22 @@ class Orchestrator:
                             (json.dumps({**options, "video_look": style}), wf_id))
         return self._master_ready(wf_id, master)
 
+    def _real_hub(self):
+        """The media sources for real photos and clips in every video look ("real_media" in mira.settings.json):
+        the one given, or the free default; None when it is off."""
+        if self.media_hub is not None:
+            return self.media_hub
+        return self._default_media_hub() if self.profile.get("real_media") else None
+
     def _visual_hub(self):
         """The media sources for visuals: the one given, or a free default when MIRA_VISUALS is on; otherwise none."""
         if self.media_hub is not None:
             return self.media_hub
         if not self.settings.visuals:
             return None
+        return self._default_media_hub()
+
+    def _default_media_hub(self):
         if getattr(self, "_default_hub", None) is None:
             from .media_providers import MediaHub
             st = self.settings
