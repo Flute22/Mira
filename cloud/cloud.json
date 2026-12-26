@@ -82,6 +82,24 @@
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542508289759166464/",
     "facebook": "https://www.facebook.com/1569234822929937_122103089811594504"
    }
+  },
+  {
+   "date": "2026-12-26",
+   "status": "posted",
+   "topic": "How LLMs predict the next word",
+   "type": "concept",
+   "url": "https://www.3blue1brown.com/lessons/mini-llm",
+   "source_title": "Large language models explained briefly",
+   "kind": "article",
+   "category": "AI",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhazVc1DRoI/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhazVc1DRoI/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542630248098574337/",
+    "facebook": "https://www.facebook.com/1569234822929937_122103219807594504"
+   },
+   "extra": true
   }
  ],
  "day": {
@@ -170,21 +188,24 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T22:08:18.648823+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhazVc1DRoI/"
    },
    "linkedin": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T22:08:18.648823+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542630248098574337/"
    },
    "facebook": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T22:08:18.648823+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122103219807594504"
    }
   },
   "post": {
