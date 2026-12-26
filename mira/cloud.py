@@ -16,6 +16,10 @@ half way, the next one knows. Instagram is then asked whether the post is up. An
 Facebook post is never tried again: you get an issue instead.
 
 The words are kept for the day, so a second try posts the same thing and needs no new Gemini call.
+
+One extra post a day (Run workflow by hand with "extra" ticked): once today's own post is up, it makes one more,
+new post per account and sends it to the same places. It has its own record ("extra" in the same file), so it never
+changes today's own post or tomorrow's, and it goes out at most once a day. The timers never send "extra".
 The cloud never reads your insights and never saves numbers: only topics, the words of the post, and links.
 """
 from __future__ import annotations
@@ -61,7 +65,9 @@ def place_name(auto: str, place: str) -> str:
 
 # ------------------------------------------------------------------ memory (the cloud/ folder)
 
-def load(data_dir: Path, auto: str = "main") -> dict[str, Any]:
+def load(data_dir: Path, auto: str = "main", extra: bool = False) -> dict[str, Any]:
+    """The history and one day's record: today's own post, or with `extra` the extra post. The other record is
+    kept as it is ("kept") and saved back untouched."""
     path = data_dir / AUTOS[auto]["state"]
     try:
         state = json.loads(path.read_text(encoding="utf-8"))
@@ -69,14 +75,24 @@ def load(data_dir: Path, auto: str = "main") -> dict[str, Any]:
         state = {}
     except (OSError, json.JSONDecodeError) as exc:       # without its memory Mira could post twice, so it stops
         raise CloudError(f"Mira couldn't read {path.name}, so it posts nothing: {exc}") from exc
-    return {"history": list(state.get("history", [])), "day": dict(state.get("day") or {})}
+    own, more = dict(state.get("day") or {}), dict(state.get("extra") or {})
+    out: dict[str, Any] = {"history": list(state.get("history", [])), "day": more if extra else own,
+                           "kept": own if extra else more}
+    if extra:
+        out["extra"] = True
+    return out
 
 
 def save(data_dir: Path, state: dict[str, Any], auto: str = "main") -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
     path = data_dir / AUTOS[auto]["state"]
+    day, kept = state.get("day") or {}, state.get("kept") or {}
+    own, more = (kept, day) if state.get("extra") else (day, kept)
+    data: dict[str, Any] = {"history": state["history"], "day": own}
+    if more:
+        data["extra"] = more
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(path)
 
 
@@ -173,7 +189,7 @@ def places(o: Any, auto: str) -> list[str]:
 def _today(state: dict[str, Any], day: dt.date) -> dict[str, Any]:
     if state["day"].get("date") != day.isoformat():
         state["day"] = {"date": day.isoformat(), "places": {}, "post": None}
-        if any(h.get("date") == day.isoformat() and h.get("status") in ("posted", "skipped") for h in state["history"]
+        if not state.get("extra") and any(h.get("date") == day.isoformat() and h.get("status") in ("posted", "skipped") for h in state["history"]
                if "places" not in h):                        # a post from before places were kept one by one
             state["day"]["places"]["instagram"] = {"status": "posted", "tries": 0, "why": "Already up today."}
     return state["day"]
@@ -194,7 +210,7 @@ def _settle(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callab
     if ours:
         today["places"]["instagram"] = {**(spot or {"tries": 1}), "status": "posted", "link": ours.get("permalink", ""), "why": ""}
         _remember(state, auto)
-    elif up:
+    elif up and not state.get("extra"):                # an extra post follows today's own one by design
         today["places"]["instagram"] = {**(spot or {"tries": 0}), "status": "skipped",
                                         "why": "Something else already went up on this account today."}
     elif spot and spot["status"] == "sending":
@@ -210,22 +226,38 @@ def due(o: Any, auto: str, state: dict[str, Any], now: dt.datetime, force: bool 
             continue
         if not force and spot.get("tries", 0) >= TRIES:
             continue
-        if not force and spot.get("last") and now - dt.datetime.fromisoformat(spot["last"]) < GAP:
+        if not (force or state.get("extra")) and spot.get("last") and now - dt.datetime.fromisoformat(spot["last"]) < GAP:
             continue
         out.append(place)
     return out
 
 
+def own_post_done(o: Any, auto: str, state: dict[str, Any], day: dt.date) -> str:
+    """With `extra`: "" when today's own post is up (or settled) on Instagram and nothing of it is still being sent,
+    else why the extra post waits."""
+    own = state.get("kept") or {}
+    spots = (own.get("places") or {}) if own.get("date") == day.isoformat() else {}
+    if (spots.get("instagram") or {}).get("status") not in DONE:
+        return "Today's own post isn't up on Instagram yet, so the extra post waits for it."
+    if any(s.get("status") == "sending" for s in spots.values()):
+        return "Today's own post is still being sent, so the extra post waits for it."
+    return ""
+
+
 def plan(o: Any, now: dt.datetime | None = None, force: bool = False, call: Callable[..., bytes] = request,
-         auto: str = "main") -> tuple[bool, str]:
-    """Say whether there is something to post now, and why. Reads no insights."""
+         auto: str = "main", extra: bool = False) -> tuple[bool, str]:
+    """Say whether there is something to post now, and why. Reads no insights. With `extra` (by hand only): one
+    more post today, after today's own one, at most once a day."""
     now = now or now_ist()
-    if not force and now < _opening(o, now) - LEAD:
+    force = force and not extra
+    if not (force or extra) and now < _opening(o, now) - LEAD:
         return False, f"Waiting for {_opening(o, now).strftime('%I %p').lstrip('0')}, today's posting time."
     if problem := carousel.problem(o.env, auto):
         if places(o, auto) == ["instagram"]:
             return False, f"Not set up yet: {problem}"
-    state = load(o.settings.data_dir, auto)
+    state = load(o.settings.data_dir, auto, extra)
+    if extra and (wait := own_post_done(o, auto, state, now.date())):
+        return False, wait
     before = copy.deepcopy(state)
     try:
         _settle(o, auto, state, now.date(), call)
@@ -241,16 +273,26 @@ def plan(o: Any, now: dt.datetime | None = None, force: bool = False, call: Call
     if state != before:
         save(o.settings.data_dir, state, auto)
     if todo:
+        if extra:
+            return True, "Time for the extra post to " + " and ".join(place_name(auto, p) for p in todo) + "."
         return True, "Time to post to " + " and ".join(place_name(auto, p) for p in todo) + "."
     spots = _today(state, now.date())["places"]
+    if extra and spots and all(s["status"] in DONE for s in spots.values()):
+        return False, "Today's extra post is done. Only one extra post a day. " + " ".join(
+            f"{place_name(auto, p)}: {s['status']}." for p, s in spots.items())
     return False, "Nothing to post now. " + " ".join(f"{place_name(auto, p)}: {s['status']}." for p, s in spots.items())
 
 
 def needs_you(o: Any, auto: str = "main", now: dt.datetime | None = None) -> bool:
-    """True when a place gave up for today, so you should hear about it (mira/alerts.py)."""
-    day = load(o.settings.data_dir, auto)["day"]
-    return day.get("date") == (now or now_ist()).date().isoformat() and any(
-        s["status"] == "unclear" or (s["status"] == "failed" and s.get("tries", 0) >= TRIES) for s in day["places"].values())
+    """True when a place gave up for today, on today's own post or the extra one, so you should hear about it
+    (mira/alerts.py)."""
+    today = (now or now_ist()).date().isoformat()
+    for extra in (False, True):
+        day = load(o.settings.data_dir, auto, extra)["day"]
+        if day.get("date") == today and any(s["status"] == "unclear" or (s["status"] == "failed" and s.get("tries", 0) >= TRIES)
+                                            for s in (day.get("places") or {}).values()):
+            return True
+    return False
 
 
 # ------------------------------------------------------------------ make
@@ -268,14 +310,17 @@ def write(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable
         history = state["history"] if name == auto else load(folder, name)["history"]
         titles += [t for h in history for t in (h.get("topic"), h.get("source_title")) if t]
         urls |= {h["url"] for h in history if h.get("url")}
+    own = ((state.get("kept") or {}).get("post") or {}) if state.get("extra") else {}
+    titles += [t for t in (own.get("topic"), own.get("source_title")) if t]      # never the same as today's own post
+    urls |= {own["url"]} if own.get("url") else set()
     if auto == "main":
         try:
             titles += [c.split("\n")[0][:120] for c in _captions(o, "IG_USER_ID", call) if c]
         except ValueError as exc:                            # LinkedIn may still go out without Instagram
             log.warning("%s", exc)
-        last = next((h for h in reversed(state["history"]) if h.get("type")), None)
+        last = next((h for h in reversed(state["history"]) if h.get("type") and not h.get("extra")), None)
         post = lessons.lesson(o, day, last, urls, list(dict.fromkeys(titles)), find=lessons.found_pages,
-                              first=lessons.early(day))
+                              first=[] if own else lessons.early(day), avoid=own.get("type", ""))
         link = f"{post['source']}\n{post['url']}"
         tags = " ".join(t for t in post["hashtags"] if "soulnity" not in t.lower())
         post["linkedin_text"] = "\n\n".join(filter(None, [post["linkedin"], link, tags]))[:2900]
@@ -350,20 +395,23 @@ def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[.
     return files
 
 
-def slides_folder(data_dir: Path, auto: str) -> Path:
-    return data_dir / "slides" / auto
+def slides_folder(data_dir: Path, auto: str, extra: bool = False) -> Path:
+    return data_dir / "slides" / (f"{auto}-extra" if extra else auto)
 
 
 def make(o: Any, auto: str = "main", now: dt.datetime | None = None, force: bool = False,
          call: Callable[..., bytes] = request, writer: Callable[..., dict[str, Any]] = write,
-         artist: Callable[..., list[Path]] = draw) -> str:
-    """Write and draw today's post, then note "sending" for each place. Posts nothing. Raises CloudError when it
-    can't be made; that counts as a failed try for every place that was waiting for it."""
+         artist: Callable[..., list[Path]] = draw, extra: bool = False) -> str:
+    """Write and draw today's post (or with `extra` the extra one), then note "sending" for each place. Posts
+    nothing. Raises CloudError when it can't be made; that counts as a failed try for every place that was waiting
+    for it."""
     now = now or now_ist()
     data_dir = o.settings.data_dir
-    state = load(data_dir, auto)
+    state = load(data_dir, auto, extra)
+    if extra and (wait := own_post_done(o, auto, state, now.date())):
+        return wait
     today = _today(state, now.date())
-    todo = due(o, auto, state, now, force)
+    todo = due(o, auto, state, now, force and not extra)
     if not todo:
         return "Nothing to post now."
     problem = ""
@@ -371,7 +419,7 @@ def make(o: Any, auto: str = "main", now: dt.datetime | None = None, force: bool
         if not today["post"]:
             today["post"] = writer(o, auto, state, now.date(), call)
             save(data_dir, state, auto)
-        files = artist(o, auto, today["post"], slides_folder(data_dir, auto))
+        files = artist(o, auto, today["post"], slides_folder(data_dir, auto, extra))
         today["post"]["pages"] = len(files)
     except Exception as exc:  # noqa: BLE001 - whatever it was, it is one failed try, with its reason
         problem = redact(str(exc), o.env)[:600] or type(exc).__name__
@@ -383,7 +431,7 @@ def make(o: Any, auto: str = "main", now: dt.datetime | None = None, force: bool
     if problem:
         raise CloudError(f"The post couldn't be made. {problem}")
     post = today["post"]
-    return (f"Made: {post['topic']} ({lessons.TYPES[post['type']]['name'] if auto == 'main' else 'book'}). {post['source']}."
+    return ("Extra post. " if extra else "") + (f"Made: {post['topic']} ({lessons.TYPES[post['type']]['name'] if auto == 'main' else 'book'}). {post['source']}."
             + (f" Other types were skipped: {post['fell_back']}" if post.get("fell_back") else ""))
 
 
@@ -394,11 +442,15 @@ def _remember(state: dict[str, Any], auto: str) -> None:
     today, post = state["day"], state["day"]["post"]
     if not post:
         return
-    entry = next((h for h in state["history"] if h.get("date") == today["date"] and "places" in h), None)
+    extra = bool(state.get("extra"))
+    entry = next((h for h in state["history"] if h.get("date") == today["date"] and "places" in h
+                  and bool(h.get("extra")) == extra), None)
     if entry is None:
         entry = {"date": today["date"], "status": "posted", "topic": post["topic"], "type": post["type"], "url": post["url"],
                  "source_title": post["source_title"], "kind": post["kind"], "category": post["category"],
                  "format": "carousel", "link": "", "places": {}}
+        if extra:
+            entry["extra"] = True
         state["history"].append(entry)
     for place, spot in today["places"].items():
         if spot["status"] in ("posted", "unclear"):
@@ -408,9 +460,13 @@ def _remember(state: dict[str, Any], auto: str) -> None:
 
 def _to_instagram(o: Any, auto: str, post: dict[str, Any], files: list[Path], day: dt.date, call: Callable[..., bytes],
                   publish: Callable[..., str], sleep: Callable[[float], None],
-                  clips: dict[int, Path] | None = None) -> str:
+                  clips: dict[int, Path] | None = None, extra: bool = False) -> str:
     account = AUTOS[auto]["account"]
-    if on_day(recent_posts(o.env, account, call, limit=10), day):       # last look before posting
+    up = on_day(recent_posts(o.env, account, call, limit=10), day)       # last look before posting
+    if extra:                                                # today's own post is up by design; never this one twice
+        if ours := _same_post(up, post["instagram_text"]):
+            return str(ours.get("permalink") or "")
+    elif up:
         raise ValueError("Something went up on this account a moment ago, so Mira didn't post.")
     try:
         if clips:                                            # the clip slides go up as video, the rest as pictures
@@ -429,18 +485,19 @@ def _to_instagram(o: Any, auto: str, post: dict[str, Any], files: list[Path], da
 
 def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Callable[..., bytes] = request,
          publish: Callable[..., str] = carousel.publish, linkedin: Callable[..., str] = crosspost.linkedin,
-         sleep: Callable[[float], None] = time.sleep, facebook: Callable[..., str] = crosspost.facebook) -> str:
+         sleep: Callable[[float], None] = time.sleep, facebook: Callable[..., str] = crosspost.facebook,
+         extra: bool = False) -> str:
     """Post to every place noted "sending". Each is tried once and saved at once. Raises CloudError if one failed."""
     data_dir = o.settings.data_dir
     now = now or now_ist()
-    state = load(data_dir, auto)
+    state = load(data_dir, auto, extra)
     if state["day"].get("date") != now.date().isoformat() or not state["day"].get("post"):
-        raise CloudError("There is no post for today to send.")
-    post, folder = state["day"]["post"], slides_folder(data_dir, auto)
+        raise CloudError(f"There is no {'extra ' if extra else ''}post for today to send.")
+    post, folder = state["day"]["post"], slides_folder(data_dir, auto, extra)
     files = [folder / f"{i:02d}.jpg" for i in range(1, post["pages"] + 1)]
     clips = {n: folder / f"{n:02d}.mp4" for n in post.get("clips") or [] if (folder / f"{n:02d}.mp4").is_file()}
     wait = (_opening(o, now) - now).total_seconds()
-    if 0 < wait <= LEAD.total_seconds():
+    if not extra and 0 < wait <= LEAD.total_seconds():
         sleep(wait)
     said, failed = [], []
     for place, spot in state["day"]["places"].items():
@@ -455,7 +512,7 @@ def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Calla
             elif place == "facebook":
                 link = facebook(files, post["instagram_text"], o.env, "main", False)
             else:
-                link = _to_instagram(o, auto, post, files, now.date(), call, publish, sleep, clips)
+                link = _to_instagram(o, auto, post, files, now.date(), call, publish, sleep, clips, extra)
             spot.update(status="posted", link=link, why="")
             said.append(f"Posted to {name}: {link or 'no link came back'}")
         except Exception as exc:  # noqa: BLE001 - one place failing never stops the other
@@ -465,7 +522,7 @@ def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Calla
         if spot["status"] in ("posted", "unclear"):
             _remember(state, auto)
         save(data_dir, state, auto)
-        if place == "instagram" and auto == "main" and spot["status"] == "posted" and _wants_story(o):
+        if place == "instagram" and auto == "main" and spot["status"] == "posted" and not extra and _wants_story(o):
             said.append(_story(files[0], o.env, publish))
     if failed:
         raise CloudError(" ".join([*said, "Didn't go out:", *failed]))

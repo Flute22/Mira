@@ -152,6 +152,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="plan: is it time? make: write and draw it. send: post it. tell: open GitHub issues if needed. "
                         "dry-run: make it for any day and post nothing")
     c.add_argument("--force", action="store_true", help="Don't wait for today's posting time (still never posts twice)")
+    c.add_argument("--extra", action="store_true",
+                   help="One more, new post today after today's own one (by hand only; at most one extra a day)")
     c.add_argument("--output", type=Path, help="With plan: add post=true/false to this file (GITHUB_OUTPUT)")
     c.add_argument("--day", help="With dry-run: which day, like 2026-12-25 (tomorrow if left out)")
     sub.add_parser("backup", help="Copy the database to data/backups (keeps 30)")
@@ -254,11 +256,11 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
         due, said = False, ""
         try:
             if args.step == "plan":
-                due, said = cloud.plan(orch, force=args.force, auto=args.auto)
+                due, said = cloud.plan(orch, force=args.force, auto=args.auto, extra=args.extra)
             elif args.step == "make":
-                said = cloud.make(orch, args.auto, force=args.force)
+                said = cloud.make(orch, args.auto, force=args.force, extra=args.extra)
             elif args.step == "send":
-                said = cloud.send(orch, args.auto)
+                said = cloud.send(orch, args.auto, extra=args.extra)
             elif args.step == "tell":
                 said = alerts.tell(orch, args.auto)
             else:

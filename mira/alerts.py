@@ -60,17 +60,21 @@ def instagram_expiry(env: dict[str, str], call: Callable[..., bytes] = request) 
 def wanted(o: Any, auto: str, now: dt.datetime, call: Callable[..., bytes] = request) -> list[tuple[str, str]]:
     """(title, text) of every issue that should exist now."""
     out = []
-    day = cloud.load(o.settings.data_dir, auto)["day"]
-    if day.get("date") == now.date().isoformat():
-        for place, spot in day["places"].items():
+    for extra in (False, True):                # today's own post, then the extra one
+        day = cloud.load(o.settings.data_dir, auto, extra)["day"]
+        if day.get("date") != now.date().isoformat():
+            continue
+        what, again = ("the extra post", "Run it again with \"extra\" ticked if you still want it.") if extra \
+            else ("today's post", "Mira tries again tomorrow.")
+        for place, spot in (day.get("places") or {}).items():
             name = cloud.place_name(auto, place)
             if spot["status"] == "unclear":
-                out.append((f"Mira: check {name} for {day['date']}",
-                            f"Mira can't tell if today's post is on {name}, so it won't try again.\n\nReason: {spot['why']}\n\n"
+                out.append((f"Mira: check {name} for {day['date']}" + (" (extra post)" if extra else ""),
+                            f"Mira can't tell if {what} is on {name}, so it won't try again.\n\nReason: {spot['why']}\n\n"
                             "Please look there yourself. If the post isn't there, you can post it by hand."))
             elif spot["status"] == "failed" and spot.get("tries", 0) >= cloud.TRIES:
-                out.append((f"Mira: {name} didn't post on {day['date']}",
-                            f"Today's post didn't go out on {name} after {spot['tries']} tries. Mira tries again tomorrow.\n\n"
+                out.append((f"Mira: {name} didn't post on {day['date']}" + (" (extra post)" if extra else ""),
+                            f"{what[0].upper() + what[1:]} didn't go out on {name} after {spot['tries']} tries. {again}\n\n"
                             f"Reason: {spot['why']}"))
     if auto != "main":                         # both automations use the same tokens: one of them looks
         return out

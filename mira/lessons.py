@@ -354,12 +354,15 @@ def _new(title: str, url: str, urls: set[str], titles: list[str]) -> bool:
 
 
 def lesson(o: Any, day: dt.date, last: dict[str, Any] | None, urls: set[str], titles: list[str],
-           find: Callable[[str], list[dict[str, str]]] = found_pages, first: list[str] | None = None) -> dict[str, Any]:
+           find: Callable[[str], list[dict[str, str]]] = found_pages, first: list[str] | None = None,
+           avoid: str = "") -> dict[str, Any]:
     """Today's post for the main account and LinkedIn. `first`: types to try before today's own (still never
-    yesterday's type)."""
+    yesterday's type). `avoid`: a type tried only after all the others (the extra post: not today's own type)."""
     why: list[str] = []
     written = 0
     kinds = order(day, last)
+    if avoid in kinds:
+        kinds = [k for k in kinds if k != avoid] + [avoid]
     for kind in [k for k in first or [] if k in kinds] + [k for k in kinds if k not in (first or [])]:
         about, name = TYPES[kind]["about"], TYPES[kind]["name"]
         pages = [p for p in find(kind) if _new(p["title"], p["url"], urls, titles)][:40]

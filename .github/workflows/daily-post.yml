@@ -17,6 +17,10 @@ on:
         description: "Post now, without waiting for today's posting time (still never posts twice a day)"
         type: boolean
         default: false
+      extra:
+        description: "One more, new post today, after today's own post is up (at most one extra a day per account)"
+        type: boolean
+        default: false
 
 permissions: {}     # nothing by default; the job below asks only for what it needs
 
@@ -71,13 +75,14 @@ jobs:
           MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
           HAS_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
           FORCE: ${{ inputs.force && '--force' || '' }}
+          EXTRA: ${{ inputs.extra && '--extra' || '' }}   # only when ticked by hand; the timers never send it
         run: |
           if [ "$HAS_GEMINI" != "true" ]; then
             echo "::warning::Add GEMINI_API_KEY in Settings > Secrets and variables > Actions."
             echo "post=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          python -m mira cloud-daily "$AUTO" plan --output "$GITHUB_OUTPUT" $FORCE
+          python -m mira cloud-daily "$AUTO" plan --output "$GITHUB_OUTPUT" $FORCE $EXTRA
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         if: steps.plan.outputs.post == 'true'
@@ -103,6 +108,7 @@ jobs:
         env:
           AUTO: ${{ matrix.auto }}
           FORCE: ${{ inputs.force && '--force' || '' }}
+          EXTRA: ${{ inputs.extra && '--extra' || '' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
@@ -111,7 +117,7 @@ jobs:
           MAIN_HANDLE: ${{ secrets.MAIN_HANDLE }}
           SOULNITY_HANDLE: ${{ secrets.SOULNITY_HANDLE }}
           MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
-        run: python -m mira cloud-daily "$AUTO" make $FORCE | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python -m mira cloud-daily "$AUTO" make $FORCE $EXTRA | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Before posting: if this can't be saved, the next step doesn't run and nothing goes out.
       - name: Save that it is about to post
@@ -139,7 +145,8 @@ jobs:
           MIRA_CROSSPOST: ${{ secrets.MIRA_CROSSPOST }}
           # the Soulnity job never even sees the LinkedIn token
           LINKEDIN_ACCESS_TOKEN: ${{ matrix.auto == 'main' && secrets.LINKEDIN_ACCESS_TOKEN || '' }}
-        run: python -m mira cloud-daily "$AUTO" send | tee -a "$GITHUB_STEP_SUMMARY"
+          EXTRA: ${{ inputs.extra && '--extra' || '' }}
+        run: python -m mira cloud-daily "$AUTO" send $EXTRA | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Save what Mira remembers
         id: save
