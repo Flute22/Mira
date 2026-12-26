@@ -142,11 +142,13 @@ own words: no quotations. Use only what the source says: no numbers, names, date
 # Both posts also name, for each slide, the real thing a photo or clip should show (carousel_media finds it).
 _PHOTO = ('"picture": "2 or 3 words to search for a simple black line drawing that fits"',
           '"picture": "2 or 3 words to search for a simple black line drawing that fits",\n'
-          '               "photo": "the real thing a photo of this slide should show, named as the source names it: '
-          "a product, machine, person, place, lab or event, 2 to 6 words (like 'Google TPU chip' or 'Alan Turing'); "
-          'empty when the slide is about an idea nothing real can show"')
+          '               "photo": "always fill this: a real thing a camera could photograph for this slide, 2 to 6 '
+          "words. Best is what the slide names: a product, machine, person, place, lab or event (like 'Google TPU "
+          "chip' or 'Alan Turing'). For an idea, name a real scene, object or person that shows it (like 'data "
+          "center server racks', 'Stoic philosopher statue' or the book's author). Never the words drawing, icon, "
+          'illustration, simple or line"')
 
-WRITE = Prompt("lesson.write", "3", "write today's lesson", """Write a swipe post that teaches {about}.
+WRITE = Prompt("lesson.write", "4", "write today's lesson", """Write a swipe post that teaches {about}.
 The source is {what}.
 
 """ + _WORDS + """
@@ -173,7 +175,7 @@ Never name any of these, they were posted already: {done}
 Name 10 well-known non-fiction books that fit and have their own English Wikipedia page. Mix old and new.
 Answer with JSON only: {{"books": [{{"title": "", "author": ""}}]}}""")
 
-BOOK = Prompt("lesson.book", "2", "write a Soulnity book summary", """Write a swipe post with the most useful ideas
+BOOK = Prompt("lesson.book", "3", "write a Soulnity book summary", """Write a swipe post with the most useful ideas
 of the book '{title}' by {author}, for people who want a calmer, more focused life with their phones and screens.
 
 """ + _WORDS + """

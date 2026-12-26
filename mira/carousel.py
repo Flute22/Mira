@@ -106,7 +106,7 @@ ARTICLE_FLOW = ("This is an article, so tell it with a light story flow, still s
                 "Each slide leads into the next, so people want to keep swiping. Plain everyday words. The story "
                 "comes only from the source: no made-up people, scenes, feelings, quotes or numbers.")
 
-SUMMARY = Prompt("carousel.summary", "5", "write a carousel", """Write an Instagram carousel summarising {what}.
+SUMMARY = Prompt("carousel.summary", "6", "write a carousel", """Write an Instagram carousel summarising {what}.
 Simple English, in your own words, no quotations from the work, no invented numbers, names or stories.
 Keep it minimal: each slide is one real, useful idea in a short, plain line anyone can read fast, so readers come
 away smarter. The cover title is a hook that makes people want to swipe. {rules}
@@ -115,8 +115,9 @@ Answer with JSON only:
 {{"title": "cover headline, at most 8 words", "subtitle": "one short line",
   "slides": [{{"heading": "at most 8 words", "text": "1 or 2 short sentences, at most 22 words",
                "picture": "2 or 3 words to search for a simple black line drawing that fits",
-               "photo": "the real thing a photo of this slide should show, named as the source names it: a product,
-                         machine, person, place or event, 2 to 6 words; empty when nothing real can show it"}}],
+               "photo": "always fill this: a real thing a camera could photograph for this slide, 2 to 6 words:
+                         what the slide names (a product, machine, person, place or event), or for an idea a real
+                         scene, object or person that shows it; never the words drawing, icon or line"}}],
   "takeaway": "one thing to do, at most 25 words", "caption": "2 or 3 sentences", "hashtags": ["#..."]}}
 Write 5 to 7 slides.{source}""")
 

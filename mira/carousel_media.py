@@ -69,6 +69,21 @@ def _words(text: str) -> list[str]:
     return [w for w in re.findall(r"[a-z0-9]+", (text or "").lower()) if len(w) > 1 and w not in _DULL]
 
 
+_DRAWING = re.compile(r"\b(simple|black|line|lines|drawing|drawings|drawn|art|sketch|icon|icons|illustration|doodle|"
+                      r"cartoon|clipart|vector|minimal|outline|of)\b", re.I)
+
+
+def query_for(slide: dict[str, Any]) -> str:
+    """What to search for: the slide's "photo" words, or, when the writer left them out, its drawing words without
+    the drawing part ("sun rising simple line" becomes "sun rising"), so even an idea gets a real photo when one fits.
+    The judge still refuses anything that doesn't show the slide."""
+    photo = re.sub(r"\s+", " ", str(slide.get("photo") or "")).strip()
+    if len(_words(_DRAWING.sub(" ", photo))) >= 1:
+        return _DRAWING.sub(" ", photo).strip()[:80] if _DRAWING.search(photo) else photo[:80]
+    rest = re.sub(r"\s+", " ", _DRAWING.sub(" ", str(slide.get("picture") or ""))).strip()
+    return rest[:80] if len(_words(rest)) >= 1 else ""
+
+
 def word_match(query: str, item: MediaItem) -> float:
     """Share of the search's words found in the item's title, description and keywords."""
     want = _words(query)
@@ -134,7 +149,7 @@ def candidates(hub: MediaHub, query: str, clips: bool, taken: set[str],
         more, errs = hub.search([query], "video", per_provider=2, only=VIDEO_SOURCES)
         found, errors = MediaHub.dedupe([*found, *more]), {**errors, **errs}
     if errors:
-        log.info("Media sources that failed for '%s': %s", query, ", ".join(sorted(errors)))
+        log.warning("Media sources that failed for '%s': %s", query, ", ".join(sorted(errors)))
     ranked = sorted((i for i in found if i.canonical_url not in taken),
                     key=lambda i: -(word_match(query, i) + 0.25 * _weight(hub, i)))
     out = []
@@ -300,7 +315,7 @@ def choose(o: Any, topic: str, slides: list[dict[str, Any]], folder: Path, *, hu
         taken: set[str] = set()
         pools = []
         for s in slides:
-            query = re.sub(r"\s+", " ", str(s.get("photo") or "")).strip()[:80]
+            query = query_for(s)
             try:
                 pools.append(candidates(hub, query, clips_left > 0, taken, free_only) if len(_words(query)) else [])
             except Exception as exc:  # noqa: BLE001 - one slide's search failing leaves only that slide without
@@ -350,7 +365,7 @@ def for_shots(model: Any, shots: list[dict[str, Any]], folder: Path, *, hub: Med
     """The same search for Mira's video agents: a real picture (or clip) for each moment that names a real thing.
     Public domain and CC0 only, because a video has no caption line here for a credit. Never raises."""
     slides = [{"heading": str(s.get(text) or "")[:160], "text": str(s.get("headline") or ""),
-               "photo": names_in(str(s.get(text) or ""))} for s in shots]
+               "photo": names_in(str(s.get(text) or "")), "picture": ""} for s in shots]
     who = SimpleNamespace(gateway=SimpleNamespace(model=model), budget=budget)
     return choose(who, topic, slides, folder, hub=hub, max_clips=max_clips, tools=tools, free_only=True,
                   fetch=fetch or request)
