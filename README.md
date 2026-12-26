@@ -283,6 +283,13 @@ of `mira.settings.json`), and the videos. In faceless, "With visuals" and cinema
 thing ("the James Webb Space Telescope", "Alan Turing") gets a real photo or clip first and stock fills the rest.
 Videos use only public domain and CC0 files, because a video has no caption line here for a credit.
 
+**See a post before it goes out.** On GitHub, open **Actions > preview posts > Run workflow** (on a phone, open
+`https://github.com/Flute22/Mira/actions/workflows/preview.yml` in the browser). It makes today's two posts the way
+the 8 AM run would, with their real photos and clips, and posts nothing: it is never given an Instagram, Facebook or
+LinkedIn key, never runs the posting step, and saves no record, so tomorrow's posts don't change. After about 10
+minutes, open `https://github.com/Flute22/Mira/tree/previews`: each post has a page with every slide, a link to play
+each clip, and where each real photo or clip came from. Each run replaces the last preview.
+
 **The book summary** is a book on philosophy, psychology, mindfulness, focus or human behaviour that was never posted
 on either account. It is checked against the book's Wikipedia page; a book without one is skipped. It keeps the
 Soulnity mark and the colour of the month (cream, sage, night).

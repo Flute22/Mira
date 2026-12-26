@@ -325,9 +325,14 @@ def write(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable
         tags = " ".join(t for t in post["hashtags"] if "soulnity" not in t.lower())
         post["linkedin_text"] = "\n\n".join(filter(None, [post["linkedin"], link, tags]))[:2900]
     else:                                                    # a book must be new on both accounts: no guessing
-        captions = _captions(o, "IG_USER_ID_2", call)
-        if (o.env.get("IG_USER_ID") or "").strip():
-            captions += _captions(o, "IG_USER_ID", call)
+        try:
+            captions = _captions(o, "IG_USER_ID_2", call)
+            if (o.env.get("IG_USER_ID") or "").strip():
+                captions += _captions(o, "IG_USER_ID", call)
+        except ValueError:
+            if state_dir is None:                            # the real post: never guess which books went out
+                raise
+            captions = []                                    # a preview has no Instagram access: Mira's own list only
         post = lessons.book_lesson(o, captions, list(dict.fromkeys(titles)), book_posted)
         link, tags = f"{post['topic']}. {post['source']}", " ".join(post["hashtags"])
     post["instagram_text"] = "\n\n".join(filter(None, [post["caption"], link, tags]))[:2200]
@@ -559,16 +564,51 @@ def _story(cover: Path, env: dict[str, str], publish: Callable[..., str]) -> str
 
 # ------------------------------------------------------------------ dry run
 
+# Everything that could post or read an account. A dry run never has any of them, so it can't post anywhere.
+POSTING_KEYS = ("IG_ACCESS_TOKEN", "FB_PAGE_TOKEN", "LINKEDIN_ACCESS_TOKEN", "IG_USER_ID", "IG_USER_ID_2",
+                "FB_PAGE_ID", "FB_PAGE_ID_MAIN", "MIRA_CROSSPOST")
+
+
 def dry_run(o: Any, auto: str, day: dt.date, out: Path, state_dir: Path, call: Callable[..., bytes] = request,
             writer: Callable[..., dict[str, Any]] = write, artist: Callable[..., list[Path]] = draw) -> str:
-    """Everything except posting, for any day: slides, the PDF and the captions in `out`. Changes no record."""
-    state = load(state_dir, auto)
-    post = writer(o, auto, state, day, call, state_dir)
-    out = out / day.isoformat() / auto
-    files = artist(o, auto, post, out)
+    """Everything except posting, for any day: slides, clips, the PDF, the captions and a preview page (README.md,
+    with every slide and where each real photo or clip came from) in `out`. Changes no record. It runs with no
+    account key at all (POSTING_KEYS are taken away first), so it can't post or reach any account."""
+    kept = o.env
+    o.env = {k: v for k, v in kept.items() if k not in POSTING_KEYS}
+    try:
+        state = load(state_dir, auto)
+        post = writer(o, auto, state, day, call, state_dir)
+        out = out / day.isoformat() / auto
+        files = artist(o, auto, post, out)
+    finally:
+        o.env = kept
     text = f"INSTAGRAM\n\n{post['instagram_text']}\n"
     if auto == "main":
         text += f"\n\nLINKEDIN\n\n{post['linkedin_text']}\n"
     text += f"\n\nABOUT\n\ntype: {post['type']}\nskipped types: {post.get('fell_back') or 'none'}\nslides cut by the check: {post['cut']}\n"
     (out / "captions.txt").write_text(text, encoding="utf-8")
-    return f"Made {len(files)} slides, posted nothing: {out}"
+    (out / "README.md").write_text(preview_page(auto, day, post, files, out), encoding="utf-8")
+    return f"Made {len(files)} slides, posted nothing: {out}. {media_said(post)}"
+
+
+def preview_page(auto: str, day: dt.date, post: dict[str, Any], files: list[Path], out: Path) -> str:
+    """A page GitHub shows with the pictures in it: every slide, the clips, and where each real one came from."""
+    name = "Main account (tech lesson)" if auto == "main" else "Soulnity (book)"
+    lines = [f"# {name}, {day.isoformat()}", "", "A preview only: nothing was posted anywhere.", "",
+             f"**{post.get('topic', '')}**. {post.get('source', '')}", "", media_said(post), ""]
+    credit = {int(m["slide"]): m for m in post.get("media") or [] if str(m.get("slide", "")).isdigit()}
+    for n, f in enumerate(files, 1):
+        lines.append(f"## Slide {n}")
+        lines.append(f"![Slide {n}]({f.name})")
+        clip = out / f"{n:02d}.mp4"
+        if clip.is_file():
+            lines.append(f"[Play the clip for slide {n}]({clip.name})")
+        real = credit.get(n - 1)                             # media counts the idea slides; slide 1 is the cover
+        lines.append(f"{'Real clip' if real and real['kind'] == 'clip' else 'Real photo'}: {real['credit']}"
+                     if real else "No real photo: a drawing or text only." if 1 < n < len(files) else "")
+        lines.append("")
+    lines += ["## Instagram caption", "", "```", post.get("instagram_text", ""), "```"]
+    if post.get("linkedin_text"):
+        lines += ["", "## LinkedIn text", "", "```", post["linkedin_text"], "```"]
+    return "\n".join(lines) + "\n"
