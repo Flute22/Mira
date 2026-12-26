@@ -164,5 +164,90 @@
    "look": "classic",
    "pages": 7
   }
+ },
+ "extra": {
+  "date": "2026-12-26",
+  "places": {
+   "instagram": {
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-26T22:08:18.648823+05:30",
+    "why": ""
+   },
+   "linkedin": {
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-26T22:08:18.648823+05:30",
+    "why": ""
+   },
+   "facebook": {
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-26T22:08:18.648823+05:30",
+    "why": ""
+   }
+  },
+  "post": {
+   "title": "How LLMs predict the next word",
+   "subtitle": "A simple guide to how language models work.",
+   "action": "Try typing a sentence into an AI chatbot and see how it predicts the next words one by one.",
+   "caption": "Learn how language models predict the next word. It is just math and probabilities.",
+   "linkedin": "How LLMs predict the next word\n\n1. What is an LLM\n2. Choosing words\n3. Building a chatbot\n4. Training the model\n5. Using attention\n\nTry this today: Try typing a sentence into an AI chatbot and see how it predicts the next words one by one.",
+   "slides": [
+    {
+     "heading": "What is an LLM",
+     "text": "A large language model is a mathematical function that predicts what word comes next for any piece of text.",
+     "picture": "line drawing of text",
+     "photo": ""
+    },
+    {
+     "heading": "Choosing words",
+     "text": "Instead of predicting one word with certainty, it assigns a probability to all possible next words.",
+     "picture": "line drawing of options",
+     "photo": ""
+    },
+    {
+     "heading": "Building a chatbot",
+     "text": "It takes your text and repeatedly predicts the next word to finish the dialogue like a script.",
+     "picture": "line drawing of dialogue",
+     "photo": ""
+    },
+    {
+     "heading": "Training the model",
+     "text": "Models learn by processing enormous amounts of text and tuning billions of continuous values called parameters.",
+     "picture": "line drawing of dials",
+     "photo": ""
+    },
+    {
+     "heading": "Using attention",
+     "text": "Transformers use an operation called attention so words can communicate and refine their meanings based on context.",
+     "picture": "line drawing of connecting lines",
+     "photo": ""
+    }
+   ],
+   "hashtags": [
+    "#AI",
+    "#LLM",
+    "#Tech",
+    "#Learning",
+    "#Future"
+   ],
+   "cut": 0,
+   "type": "concept",
+   "kind": "article",
+   "category": "AI",
+   "topic": "How LLMs predict the next word",
+   "source_title": "Large language models explained briefly",
+   "by": "3Blue1Brown",
+   "url": "https://www.3blue1brown.com/lessons/mini-llm",
+   "source": "From 3Blue1Brown: Large language models explained briefly",
+   "fell_back": "big idea from research: 'How AI changed the science of proteins': the action for today didn't match the source",
+   "linkedin_text": "How LLMs predict the next word\n\n1. What is an LLM\n2. Choosing words\n3. Building a chatbot\n4. Training the model\n5. Using attention\n\nTry this today: Try typing a sentence into an AI chatbot and see how it predicts the next words one by one.\n\nFrom 3Blue1Brown: Large language models explained briefly\nhttps://www.3blue1brown.com/lessons/mini-llm\n\n#AI #LLM #Tech #Learning #Future",
+   "instagram_text": "Learn how language models predict the next word. It is just math and probabilities.\n\nFrom 3Blue1Brown: Large language models explained briefly\nhttps://www.3blue1brown.com/lessons/mini-llm\n\n#AI #LLM #Tech #Learning #Future",
+   "look": "classic",
+   "media": [],
+   "clips": [],
+   "pages": 7
+  }
  }
 }
