@@ -139,8 +139,7 @@ _WORDS = """Use plain everyday English, the way you would explain it to a friend
 use a technical word, say what it means in the same slide. No fancy words, no hype, no exclamation marks. In your
 own words: no quotations. Use only what the source says: no numbers, names, dates or examples that are not in it."""
 
-# The main lesson also names, for each slide, the real thing a photo or clip should show (carousel_media finds it);
-# the Soulnity book post keeps its drawings, so BOOK uses _SHAPE unchanged.
+# Both posts also name, for each slide, the real thing a photo or clip should show (carousel_media finds it).
 _PHOTO = ('"picture": "2 or 3 words to search for a simple black line drawing that fits"',
           '"picture": "2 or 3 words to search for a simple black line drawing that fits",\n'
           '               "photo": "the real thing a photo of this slide should show, named as the source names it: '
@@ -174,7 +173,7 @@ Never name any of these, they were posted already: {done}
 Name 10 well-known non-fiction books that fit and have their own English Wikipedia page. Mix old and new.
 Answer with JSON only: {{"books": [{{"title": "", "author": ""}}]}}""")
 
-BOOK = Prompt("lesson.book", "1", "write a Soulnity book summary", """Write a swipe post with the most useful ideas
+BOOK = Prompt("lesson.book", "2", "write a Soulnity book summary", """Write a swipe post with the most useful ideas
 of the book '{title}' by {author}, for people who want a calmer, more focused life with their phones and screens.
 
 """ + _WORDS + """
@@ -182,7 +181,7 @@ Keep it minimal. Each slide is one plain, useful idea from the book that makes s
 teasing the next slide, nothing about how famous the book is or how it sold. The cover line says what the reader
 gets from it.
 
-""" + _SHAPE % "" + """
+""" + (_SHAPE % "").replace(*_PHOTO) + """
 
 {source}""")
 
@@ -307,7 +306,7 @@ def _shape(needs_linkedin: bool) -> Callable[[Any], dict[str, Any]]:
     def read(raw: Any) -> dict[str, Any]:
         raw = raw if isinstance(raw, dict) else {}
         slides = [{"heading": plain(s["heading"])[:70], "text": plain(s["text"]), "picture": str(s.get("picture") or "")[:60],
-                   **({"photo": re.sub(r"\s+", " ", str(s.get("photo") or "")).strip()[:80]} if needs_linkedin else {})}
+                   "photo": re.sub(r"\s+", " ", str(s.get("photo") or "")).strip()[:80]}
                   for s in raw.get("slides") or [] if isinstance(s, dict) and s.get("heading") and s.get("text")][:7]
         out = {k: plain(raw.get(k)) for k in ("title", "subtitle", "action", "caption", "linkedin")}
         if len(slides) < 4 or not (out["title"] and out["action"] and out["caption"]) or (needs_linkedin and not out["linkedin"]):

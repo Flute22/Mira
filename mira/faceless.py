@@ -423,8 +423,12 @@ def gather(shots: list[dict[str, Any]], keys: dict[str, str | None], folder: Pat
     notes, searches = [], 0
     pixabay, pexels = keys.get("pixabay"), keys.get("pexels")
     if not (pixabay or pexels):
-        return ["No PIXABAY_API_KEY or PEXELS_API_KEY, so the video uses animated text and colour only."]
+        for shot in shots:
+            shot.setdefault("visual", None)
+        return ["No PIXABAY_API_KEY or PEXELS_API_KEY, so moments without a real picture use animated text."]
     for shot in shots:
+        if shot.get("visual"):                    # a real picture or clip was already found for this moment
+            continue
         shot["visual"] = None
         want = shot["kind"] if shot["kind"] in VISUAL_KINDS else "clip"     # titles get a dim clip behind them
         for query in shot["searches"]:
@@ -460,6 +464,22 @@ def gather(shots: list[dict[str, Any]], keys: dict[str, str | None], folder: Pat
     if missing > len(shots) // 2:
         notes.append("Few stock pictures were found, so many shots are animated text.")
     return notes
+
+
+def real_first(model: Any, shots: list[dict[str, Any]], hub: Any, folder: Path, topic: str,
+               budget: Any = None, fetch: Callable[..., bytes] | None = None) -> list[str]:
+    """Real pictures and clips (carousel_media.for_shots) for the moments that name a real thing."""
+    from . import carousel_media
+    wanted = [s for s in shots if s["kind"] in VISUAL_KINDS]
+    found = carousel_media.for_shots(model, wanted, folder, hub=hub, topic=topic, budget=budget, max_clips=4,
+                                     fetch=fetch)
+    used = []
+    for shot, real in zip(wanted, found):
+        if real.get("file"):
+            shot["visual"] = {"source": real["source"], "id": real["url"], "media": "video" if real["clip"] else "image",
+                              "url": real["url"], "path": real["file"], "credit": real["credit_full"]}
+            used.append(real["credit_full"])
+    return [f"Real pictures: {'; '.join(used)}"] if used else []
 
 
 # ------------------------------------------------------------------ scenes and captions
@@ -716,8 +736,10 @@ def render_ffmpeg(scenes: dict[str, Any], audio: Path, dst: Path, work: Path) ->
 def make(body: dict[str, Any], out: Path, *, model: Any, profile: dict[str, Any], keys: dict[str, str | None],
          data_dir: Path, topic: str, note: str = "", proofs: Callable[[list[str]], dict | None] | None = None,
          voices: list | None = None, runner: Callable[[Path], None] | None = None,
-         call: Callable[..., bytes] = request, recording: Path | None = None) -> Made:
-    """Make the faceless reel from an approved script into `out`."""
+         call: Callable[..., bytes] = request, recording: Path | None = None, hub: Any = None,
+         budget: Any = None) -> Made:
+    """Make the faceless reel from an approved script into `out`. With `hub` (media_providers), a moment that names a
+    real thing (a person, a place, a machine) gets a real public-domain photo or clip first; stock fills the rest."""
     cfg = settings_of(profile)
     text = narration(body)
     if not text:
@@ -733,6 +755,8 @@ def make(body: dict[str, Any], out: Path, *, model: Any, profile: dict[str, Any]
         shots = moments(body, words, said.seconds)
         for shot, d in zip(shots, direct(model, shots, topic, note)):
             shot.update(d)
+        if hub is not None:
+            notes += real_first(model, shots, hub, work / "real", topic, budget)
         notes += gather(shots, keys, data_dir / "stock", call)
         shown: set[str] = set()
         cards = []

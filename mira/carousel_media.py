@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Callable
 
 from .http import request
@@ -121,8 +122,13 @@ def credit(item: MediaItem, rights: Rights, clip: bool = False) -> dict[str, str
 
 # ------------------------------------------------------------------ finding
 
-def candidates(hub: MediaHub, query: str, clips: bool, taken: set[str]) -> list[dict[str, Any]]:
-    """Usable items for one search: rights clear, not a repost, not used on another slide; best word match first."""
+NO_CREDIT = ("PUBLIC_DOMAIN", "CC0")      # free_only: what may be used where no credit can be shown
+
+
+def candidates(hub: MediaHub, query: str, clips: bool, taken: set[str],
+               free_only: bool = False) -> list[dict[str, Any]]:
+    """Usable items for one search: rights clear, not a repost, not used on another slide; best word match first.
+    free_only keeps public domain and CC0 only, for videos that have no place to show a credit."""
     found, errors = hub.search([query], "image", per_provider=3)
     if clips:
         more, errs = hub.search([query], "video", per_provider=2, only=VIDEO_SOURCES)
@@ -138,7 +144,7 @@ def candidates(hub: MediaHub, query: str, clips: bool, taken: set[str]) -> list[
         except Exception as exc:  # noqa: BLE001 - one item's check failing only drops that item
             log.info("Rights check failed for %s: %s", item.canonical_url, type(exc).__name__)
             continue
-        if rights.status != CLEAR or auth.level == AGGREGATED:
+        if rights.status != CLEAR or auth.level == AGGREGATED or (free_only and rights.basis not in NO_CREDIT):
             continue
         if item.media_type == "video" and not clips:
             continue
@@ -279,10 +285,12 @@ def hub_for(o: Any) -> MediaHub:
 
 def choose(o: Any, topic: str, slides: list[dict[str, Any]], folder: Path, *, hub: MediaHub | None = None,
            fetch: Callable[..., bytes] = request, max_clips: int = MAX_CLIPS,
-           tools: tuple[str, str] | None | bool = True) -> list[dict[str, Any]]:
+           tools: tuple[str, str] | None | bool = True, free_only: bool = False) -> list[dict[str, Any]]:
     """One entry per slide: {"image": data address or "", "media": "photo" | "", "clip": file name in `folder` or
-    "", "credit": short line, "credit_full": caption line}. Never raises."""
-    empty = {"image": "", "media": "", "clip": "", "credit": "", "credit_full": ""}
+    "", "file": the picture's (or clip's) own file, "source", "url", "credit": short line, "credit_full": caption
+    line}. Never raises."""
+    empty = {"image": "", "media": "", "clip": "", "file": "", "source": "", "url": "", "credit": "",
+             "credit_full": ""}
     out = [dict(empty) for _ in slides]
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -294,7 +302,7 @@ def choose(o: Any, topic: str, slides: list[dict[str, Any]], folder: Path, *, hu
         for s in slides:
             query = re.sub(r"\s+", " ", str(s.get("photo") or "")).strip()[:80]
             try:
-                pools.append(candidates(hub, query, clips_left > 0, taken) if len(_words(query)) else [])
+                pools.append(candidates(hub, query, clips_left > 0, taken, free_only) if len(_words(query)) else [])
             except Exception as exc:  # noqa: BLE001 - one slide's search failing leaves only that slide without
                 log.warning("Picture search for a slide failed (%s)", type(exc).__name__)
                 pools.append([])
@@ -309,11 +317,15 @@ def choose(o: Any, topic: str, slides: list[dict[str, Any]], folder: Path, *, hu
                         if clips_left <= 0:
                             continue
                         path, still = clip(hub, item, folder, f"clip-{n + 1:02d}", tools)
-                        out[n].update(image=still, media="photo", clip=path.name, **_credit(item, c["rights"], True))
+                        out[n].update(image=still, media="photo", clip=path.name, file=str(path),
+                                      **_credit(item, c["rights"], True))
                         clips_left -= 1
                     else:
-                        out[n].update(image=picture(hub, item, folder, fetch), media="photo",
-                                      **_credit(item, c["rights"], False))
+                        image = picture(hub, item, folder, fetch)
+                        path = folder / f"photo-{n + 1:02d}.jpg"
+                        path.write_bytes(base64.b64decode(image.split(",", 1)[1]))
+                        out[n].update(image=image, media="photo", file=str(path), **_credit(item, c["rights"], False))
+                    out[n].update(source=item.provider, url=item.canonical_url)
                     taken.add(item.canonical_url)
                     break
                 except Exception as exc:  # noqa: BLE001 - try this slide's next pick
@@ -322,6 +334,26 @@ def choose(o: Any, topic: str, slides: list[dict[str, Any]], folder: Path, *, hu
     except Exception as exc:  # noqa: BLE001 - never a reason for the post to fail
         log.warning("Real pictures skipped today (%s)", type(exc).__name__)
     return out
+
+
+def names_in(text: str) -> str:
+    """The real thing a line of speech names ("James Webb Space Telescope", "Alan Turing"), or "" when it names
+    none: then stock pictures are the right choice and no real one is searched for."""
+    from .visual_intelligence import _entities
+    found = [e for e, _ in _entities((text or "").split()) if len(e.replace(" ", "")) > 2]
+    return max(found, key=lambda e: (len(e.split()), len(e)), default="")[:80]
+
+
+def for_shots(model: Any, shots: list[dict[str, Any]], folder: Path, *, hub: MediaHub, topic: str = "",
+              budget: Any = None, max_clips: int = 0, tools: tuple[str, str] | None | bool = True,
+              text: str = "words", fetch: Callable[..., bytes] | None = None) -> list[dict[str, Any]]:
+    """The same search for Mira's video agents: a real picture (or clip) for each moment that names a real thing.
+    Public domain and CC0 only, because a video has no caption line here for a credit. Never raises."""
+    slides = [{"heading": str(s.get(text) or "")[:160], "text": str(s.get("headline") or ""),
+               "photo": names_in(str(s.get(text) or ""))} for s in shots]
+    who = SimpleNamespace(gateway=SimpleNamespace(model=model), budget=budget)
+    return choose(who, topic, slides, folder, hub=hub, max_clips=max_clips, tools=tools, free_only=True,
+                  fetch=fetch or request)
 
 
 def _credit(item: MediaItem, rights: Rights, is_clip: bool) -> dict[str, str]:
@@ -350,4 +382,4 @@ def provenance(chosen: list[dict[str, Any]]) -> list[dict[str, str]]:
             for i, c in enumerate(chosen, 1) if c["image"]]
 
 
-__all__ = ["choose", "with_credits", "provenance", "CLIP_SECONDS", "MAX_CLIPS", "MARK", "credit", "word_match"]
+__all__ = ["choose", "for_shots", "names_in", "with_credits", "provenance", "CLIP_SECONDS", "MAX_CLIPS", "MARK", "credit", "word_match"]

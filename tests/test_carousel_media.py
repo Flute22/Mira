@@ -135,7 +135,8 @@ def test_nothing_can_stop_the_post(tmp_path: Path) -> None:
             raise RuntimeError("down")
 
     got = cm.choose(o_with(Judge({})), "t", SLIDES, tmp_path, hub=MediaHub([Broken("nasa", [])]), tools=None)
-    assert got == [{"image": "", "media": "", "clip": "", "credit": "", "credit_full": ""}] * 3
+    assert got == [{"image": "", "media": "", "clip": "", "file": "", "source": "", "url": "", "credit": "",
+                    "credit_full": ""}] * 3
 
 
 @pytest.mark.skipif(not cm.ffmpeg(), reason="needs FFmpeg")
@@ -201,7 +202,7 @@ def post_of() -> dict[str, Any]:
             "instagram_text": "Caption\n\nFrom Google\n\n#AI", "linkedin_text": "Work text"}
 
 
-def test_the_main_post_gets_real_media_credits_and_clips_and_books_never_do(tmp_path: Path) -> None:
+def test_both_posts_get_real_media_credits_and_clips_and_a_book_keeps_its_cover(tmp_path: Path) -> None:
     from PIL import Image
     seen: list[list[dict[str, Any]]] = []
     asked: list[str] = []
@@ -230,8 +231,8 @@ def test_the_main_post_gets_real_media_credits_and_clips_and_books_never_do(tmp_
         files = cloud.draw(o, "main", post, tmp_path / "out", painter, media=fake_media, clipper=clipper)
         again = cloud.draw(o, "main", post, tmp_path / "out", painter, media=fake_media, clipper=clipper)   # a retry
         book = {**post_of(), "kind": "book", "book": "B", "by": "A"}
-        cloud.draw(o, "soulnity", book, tmp_path / "soul", painter, lambda *a: {"cover": ""},
-                   media=lambda *a, **k: pytest.fail("a book got real media"), clipper=clipper)
+        cloud.draw(o, "soulnity", book, tmp_path / "soul", painter, lambda *a: {"cover": "data:cover"},
+                   media=fake_media, clipper=clipper)
     finally:
         carousel.drawings = original
     points = seen[0][1:-1]
@@ -243,7 +244,10 @@ def test_the_main_post_gets_real_media_credits_and_clips_and_books_never_do(tmp_
     assert post["instagram_text"].count(cm.MARK) == 1 and "NASA, public domain" in post["instagram_text"]
     assert cm.MARK in post["linkedin_text"] and (tmp_path / "out/post.pdf").is_file()
     assert [m["kind"] for m in post["media"]] == ["photo", "clip"] and "base64" not in json.dumps(post["media"])
-    assert cm.MARK not in book["instagram_text"] and all(p.get("media", "") == "" for p in seen[-1])
+    soul = seen[-1]
+    assert soul[0]["kind"] == "cover" and soul[0]["cover"] == "data:cover" and soul[0]["brand"] == "SOULNITY"
+    assert [p["media"] for p in soul[1:-1]] == ["photo", "photo", "", ""] and book["clips"] == [3]
+    assert cm.MARK in book["instagram_text"] and not (tmp_path / "soul/post.pdf").exists()
 
 
 def test_a_clip_maker_failure_still_posts_the_stills(tmp_path: Path) -> None:
@@ -361,13 +365,13 @@ def test_the_token_never_goes_to_an_unexpected_upload_host(tmp_path: Path) -> No
 
 # ------------------------------------------------------------------ the rest stays as it was
 
-def test_the_main_lesson_names_a_real_photo_and_the_book_post_is_unchanged() -> None:
-    assert '"photo"' in lessons.WRITE.template and '"photo"' not in lessons.BOOK.template
-    assert lessons.WRITE.version == "3" and lessons.BOOK.version == "1"
+def test_every_post_names_a_real_photo_for_each_slide() -> None:
+    assert all('"photo"' in p.template for p in (lessons.WRITE, lessons.BOOK, carousel.SUMMARY))
+    assert (lessons.WRITE.version, lessons.BOOK.version, carousel.SUMMARY.version) == ("3", "2", "5")
     raw = {"title": "T", "action": "A", "caption": "C", "linkedin": "L",
            "slides": [{"heading": f"H{i}", "text": "t", "picture": "p", "photo": " Google  TPU "} for i in range(4)]}
     assert lessons._shape(True)(raw)["slides"][0]["photo"] == "Google TPU"
-    assert "photo" not in lessons._shape(False)({**raw, "linkedin": ""})["slides"][0]
+    assert lessons._shape(False)({**raw, "linkedin": ""})["slides"][0]["photo"] == "Google TPU"
 
 
 def test_clip_length_matches_the_slide_maker_and_the_workflow_installs_ffmpeg() -> None:
@@ -387,3 +391,84 @@ def test_settings_turn_real_media_on_with_two_clips() -> None:
     o = SimpleNamespace(settings=SimpleNamespace(profile={"cloud": {"max_clips": 99}}))
     assert cloud.real_media_on(o) == {"on": True, "max_clips": 4}
 
+
+
+# ------------------------------------------------------------------ the laptop app and the video agents
+
+def test_the_laptop_carousel_gets_real_photos_when_switched_on(tmp_path: Path) -> None:
+    from tests.test_carousel import Gateway
+    wiki = "Deep Work is a book by Cal Newport. " * 40
+    asked: list[Any] = []
+
+    def media(o: Any, topic: str, slides: list[dict[str, Any]], work: Path, **kw: Any) -> list[dict[str, Any]]:
+        asked.append(topic)
+        return fake_media(o, topic, slides, work)
+
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key="", profile={"real_media": True}),
+                        env={}, gateway=Gateway(), fetch=lambda url: wiki)
+    state = {"topics": [{"id": "b1", "for": "carousel", "kind": "book", "title": "Deep Work", "by": "Cal Newport",
+                         "why": "", "url": ""}], "posts": []}
+    carousel._save(tmp_path, state)
+    seen: list[Any] = []
+
+    def painter(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None:
+        seen[:] = slides
+        out.mkdir(parents=True, exist_ok=True)
+        for i, _ in enumerate(slides, 1):
+            (out / f"{i:02d}.jpg").write_bytes(b"jpg")
+
+    original = carousel_media_choose = cm.choose
+    cm.choose = media
+    try:
+        carousel.make(o, "b1", painter=painter, facts=lambda *a: {"cover": "", "rating": ""})
+        o.settings.profile = {}
+        carousel.make(o, "b1", painter=painter, facts=lambda *a: {"cover": "", "rating": ""})
+    finally:
+        cm.choose = original
+    assert asked == ["Deep Work"] and carousel_media_choose is original                     # off: never searched
+    first, second = carousel.load(tmp_path)["posts"]
+    assert cm.MARK in first["caption"] and cm.MARK not in second["caption"]
+
+
+def test_a_clip_made_on_the_laptop_goes_to_instagram_as_video(tmp_path: Path) -> None:
+    o = SimpleNamespace(settings=SimpleNamespace(data_dir=tmp_path), env={"IG_USER_ID_2": "ig", "IG_ACCESS_TOKEN": "t",
+                                                                           "FB_PAGE_ID": "p", "IG_USER_ID": "main"})
+    carousel._save(tmp_path, {"topics": [], "posts": [{"id": "x1", "slides": 3, "caption": "c", "status": "ready"}]})
+    out = carousel.folder(tmp_path) / "x1"
+    out.mkdir(parents=True)
+    for n in (1, 2, 3):
+        (out / f"0{n}.jpg").write_bytes(b"jpg")
+    (out / "02.mp4").write_bytes(b"mp4")
+    got: dict[str, Any] = {}
+    carousel.post(o, "x1", send=lambda files, caption, env, space, videos=None: got.update(v=videos) or "https://ig/x")
+    assert got["v"] == {2: out / "02.mp4"}
+
+
+def test_named_things_get_real_public_domain_media_in_the_videos_and_the_rest_stays_stock(tmp_path: Path) -> None:
+    from mira import faceless, pictures
+    nasa = Fake("nasa", [item("nasa", "n1", "James Webb Space Telescope mirror", licence="PUBLIC_DOMAIN", licence_url=None)],
+                official=True)
+    wiki = Fake("wikimedia", [item("wikimedia", "w1", "James Webb Space Telescope model", width=2000)])   # CC BY: not here
+    hub = MediaHub([nasa, wiki])
+    judge = Judge({1: "James Webb"})
+    shots = [{"words": "NASA built the James Webb Space Telescope.", "kind": "clip", "headline": ""},
+             {"words": "Most people never look up.", "kind": "clip", "headline": ""}]
+    notes = faceless.real_first(judge, shots, hub, tmp_path / "f", "Space", None, fetch=lambda url, **kw: jpeg())
+    assert shots[0]["visual"]["media"] == "image" and Path(shots[0]["visual"]["path"]).is_file()
+    assert shots[0]["visual"]["source"] == "nasa"                     # the CC BY copy needs a credit: not in videos
+    assert "visual" not in shots[1] and notes and "Ada Lee" in notes[0]
+    assert ("", "image") not in nasa.searched and ("", "image") not in wiki.searched        # nothing named: no search
+    seen = [{k: v for k, v in s.items() if k != "visual"} for s in shots]
+    pictures.real_photos(Judge({1: "James Webb"}), seen, hub, tmp_path / "p", fetch=lambda url, **kw: jpeg())
+    assert isinstance(seen[0].get("photo"), Path) and seen[0]["photo"].is_file() and "photo" not in seen[1]
+
+
+def test_video_agents_only_search_when_real_media_is_on(tmp_path: Path) -> None:
+    from mira.orchestrator import Orchestrator
+    on = Orchestrator.__new__(Orchestrator)
+    on.media_hub, on.profile, on.settings = None, {"real_media": True}, SimpleNamespace(
+        data_dir=tmp_path, nasa_api_key=None, smithsonian_api_key=None, europeana_api_key=None, visuals=False)
+    assert isinstance(on._real_hub(), MediaHub) and on._visual_hub() is None
+    on.profile = {}
+    assert on._real_hub() is None
+    assert json.loads((ROOT / "mira.settings.json").read_text(encoding="utf-8"))["real_media"] is True

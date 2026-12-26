@@ -726,7 +726,8 @@ def produce_faceless(db: Database, script_version_id: str, out_dir: Path, *, wor
         stock = [s["visual"] for s in made.scenes if s.get("visual")]
         report.update({"caption_source": "voice timings", "pickups_needed": [], "faceless": True,
                        "ai_voice": made.voice.engine != "you", "voice_engine": made.voice.engine, "renderer": made.renderer,
-                       "stock_credits": sorted({v["source"].title() for v in stock}), "notes": made.notes})
+                       "stock_credits": sorted({v["source"].title() for v in stock if v.get("source") in ("pixabay", "pexels")}
+                                        | {v["credit"] for v in stock if v.get("source") not in ("pixabay", "pexels") and v.get("credit")}), "notes": made.notes})
         ai = report["ai_voice"]
         if ai:
             report["synthetic_visual_disclosures"] = [AI_VOICE] + report["synthetic_visual_disclosures"]

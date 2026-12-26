@@ -458,7 +458,7 @@ def test_the_visual_look_can_ask_for_its_pictures(tmp_path: Path, monkeypatch: p
     world = World(tmp_path)
     wf = world.to_g4()
     asked = []
-    monkeypatch.setattr(pictures, "build", lambda db, model, *rest: asked.append(model) or [])
+    monkeypatch.setattr(pictures, "build", lambda db, model, *rest, **kw: asked.append(model) or [])
     real = a5.produce
 
     def produce(*args: Any, **kwargs: Any) -> str:

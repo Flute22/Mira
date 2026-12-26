@@ -301,8 +301,9 @@ def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[.
          facts: Callable[[str, str], dict[str, str]] = carousel.book_facts,
          media: Callable[..., list[dict[str, Any]]] = carousel_media.choose,
          clipper: Callable[..., list[Path]] = carousel.draw_clips) -> list[Path]:
-    """The slides, and for the main account the PDF for LinkedIn. A main lesson gets real photos and up to two
-    short real clips (Instagram only) where they fit, with their credits in every caption; books keep drawings."""
+    """The slides, and for the main account the PDF for LinkedIn. Both posts get real photos and up to two short
+    real clips (Instagram only) on their point slides where they fit, with their credits in every caption; a book
+    keeps its own cover on the first slide."""
     cover = ""
     if post["kind"] == "book":
         try:
@@ -314,7 +315,7 @@ def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[.
     out.mkdir(parents=True, exist_ok=True)
     found: list[dict[str, Any]] = []
     wanted = real_media_on(o)
-    if auto == "main" and post["kind"] != "book" and wanted["on"]:
+    if wanted["on"]:                                         # both posts; a book keeps its cover slide
         found = media(o, post["topic"], post["slides"], out / "media", max_clips=wanted["max_clips"])
     real = [bool(m.get("image")) for m in found]
     # a Pixabay drawing only for the slides that got no real picture
