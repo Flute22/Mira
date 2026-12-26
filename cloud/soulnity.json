@@ -113,5 +113,88 @@
    "look": "classic",
    "pages": 7
   }
+ },
+ "extra": {
+  "date": "2026-12-26",
+  "places": {
+   "instagram": {
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-26T22:08:37.195949+05:30",
+    "why": ""
+   }
+  },
+  "post": {
+   "title": "Find your true purpose every single day",
+   "subtitle": "Simple ideas to help you focus on what really matters.",
+   "action": "Put your phone in another room for ten minutes today and focus entirely on caring for someone around you.",
+   "caption": "Discover how small shifts in focus can change your daily life. Take a quiet moment offline to find your true purpose.",
+   "linkedin": "Find your true purpose every single day\n\n1. Life always has a deep meaning\n2. You are free to choose\n3. Focus on a future hope\n4. Connect through tasks and caring\n5. Freedom requires responsibility\n\nTry this today: Put your phone in another room for ten minutes today and focus entirely on caring for someone around you.",
+   "slides": [
+    {
+     "heading": "Life always has a deep meaning",
+     "text": "Life never ceases to have meaning, even in times of deep suffering. Every single moment of living holds a purpose.",
+     "picture": "sun rising simple line",
+     "photo": ""
+    },
+    {
+     "heading": "You are free to choose",
+     "text": "Your reactions do not depend only on your surroundings. You always keep the inner freedom to choose your own path.",
+     "picture": "open path simple line",
+     "photo": ""
+    },
+    {
+     "heading": "Focus on a future hope",
+     "text": "Your inner strength relies on having hope in the future. Connecting with a clear purpose helps you keep going.",
+     "picture": "star in sky simple",
+     "photo": ""
+    },
+    {
+     "heading": "Connect through tasks and caring",
+     "text": "You can find your purpose by completing tasks, caring for another person, or facing hard times with true dignity.",
+     "picture": "two hands holding simple",
+     "photo": ""
+    },
+    {
+     "heading": "Freedom requires responsibility",
+     "text": "Freedom is only half of the story. Freedom must always be balanced with responsibility for your own actions.",
+     "picture": "scale balancing simple line",
+     "photo": ""
+    }
+   ],
+   "hashtags": [
+    "#meaning",
+    "#purpose",
+    "#focus",
+    "#mindful",
+    "#calm"
+   ],
+   "cut": 0,
+   "type": "book",
+   "kind": "book",
+   "category": "books",
+   "topic": "Man's Search for Meaning",
+   "source_title": "Man's Search for Meaning",
+   "by": "Viktor E. Frankl",
+   "url": "",
+   "checked_against": "https://en.wikipedia.org/wiki/Man%27s_Search_for_Meaning",
+   "source": "A book by Viktor E. Frankl",
+   "book": "Man's Search for Meaning",
+   "fell_back": "",
+   "instagram_text": "Discover how small shifts in focus can change your daily life. Take a quiet moment offline to find your true purpose.\n\nMan's Search for Meaning. A book by Viktor E. Frankl\n\n#meaning #purpose #focus #mindful #calm",
+   "look": "classic",
+   "theme": {
+    "paper": "#ffffff",
+    "ink": "#29292b",
+    "soft": "#767677",
+    "accent": "#33364a",
+    "dark": false,
+    "font": "serif",
+    "from": "cover"
+   },
+   "media": [],
+   "clips": [],
+   "pages": 7
+  }
  }
 }
