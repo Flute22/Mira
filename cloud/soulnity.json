@@ -44,6 +44,22 @@
    "places": {
     "instagram": "https://www.instagram.com/p/DhaiWrAjdvf/"
    }
+  },
+  {
+   "date": "2026-12-26",
+   "status": "posted",
+   "topic": "Man's Search for Meaning",
+   "type": "book",
+   "url": "",
+   "source_title": "Man's Search for Meaning",
+   "kind": "book",
+   "category": "books",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhazV4lDZrt/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhazV4lDZrt/"
+   },
+   "extra": true
   }
  ],
  "day": {
@@ -119,9 +135,10 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T22:08:37.195949+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhazV4lDZrt/"
    }
   },
   "post": {
