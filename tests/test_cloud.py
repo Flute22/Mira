@@ -175,9 +175,10 @@ class World:
 
     def writer(self, o: Any, auto: str, state: Any, day: dt.date, call: Any) -> dict[str, Any]:
         self.written += 1
-        return {"topic": f"Lesson {day}", "title": "Learn", "type": "concept" if auto == "main" else "book", "kind": "article",
-                "category": "AI", "url": f"https://example.com/{day}", "source_title": "Src", "source": "From X",
-                "instagram_text": f"Words for {auto} {day}", "linkedin_text": "Words for work"}
+        more = " extra" if state.get("extra") else ""
+        return {"topic": f"Lesson {day}{more}", "title": "Learn", "type": "concept" if auto == "main" else "book", "kind": "article",
+                "category": "AI", "url": f"https://example.com/{day}{more.strip()}", "source_title": "Src", "source": "From X",
+                "instagram_text": f"Words for {auto} {day}{more}", "linkedin_text": "Words for work"}
 
     def artist(self, o: Any, auto: str, post: Any, out: Path) -> list[Path]:
         out.mkdir(parents=True, exist_ok=True)
@@ -207,28 +208,29 @@ class World:
         self.sent.append(("facebook", space))
         return "https://fb/1"
 
-    def plan(self, now: dt.datetime, auto: str = "main", force: bool = False) -> bool:
-        return cloud.plan(self.o, now, force, self.api, auto)[0]
+    def plan(self, now: dt.datetime, auto: str = "main", force: bool = False, extra: bool = False) -> bool:
+        return cloud.plan(self.o, now, force, self.api, auto, extra)[0]
 
-    def make(self, now: dt.datetime, auto: str = "main") -> str:
-        return cloud.make(self.o, auto, now, call=self.api, writer=self.writer, artist=self.artist)
+    def make(self, now: dt.datetime, auto: str = "main", extra: bool = False) -> str:
+        return cloud.make(self.o, auto, now, call=self.api, writer=self.writer, artist=self.artist, extra=extra)
 
-    def send(self, now: dt.datetime, auto: str = "main") -> str:
+    def send(self, now: dt.datetime, auto: str = "main", extra: bool = False) -> str:
         self.now = now
-        return cloud.send(self.o, auto, now, self.api, self.publish, self.linkedin, self.slept.append, self.facebook)
+        return cloud.send(self.o, auto, now, self.api, self.publish, self.linkedin, self.slept.append, self.facebook,
+                          extra=extra)
 
-    def run(self, now: dt.datetime, auto: str = "main") -> str:
+    def run(self, now: dt.datetime, auto: str = "main", extra: bool = False) -> str:
         """What the workflow does; returns what was said, or the error."""
-        if not self.plan(now, auto):
+        if not self.plan(now, auto, extra=extra):
             return "nothing"
         try:
-            self.make(now, auto)
-            return self.send(now, auto)
+            self.make(now, auto, extra)
+            return self.send(now, auto, extra)
         except cloud.CloudError as exc:
             return f"error: {exc}"
 
-    def spots(self, auto: str = "main") -> dict[str, str]:
-        return {p: s["status"] for p, s in cloud.load(self.o.settings.data_dir, auto)["day"]["places"].items()}
+    def spots(self, auto: str = "main", extra: bool = False) -> dict[str, str]:
+        return {p: s["status"] for p, s in cloud.load(self.o.settings.data_dir, auto, extra)["day"]["places"].items()}
 
 
 def test_main_goes_to_both_places_once_and_soulnity_only_to_its_own(tmp_path: Path) -> None:
@@ -738,7 +740,7 @@ def test_the_command_line_prints_no_token(tmp_path: Path, monkeypatch: Any, caps
     from mira import cli
     monkeypatch.setenv("IG_ACCESS_TOKEN", SECRET)
 
-    def boom(o: Any, force: bool = False, auto: str = "main") -> Any:
+    def boom(o: Any, force: bool = False, auto: str = "main", extra: bool = False) -> Any:
         raise ValueError(f"Graph said: invalid {SECRET}")
 
     monkeypatch.setattr(cloud, "plan", boom)
@@ -819,3 +821,86 @@ def test_article_carousels_get_a_light_story_flow_and_books_do_not(tmp_path: Pat
         carousel.make(o, tid, painter=painter, facts=lambda *a: {"cover": "", "rating": ""}, space="main")
     assert "story flow" in Seen.rules[0] and "made-up" in Seen.rules[0]
     assert "story flow" not in Seen.rules[1]
+
+
+# ------------------------------------------------------------------ one extra post a day, by hand
+
+def test_an_extra_post_goes_everywhere_once_after_todays_own_post(tmp_path: Path) -> None:
+    w = World(tmp_path, BOTH)
+    assert not w.plan(at(24, 7, 0), extra=True)                             # today's own post isn't up yet
+    assert "isn't up" in cloud.plan(w.o, at(24, 7, 0), call=w.api, extra=True)[1] and not w.sent
+    for auto in cloud.AUTOS:
+        w.run(at(24, 8, 5), auto)
+    own = sorted(w.sent)
+    for auto in cloud.AUTOS:
+        assert "Posted" in w.run(at(24, 21, 0), auto, extra=True)             # 9 PM, today's post is already up
+    assert sorted(w.sent) == sorted(own * 2) and w.written == 4             # every place once more, new words
+    for hour in (21, 22):                                                    # ticked again, or the timers: nothing more
+        for auto in cloud.AUTOS:
+            assert w.run(at(24, hour, 30), auto, extra=True) == "nothing"
+            assert w.run(at(24, hour, 33), auto) == "nothing"
+            assert not w.plan(at(24, hour, 35), auto, force=True)
+    assert "Only one extra post a day" in cloud.plan(w.o, at(24, 22, 40), call=w.api, extra=True)[1]
+    assert len(w.sent) == 8
+    history = cloud.load(tmp_path)["history"]
+    assert [h["topic"] for h in history] == ["Lesson 2026-12-24", "Lesson 2026-12-24 extra"]
+    assert history[1]["extra"] is True and "extra" not in history[0] and history[1]["places"]["facebook"] == "https://fb/1"
+    assert w.spots() == {"instagram": "posted", "linkedin": "posted", "facebook": "posted"}        # own record unchanged
+    saved = json.loads((tmp_path / "cloud.json").read_text(encoding="utf-8"))
+    assert saved["day"]["post"]["topic"] == "Lesson 2026-12-24" and saved["extra"]["post"]["topic"].endswith("extra")
+    assert w.run(at(25, 8, 5)) != "nothing" and w.written == 5               # tomorrow's 8 AM post as usual
+    assert cloud.load(tmp_path, extra=True)["day"]["date"] == "2026-12-24"   # and yesterday's extra record is left alone
+
+
+def test_an_extra_post_that_went_up_before_the_run_died_is_never_posted_twice(tmp_path: Path) -> None:
+    w = World(tmp_path)
+    w.run(at(24, 8, 5))
+    w.plan(at(24, 20, 0), extra=True)
+    w.make(at(24, 20, 0), extra=True)                                       # "sending" is saved, then the machine dies
+    w.api.of["main"].append({"timestamp": stamp(at(24, 20, 1)), "caption": "Words for main 2026-12-24 extra",
+                             "permalink": "https://ig/extra"})
+    assert not w.plan(at(24, 20, 30), extra=True)
+    assert w.spots(extra=True) == {"instagram": "posted", "linkedin": "unclear"}
+    assert w.sent == [("instagram", "main"), ("linkedin", "main")]
+    assert cloud.load(tmp_path)["history"][-1]["link"] == "https://ig/extra"
+    assert any("(extra post)" in t for t, _ in alerts.wanted(w.o, "main", at(24, 20, 30), w.api))
+    assert cloud.needs_you(w.o, "main", at(24, 20, 30))
+
+    w = World(tmp_path / "b")                                               # died before Instagram got it: tried again
+    w.run(at(24, 8, 5))
+    w.plan(at(24, 20, 0), extra=True)
+    w.make(at(24, 20, 0), extra=True)
+    assert "Posted" in w.run(at(24, 20, 5), extra=True)                     # by hand, no 45-minute wait
+    assert w.sent == [("instagram", "main"), ("linkedin", "main"), ("instagram", "main")]
+
+
+def test_an_extra_post_that_cant_be_made_stops_after_two_tries(tmp_path: Path) -> None:
+    w = World(tmp_path)
+    w.run(at(24, 8, 5))
+
+    def broken(*a: Any) -> Any:
+        raise ValueError("Gemini is busy")
+
+    w.writer = broken  # type: ignore[method-assign]
+    assert w.run(at(24, 20, 0), extra=True).startswith("error")
+    assert w.run(at(24, 20, 1), extra=True).startswith("error")
+    assert w.run(at(24, 20, 2), extra=True) == "nothing" and len(w.sent) == 2
+    assert any("extra post" in t for t, _ in alerts.wanted(w.o, "main", at(24, 20, 3), w.api))
+    assert w.spots() == {"instagram": "posted", "linkedin": "posted"}       # today's own post never touched
+
+
+def test_the_extra_lesson_is_new_and_not_todays_own_type(tmp_path: Path) -> None:
+    o = scene(tmp_path, Writer())
+    day = next(dt.date(2026, 12, d) for d in range(21, 28) if lessons.order(dt.date(2026, 12, d), None)[0] != "podcast")
+    post = lessons.lesson(o, day, None, set(), [], pages_for)              # a podcast would need a real transcript
+    assert post["type"] == lessons.order(day, None)[0]
+    again = lessons.lesson(o, day, None, {post["url"]}, [post["source_title"]], pages_for, avoid=post["type"])
+    assert again["type"] != post["type"]
+    assert lessons.lesson(o, day, None, set(), [], lambda k: pages_for(k) if k == post["type"] else [],
+                          avoid=post["type"])["type"] == post["type"]       # tried last, never dropped
+
+
+def test_only_a_ticked_box_sends_extra() -> None:
+    text = workflow()
+    assert "      extra:\n" in text and text.count("inputs.extra && '--extra' || ''") == 3
+    assert "plan --output \"$GITHUB_OUTPUT\" $FORCE $EXTRA" in text and "send $EXTRA" in text

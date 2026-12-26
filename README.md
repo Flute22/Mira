@@ -371,6 +371,11 @@ This makes tomorrow's slides, the LinkedIn PDF and the captions in `output\dry-r
 `--day 2026-12-27` for another day. To post for real by hand: **Actions > daily post > Run workflow** on `main`, and tick
 **force** if it isn't 8 AM yet.
 
+**One extra post today:** once today's own post is up, **Actions > daily post > Run workflow** on `main` and tick
+**extra**. Each account makes one more, new post (a new lesson or a new book, never one used before) and sends it to
+the same places as the 8 AM post. It has its own record, so tomorrow's 8 AM post is the same as always, and it goes
+out at most once a day per account: running it again that day does nothing. The timers never tick **extra**.
+
 **Learning stays on your laptop.** The cloud never reads your insights and never saves numbers to GitHub.
 While Mira is open on your laptop, the learning agent (`mira/learner.py`) reads your insights once a day and
 writes `data/LEARNED.md`: which format, subjects, headlines and hour did best. `data/` is in `.gitignore`, so none of
