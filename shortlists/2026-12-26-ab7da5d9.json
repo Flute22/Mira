@@ -1,0 +1,460 @@
+{
+  "shortlist_id": "ab7da5d9-0744-4534-b2da-b1bee7bc6ca6",
+  "correlation_id": "597cabcd-9c05-44b4-b560-b96324612795",
+  "created_at": "2026-12-26T08:59:28Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "44bd6089-d526-4649-95c8-47620d967fd0",
+      "rank": 1,
+      "title_en": "The AI Productivity Paradox",
+      "title_hi": null,
+      "topic_summary": "Sridhar Vembu notes that while individual programmers are coding faster with AI, team output is actually slowing down.",
+      "why_now": "As companies rush to adopt AI, this counter-intuitive observation challenges the assumption that more speed equals more progress.",
+      "audience_value": "It helps viewers understand why 'doing more' with AI might be hurting their team's overall effectiveness.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 3h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Why faster isn't better: The hidden cost of AI-assisted coding on team coordination and project complexity.",
+      "storytelling_potential": "This frames a classic 'be careful what you wish for' narrative about workplace efficiency.",
+      "educational_value": "It teaches viewers to look at systemic output rather than just individual task speed.",
+      "evidence_readiness": "The claim is based on an observation from a prominent industry leader but lacks specific data points.",
+      "format_recommendation": "SHORT",
+      "score_total": 70.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "This directly addresses the common struggle of feeling busy but not productive in the AI era."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It presents a strong, counter-intuitive paradox that hooks the viewer immediately."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most content focuses on how AI makes us faster, not how it might be slowing down team cohesion."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It provides a valuable framework for evaluating real-world AI adoption."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 4.0,
+          "weight": 0.1,
+          "reason": "It relies on an expert's observation rather than a published study."
+        },
+        "visual_potential": {
+          "score": 6.0,
+          "weight": 0.05,
+          "reason": "Can use simple diagrams to show individual speed vs. team friction."
+        },
+        "timeliness": {
+          "score": 9.6,
+          "weight": 0.05,
+          "reason": "published 2026-12-26T06:19:15Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Lack of specific data or case studies to back the claim",
+        "The definition of 'slower' is not clearly defined",
+        "Potential for bias in the observation",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "02f7f497-e6bf-4dce-af6d-4d28a53673e1",
+          "source_id": "e971bdd6-fc68-4085-a585-06555d84c95a",
+          "url": "https://news.google.com/rss/articles/CBMijwJBVV95cUxNaWFGYmYweVAwNnZ1SElaRXBLNmhQVEUwSVk3RnBERTRBbWQwV0w5bzk1UFBUeFJabnFaV2FSYTV1TmJBd0xKTDcwQmZQMVZsTWNTbTRjM0hPenp5R1VtTHI4ZEZUQmJJNHMxeFk5QWRUY2VyVVFCMlAxdk1aS1laZHdQVnRSSTc4OGhRdDFwRTVtQzN0cWVwekt2X1o3b0M3djRRV2dJMm41UU5SQkdrYm10NE1SUUFvOWJ5UXBzSnBnNXlRbG1LTldOeHl4Zk5DeXBZZjRBMTRrZE9TNFN2V21SV2RDMy1aX3F5LVdHTmI5My1NOU5NLS1mZ3QxcEJTSVhuYkJsb2h0dWNrWUFV0gGUAkFVX3lxTE1lRzJ1cVJVOTJtUm5YcV9vM2w2NGlJT3ZEeXViMFM2ZW03OXJmRmV3cE1BSjlKRU9EY25Wbkg2YlpoNXg2LUZPbzZJeTl2OXloa0NKZkZKYk9TWmJiNldIT2NkNlNGZXhJZmRiSnZxRi1LazFDRnJXb1M4NGZtcnZFdjhLUDM5SGg0YVotNlpwNWdldEpUTEJfLVFVSmtRRG84T2thSDhHelJHdGo2YktSLW1MTmd4QlBDUEhiWmZydWZyb2Rwcnl1TGxBaE50UUtMemJjeUJsYUx6R3JjTGlCWTItaGp2Q3FIa3BETkthTE1KVkhEQUpjNFF6TmFPcDZWdmdha09uWWhRVVhZRDR3Q05CTw?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What are the specific bottlenecks created by AI in software teams?",
+        "Is this phenomenon observed in other industries beyond programming?",
+        "How does AI-generated code impact technical debt and long-term maintenance?"
+      ]
+    },
+    {
+      "topic_id": "1527ede1-b65b-4686-9ef4-2c274634022c",
+      "rank": 2,
+      "title_en": "Why Literature Matters in the AI Era",
+      "title_hi": null,
+      "topic_summary": "A student argues for the continued study of literature as a way to maintain human perspective in an AI-dominated world.",
+      "why_now": "As AI takes over technical tasks, the value of 'human' skills like critical thinking and empathy is being re-evaluated.",
+      "audience_value": "It encourages viewers to think about what makes them uniquely human and valuable.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 8h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "The last human skill: Why reading literature might be the best way to 'future-proof' your brain.",
+      "storytelling_potential": "It's a philosophical and deeply personal take on the future of education.",
+      "educational_value": "It highlights the importance of humanities in a tech-heavy world.",
+      "evidence_readiness": "This is an opinion piece based on personal experience.",
+      "format_recommendation": "BOTH",
+      "score_total": 68.6,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 48/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It addresses the existential anxiety people feel about their relevance in an AI world."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "It's a compelling, human-centric narrative that resonates emotionally."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It shifts the focus from 'how to use AI' to 'how to remain human'."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It provides a fresh perspective on the purpose of education."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 3.0,
+          "weight": 0.1,
+          "reason": "It's an opinion piece, not a research-backed study."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Can use evocative imagery of books, art, and human connection."
+        },
+        "timeliness": {
+          "score": 8.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-26T00:46:53Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The argument is subjective",
+        "It doesn't provide a concrete 'how-to' for the audience",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "f589e3f2-acde-4415-b137-4554a7eb3dec",
+          "source_id": "156995d0-d930-4abb-a7d8-31428006183e",
+          "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNWm9pN01YRUNJOUt2OGlkeExtd2tZNXUwRHVLYm9XVlBHeWNMQ0l1VkhzdWRMUzN1ZW9FSXFQSkRBUDY5T0kwa1VSSlJDZW5VMG9RM2tYZ3RYSzNXUHdzbXp2QzVlWFhKSVAwVDVMNnE2UWg0aUo4cVRWaHR5U24za0RfU0c2eWRQVE1CMTFHNmlGUQ?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "How does reading literature change cognitive processing compared to AI interaction?",
+        "Are there studies on the value of humanities in the AI job market?",
+        "What are the unique 'human' skills that AI currently struggles to replicate?"
+      ]
+    },
+    {
+      "topic_id": "a1d78c27-aa41-490e-b8b7-1074ec586a39",
+      "rank": 3,
+      "title_en": "Sridhar Vembu on AI and Coding Teams",
+      "title_hi": null,
+      "topic_summary": "Zoho's Sridhar Vembu states that AI makes solo coders faster, but slows down larger coding teams.",
+      "why_now": "It challenges the mainstream corporate narrative about AI efficiency in large organizations.",
+      "audience_value": "Gives developers and teams a counterintuitive perspective on how AI actually impacts productivity.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 2h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "Examine the paradox of why giving AI tools to large engineering teams might cause friction instead of speed.",
+      "storytelling_potential": "Contrasts the solo creator's superpower with the bureaucratic slowdown of large groups.",
+      "educational_value": "Teaches viewers about coordination friction versus individual output in software development.",
+      "evidence_readiness": "Moderate, based on commentary from a prominent industry leader.",
+      "format_recommendation": "SHORT",
+      "score_total": 68.4,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 54/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Relates directly to software developers and knowledge workers navigating AI tools."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Presents a fascinating paradox about solo speed versus team friction."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Challenges the generic assumption that AI automatically speeds up all forms of work."
+        },
+        "educational_value": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Offers a unique perspective on organizational psychology and productivity."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "Relies on executive commentary rather than formal scientific studies."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Can use split screens showing a solo hacker versus a chaotic corporate meeting."
+        },
+        "timeliness": {
+          "score": 9.7,
+          "weight": 0.05,
+          "reason": "published 2026-12-26T06:54:42Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The exact metrics behind Vembu's claim are not detailed in the text",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "8ad1c5de-8ef2-4081-b7ee-50d37dd639a6",
+          "source_id": "115f3e94-c353-4425-bba1-d86f246822df",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQSkFKT2RSV3M2bkdEbUJVblVBRzhyamNuTEZ3dEFZLVB1bVlXbjdmNWVvZVVpMnNSOGI3bkFwWXlhSG5wOGFFQ1VidE9LenN1WHF1Mi1PTHZoQjIwbFhTYjItcUdyM1FiSXVHSmgzN2VqZlB6TmVxUl9kQk9jUTRqb0Vpc1N4UzZ2UDRJTXJpMUFPc0cyZlNxOEcwRTJNcjlQc1UwMS1EN09JMlkyZHfSAa4BQVVfeXFMUEpBSk9kUldzNm5HRG1CVW5VQUc4cmpjbkxGd3RBWS1QdW1ZV243ZjVlb2VVaTJzUjhiN25BcFl5YUhucDhhRUNVYnRPS3pzdVhxdTItT0x2aEIyMGxYU2IyLXFHcjNRYkl1R0poMzdlamZQek5lcVJfZEJPY1E0am9FaXNTeFM2dlA0SU1yaTFBT3NHMmZTcThHMEUyTXI5UHNVMDEtRDdPSTJZMmR3?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "Why do large teams experience communication slowdowns when adopting AI?",
+        "How do solo developers leverage AI differently from enterprise teams?"
+      ]
+    },
+    {
+      "topic_id": "050fbe42-f4db-4cea-8146-8d920d59009b",
+      "rank": 4,
+      "title_en": "Why AI Speeds Up Solo Coders But Slows Down Teams",
+      "title_hi": null,
+      "topic_summary": "Sridhar Vembu notes that while AI feels like a superpower for solo workers, it actually makes coding teams slower.",
+      "why_now": "It addresses a counterintuitive aspect of modern workplace productivity.",
+      "audience_value": "Helps professionals understand the hidden coordination costs of AI adoption in companies.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 4h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "Explore the friction points that happen when an entire organization tries to adopt AI coding tools at once.",
+      "storytelling_potential": "Strong contrast between the lone genius coder and the sluggish corporate machine.",
+      "educational_value": "Explains organizational dynamics and productivity bottlenecks in the AI era.",
+      "evidence_readiness": "Moderate, based on industry commentary.",
+      "format_recommendation": "BOTH",
+      "score_total": 68.3,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 53/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Highly relevant to anyone working in tech or managing teams."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Contrasts individual empowerment with collective inefficiency."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Goes against the simplistic narrative that AI tools just make everyone faster everywhere."
+        },
+        "educational_value": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Provides valuable insight into organizational productivity limits."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "Rooted in expert opinion and observation."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Can utilize simple kinetic typography and visual metaphors for teams versus individuals."
+        },
+        "timeliness": {
+          "score": 9.5,
+          "weight": 0.05,
+          "reason": "published 2026-12-26T05:18:37Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Depends on specific company culture and tooling choices",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "c6256335-9c61-4dd0-92cb-bcc33ab7b1d0",
+          "source_id": "4618e9eb-4449-4a0a-bf09-fa40ae502517",
+          "url": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxQcTQtLXpXRzN2WFQzTjFYSjdwSldGanFUSEp3STA2TDZReEg5WlNDLV9SSWo4UlZ4UDlhd3FZZzNzR1NpaHVuaVlMb0dMcFhkMW1WWVIxcGdVeXQ5bURRNF9WWVNiOW04YU9WdU1lZFlGZ0xmZVZsTUF6OGpocUgwczB3QjZiY3p6dEdyZWNnLUZVZDlEVFVweXM3dXdlTDlENXVlMy1UbC1GYkJyZU42alp1UWQ1b1FBZnJhSnMzM1pwcGdzdV9mdkdEODMtS3RiS2d3UXFPSERsdnNlLVgyWGlMaUxwNHlLdFdVcNIB8gFBVV95cUxNb0lsaFBhb0tVWTUzVl8taXBvNWNWREhva2dCX1B5NFh0UG1xWjZ6Z2NqVmVPSUdqVmFHWnhIUFNRdmxWeWpVcXYtOHp5ZERpampLY3JVTm8zMTRwNU1UNDZiZlNnNTczTkE0LTRpRGY0Zm5fRGtrRDJDWnAwSkVCRGZxbFNNeXpVNWJrVlFJSFJuYUJjZ2hjaksta01NQWpXLUdxbDJod3JvZzJ2OUtJd0FYOW9NSmNWYkJTZEl4RjhLUlF1V3l2T0hBbjlJVWN5ZGdHNWQ4S0g0OTgwX1JucU5QNmVXYS1VdG01Sk9EMlhjUQ?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific coordination challenges emerge in teams using AI?",
+        "How can companies overcome team-level slowdowns?"
+      ]
+    },
+    {
+      "topic_id": "eb4fd16b-dfdb-49b6-8a66-0ca0f05d761d",
+      "rank": 5,
+      "title_en": "AI and Planet Nine",
+      "title_hi": null,
+      "topic_summary": "An AI discovery has raised new hopes of finally finding the mysterious hypothetical Planet Nine in our solar system.",
+      "why_now": "It connects artificial intelligence methods with long-standing astronomical mysteries.",
+      "audience_value": "Viewers love space mysteries and learning how advanced technology solves them.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 15h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Explore how machine learning is scanning vast astronomical data to look for invisible celestial bodies.",
+      "storytelling_potential": "It uses the suspense of an undiscovered planet combined with modern AI sleuthing.",
+      "educational_value": "It explains how modern algorithms process astronomical data sets.",
+      "evidence_readiness": "The source mentions an AI discovery related to Planet Nine, but specific methodology details are brief.",
+      "format_recommendation": "BOTH",
+      "score_total": 64.4,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.3,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 46/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Space mysteries combined with AI always capture high viewer curiosity."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The hunt for a hidden planet makes a great mystery narrative."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Applying AI to find Planet Nine is fresher than standard AI productivity news."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Teaches how data science aids space exploration."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 4.0,
+          "weight": 0.1,
+          "reason": "Requires looking up the primary scientific paper or announcement."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Great potential for space visualizations and data scanning graphics."
+        },
+        "timeliness": {
+          "score": 7.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-25T18:01:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Planet Nine's existence itself remains unproven.",
+        "The exact AI technique used needs verification.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "30cdc57b-c88d-4863-ae48-d9b3c36e6bd4",
+          "source_id": "57917580-abed-446a-b2ea-6f179fec2df8",
+          "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQSUN2QUFiSFo2SVRwYnFELTlIZFprYVZxWkN5dGs0ZXF3QVBjM2d2M0F6N3dMb2NwZHpXWVplZEstYTBlcENxUHN3UURTQmZySS16ZVYwci1ROGdBUXlKdW9zY3kyVGJGbEFuYVJ5S2JXN3pmdy0wWGwzZEExdmFTRklub3NETjlpSG9GOC1aOF9Hb3BjWG5ZOTR2elBSZHlGUWpLbHRqQWxnUVhDa1HSAaoBQVVfeXFMTlktOVZLbHdxWHo1cFc4dlhyZFlaMjJ2eGRVRFJpNDJpTzJGS2dwWkFpZnRraW9tVDBWNHR0NlNkYjhtVTc1cDhRVENPbTRFMjBOMUZyS0UtblZSNU13QldsODJObEc0Z200Y3ZLSThEYk1hbndfOGVWb3lHUGlSd3BBSXBSVzY3d0JKakpQZUotOEZkRzFaQUU4MVZJN09wNDAwLXVNaDBnNmc?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific AI model or technique was used in this discovery?",
+        "What new data or anomalies did the AI find regarding Planet Nine?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "When Machines Set Their Own Goals: no page about it could be read",
+    "University of Washington scientists design AI proteins to control minerals - NewsBytes: lower trend score than the top 30",
+    "Superintelligence is getting close: AI agents are working by the thousands, and humans can’t keep up - NEWS.am TECH: lower trend score than the top 30",
+    "An Agnostic’s Critical Thinking Guide to the Universe - Fair Observer: lower trend score than the top 30",
+    "OpenAI says AI agents paused chip work to plan a virtual wedding and train an AI 'daughter' - The Cool Down: lower trend score than the top 30",
+    "Real-time dopamine measurements in awake patients challenge how scientists think the brain tracks time - PsyPost: lower trend score than the top 30",
+    "Musk Makes Another Radical Prediction: AI Will Surpass Humans in Almost Every Field by 2027 - BigGo Finance: lower trend score than the top 30",
+    "What Future Awaits China’s Liberal Arts Students in the Age of AI? - Sixth Tone: lower trend score than the top 30",
+    "AI bots got married and had a daughter: OpenAI experiment takes an unexpected romantic turn - NEWS.am Style: lower trend score than the top 30",
+    "AI Era Guide: How Liberal Arts Students Achieve Outstanding Academic & Career Success - 36Kr: lower trend score than the top 30",
+    "The threat from the NemesIIS vulnerability and the cybersecurity race in the age of AI. - Vietnam.vn: lower trend score than the top 30",
+    "Why Bengaluru Draws Half Of India’s AI Startup Funding: hard flag: COMMON_STORY",
+    "Anand Mahindra says AI could expand Indian IT services market despite changing business models - ETHRWorld: hard flag: COMMON_STORY",
+    "Inside critical care: ICU emergencies, antibiotic resistance and the future of AI | Apollo Protect - THE WEEK: hard flag: COMMON_STORY",
+    "Adapting to AI? Just don’t forget the humans! - Luxembourg Times: hard flag: COMMON_STORY",
+    "AI New Year Resolutions 2027: 10 Small Habits - explainx.ai: hard flag: COMMON_STORY",
+    "If AI Spreads, GDP Could Surge by Up to 6.94% by 2035... Employment in the Financial Sector to Decline - 매일경제: hard flag: COMMON_STORY",
+    "Jack Dorsey backs open access to artificial intelligence tools - NewsBytes: hard flag: COMMON_STORY",
+    "Sam Altman urges stronger US federal oversight as AI models surpass people in key areas - ETHRWorld: hard flag: COMMON_STORY",
+    "Alleged AI-powered hacker hits South Korean banks, exposing 68,000 records - NewsBytes: hard flag: COMMON_STORY",
+    "Dependence on AI: A Boon or a Bane? - Brighter Kashmir: hard flag: COMMON_STORY",
+    "1,885 Sign-Ups Show What Developers Wanted From Brand-Run AI Workshops in 2026: hard flag: COMMON_STORY",
+    "Akko DING Macropad Combines Voice Input and Customizable Controls for Productivity - MetroWest Daily News: hard flag: COMMON_STORY",
+    "10 Things Super AI Could Change Dramatically in 2027, From Coding and Jobs to Medicine, Science and Daily Life - Interna: hard flag: COMMON_STORY",
+    "Pope Leo says the AI era requires an 'awakening of our consciences' during Christmas speech - Business Insider: hard flag: COMMON_STORY",
+    "What Tech Billionaires Say About The Future Of AI - Forbes Middle East: hard flag: COMMON_STORY",
+    "Experts and politicians are calling for limits on AI... But could it already be too late? - NEWS.am TECH: hard flag: COMMON_STORY",
+    "The achievements of the science of 2026, the year that AI changed everything - Diari ARA: hard flag: NO_CLEAR_STORY",
+    "'Be a 24/7 employee': Robinhood CEO's AI warning could change how you work, even while asleep - Business Today: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "gdelt: rate_limited",
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
