@@ -436,7 +436,17 @@ def make(o: Any, auto: str = "main", now: dt.datetime | None = None, force: bool
         raise CloudError(f"The post couldn't be made. {problem}")
     post = today["post"]
     return ("Extra post. " if extra else "") + (f"Made: {post['topic']} ({lessons.TYPES[post['type']]['name'] if auto == 'main' else 'book'}). {post['source']}."
-            + (f" Other types were skipped: {post['fell_back']}" if post.get("fell_back") else ""))
+            + (f" Other types were skipped: {post['fell_back']}" if post.get("fell_back") else "")
+            + f" {media_said(post)}")
+
+
+def media_said(post: dict[str, Any]) -> str:
+    """One line for the run's summary: how many slides got a real photo or clip."""
+    found, total = post.get("media") or [], len(post.get("slides") or [])
+    clips = sum(1 for m in found if m.get("kind") == "clip")
+    if not found:
+        return f"Real pictures: none of {total} slides found one that fits, so they kept their drawings."
+    return f"Real pictures: {len(found)} of {total} slides" + (f", {clips} as a clip." if clips else ".")
 
 
 # ------------------------------------------------------------------ send

@@ -367,7 +367,9 @@ def test_the_token_never_goes_to_an_unexpected_upload_host(tmp_path: Path) -> No
 
 def test_every_post_names_a_real_photo_for_each_slide() -> None:
     assert all('"photo"' in p.template for p in (lessons.WRITE, lessons.BOOK, carousel.SUMMARY))
-    assert (lessons.WRITE.version, lessons.BOOK.version, carousel.SUMMARY.version) == ("3", "2", "5")
+    assert (lessons.WRITE.version, lessons.BOOK.version, carousel.SUMMARY.version) == ("4", "3", "6")
+    for p in (lessons.WRITE, lessons.BOOK, carousel.SUMMARY):           # never left empty for an idea
+        assert "always fill this" in p.template and "empty when" not in p.template
     raw = {"title": "T", "action": "A", "caption": "C", "linkedin": "L",
            "slides": [{"heading": f"H{i}", "text": "t", "picture": "p", "photo": " Google  TPU "} for i in range(4)]}
     assert lessons._shape(True)(raw)["slides"][0]["photo"] == "Google TPU"
@@ -472,3 +474,24 @@ def test_video_agents_only_search_when_real_media_is_on(tmp_path: Path) -> None:
     on.profile = {}
     assert on._real_hub() is None
     assert json.loads((ROOT / "mira.settings.json").read_text(encoding="utf-8"))["real_media"] is True
+
+
+def test_a_slide_about_an_idea_still_gets_a_real_photo_search() -> None:
+    assert cm.query_for({"photo": "", "picture": "sun rising simple line"}) == "sun rising"
+    assert cm.query_for({"photo": "", "picture": "line drawing of dials"}) == "dials"
+    assert cm.query_for({"photo": "Google TPU chip", "picture": "chip"}) == "Google TPU chip"
+    assert cm.query_for({"photo": "", "picture": "simple line drawing"}) == ""
+
+
+def test_an_idea_slide_without_photo_words_is_searched_by_its_drawing_words(tmp_path: Path) -> None:
+    wiki = Fake("wikimedia", [item("wikimedia", "w1", "Sun rising over the sea", width=2000)])
+    got = cm.choose(o_with(Judge({1: "Sun rising"})), "Meaning", [{"heading": "Hope", "text": "Each day is new.",
+                    "photo": "", "picture": "sun rising simple line"}], tmp_path, hub=MediaHub([wiki]),
+                    fetch=lambda url, **kw: jpeg(), tools=None)
+    assert got[0]["media"] == "photo" and ("sun rising", "image") in wiki.searched
+
+
+def test_the_run_summary_says_how_many_slides_got_real_pictures() -> None:
+    assert "none of 5" in cloud.media_said({"slides": [{}] * 5, "media": []})
+    assert cloud.media_said({"slides": [{}] * 5, "media": [{"kind": "photo"}, {"kind": "clip"}]}) == \
+        "Real pictures: 2 of 5 slides, 1 as a clip."
