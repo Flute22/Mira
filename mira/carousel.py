@@ -38,7 +38,7 @@ from . import crosspost
 from .http import get_json, request
 from .llm import LLMError, Prompt
 from .retry import ClassifiedError
-from .safety import without_secrets
+from .safety import redact, without_secrets
 from .util import now
 
 log = logging.getLogger("mira.carousel")
@@ -355,14 +355,19 @@ def _checked_review(spec: Any) -> dict[str, Any]:
 
 
 def pages(spec: dict[str, Any], source: str, handle: str, look: str = "classic",
-          images: list[str] | None = None, cover: str = "", brand: str = "SOULNITY") -> list[dict[str, Any]]:
+          images: list[str] | None = None, cover: str = "", brand: str = "SOULNITY",
+          media: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """What goes on each picture: the cover (with the book's cover picture, for a book), one per point, and the
-    closing slide."""
-    images = images or []
+    closing slide. `media` (carousel_media.choose) puts a real photo or clip, with its credit, on a point slide;
+    where it has none, that slide's drawing from `images` is used."""
+    images, media = images or [], media or []
     out = [{"kind": "cover", "label": "", "heading": spec["title"], "text": spec["subtitle"] or source,
             "cover": cover}]
-    out += [{"kind": "point", "label": f"IDEA {i + 1}", "heading": s["heading"], "text": s["text"],
-             "image": images[i] if i < len(images) else ""} for i, s in enumerate(spec["slides"])]
+    for i, s in enumerate(spec["slides"]):
+        real = media[i] if i < len(media) and media[i].get("image") else {}
+        out.append({"kind": "point", "label": f"IDEA {i + 1}", "heading": s["heading"], "text": s["text"],
+                    "image": real.get("image") or (images[i] if i < len(images) else ""),
+                    "media": "photo" if real else "", "credit": real.get("credit", ""), "clip": real.get("clip", "")})
     out.append({"kind": "end", "label": "TRY THIS", "heading": spec["takeaway"] or spec["subtitle"],
                 "text": f"{source}. Save this and share it with a friend."})
     for i, p in enumerate(out, 1):
@@ -442,6 +447,27 @@ def draw(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
         if done.returncode:
             raise ValueError(f"Drawing the slides failed: {(done.stderr or done.stdout)[-500:]}")
+
+
+def draw_clips(slides: list[dict[str, Any]], out: Path, public: Path) -> list[Path]:
+    """The clip slides (those with a "clip" in `public`) as NN.mp4 next to their NN.jpg still. Raises on failure;
+    the stills are then posted alone."""
+    todo = [(i, p) for i, p in enumerate(slides, 1) if p.get("clip")]
+    if not todo:
+        return []
+    with tempfile.TemporaryDirectory(prefix="mira_clips_") as tmp:
+        job = Path(tmp) / "job.json"
+        job.write_text(json.dumps({"publicDir": str(public.resolve()), "items": [
+            {"props": p, "output": str((out / f"{i:02d}.mp4").resolve())} for i, p in todo]}), encoding="utf-8")
+        done = subprocess.run([shutil.which("node") or "node", "clips.mjs", str(job)], cwd=VIDEO_DIR,
+                              env=without_secrets(dict(os.environ)),     # the clip maker never sees a key either
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1500)
+        if done.returncode:
+            raise ValueError(f"Making the clip slides failed: {(done.stderr or done.stdout)[-500:]}")
+    made = [out / f"{i:02d}.mp4" for i, _ in todo]
+    if missing := [f.name for f in made if not f.is_file()]:
+        raise ValueError("The clip maker left out " + ", ".join(missing))
+    return made
 
 
 def make(o: Any, topic_id: str, look: str = "classic", painter: Callable[..., None] = draw,
@@ -567,9 +593,11 @@ def post(o: Any, post_id: str, send: Callable[..., str] | None = None, space: st
 
 def publish(files: list[Path], caption: str, env: dict[str, str],
             call: Callable[..., bytes] = request, sleep: Callable[[float], None] = time.sleep,
-            space: str = "soulnity", story: bool = False) -> str:
+            space: str = "soulnity", story: bool = False, videos: dict[int, Path] | None = None) -> str:
     """Official Graph API carousel, to this space's own account only. Returns the post's link. The publish step
-    is never retried by itself. story=True puts one picture up as a story instead (no caption: stories have none)."""
+    is never retried by itself. story=True puts one picture up as a story instead (no caption: stories have none).
+    videos: slide number -> MP4. Those slides go up as video (Instagram's resumable upload, straight from this
+    computer); a clip Instagram won't take is replaced by its still picture, so the post still goes out."""
     s = _space(space)
     if problem(env, space):                    # never fall back to the other account
         raise ValueError(problem(env, space))
@@ -600,8 +628,40 @@ def publish(files: list[Path], caption: str, env: dict[str, str],
     def form(path: str, fields: dict[str, str]) -> str:
         return api(path, auth, method="POST", json_body=fields, retries=0)["id"]
 
+    version = env.get('IG_GRAPH_VERSION') or 'v26.0'
+    token = env["IG_ACCESS_TOKEN"].strip()
+
+    def clip_item(clip: Path) -> str:
+        """One video carousel item: make the container, send the file to Meta's upload host, wait until ready."""
+        got = api(f"{ig}/media?upload_type=resumable", auth, method="POST", retries=0,
+                  json_body={"media_type": "VIDEO", "is_carousel_item": "true", "upload_type": "resumable"})
+        box = str(got["id"])
+        uri = str(got.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{version}/{box}")
+        if urllib.parse.urlparse(uri).netloc != "rupload.facebook.com":     # the token only ever goes to Meta
+            raise ValueError("Instagram sent an unexpected upload address.")
+        raw = clip.read_bytes()
+        call(uri, method="POST", data=raw, retries=0, timeout=600,
+             headers={"Authorization": f"OAuth {token}", "offset": "0", "file_size": str(len(raw)),
+                      "Content-Type": "application/octet-stream"})
+        for _ in range(40):
+            status = api(f"{box}?fields=status_code", auth).get("status_code")
+            if status == "FINISHED":
+                return box
+            if status in ("ERROR", "EXPIRED"):
+                raise ValueError(f"Instagram could not process the clip ({status}).")
+            sleep(10)
+        raise ValueError("Instagram is still processing the clip.")
+
     children = []
-    for f in files:
+    for n, f in enumerate(files, 1):
+        clip = (videos or {}).get(n)
+        if clip and len(files) > 1 and not story:
+            try:
+                children.append(clip_item(clip))
+                continue
+            except Exception as exc:  # noqa: BLE001 - the still picture goes up in its place
+                log.warning("The clip on slide %d didn't go up (%s); its still picture is used instead.", n,
+                            redact(str(exc), env)[:200] or type(exc).__name__)
         edge = secrets.token_hex(16)
         body = b"".join(f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
                         for k, v in (("published", "false"), ("temporary", "true")))

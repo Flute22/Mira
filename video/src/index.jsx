@@ -4,7 +4,7 @@ import { AbsoluteFill, Composition, registerRoot } from "remotion";
 import { Motion } from "./motion";
 import { Cinema } from "./cinema";
 import { Faceless } from "./faceless";
-import { Slide, Review } from "./carousel";
+import { Slide, Review, CLIP_SECONDS } from "./carousel";
 
 const heavy = "'Segoe UI Black', 'Segoe UI', Arial, sans-serif";
 const serif = "Georgia, 'Times New Roman', serif";
@@ -61,6 +61,9 @@ registerRoot(() => (
       defaultProps={{ audio: "", frames: 1, scenes: [], captions: [], overlap: 12 }} />
     <Composition id="Slide" component={Slide} {...base} height={1350}
       defaultProps={{ look: "classic", kind: "cover", label: "", heading: "", text: "", image: "", number: 1, total: 1, handle: "" }} />
+    <Composition id="SlideClip" component={Slide} {...base} height={1350} durationInFrames={CLIP_SECONDS * base.fps}
+      defaultProps={{ look: "classic", kind: "point", label: "", heading: "", text: "", image: "", number: 2, total: 2,
+        handle: "", media: "photo", credit: "", clip: "" }} />
     <Composition id="Review" component={Review} {...base} height={1350}
       defaultProps={{ title: "", author: "", cover: "", tagline: "", idea: "", moods: [], themes: [], review: "",
         tryThis: "", rating: "", handle: "" }} />

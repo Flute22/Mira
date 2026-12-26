@@ -1,8 +1,12 @@
 // Soulnity pictures (1080 x 1350). mira/carousel.py fills in the words.
-//   Slide   a minimal carousel slide, in three colour looks
+//   Slide   a minimal carousel slide, in three colour looks; with media="photo" a real photo (or, as SlideClip,
+//           a short real video clip) sits in a rounded frame with its credit under it
 //   Review  a one-picture book review, scrapbook style
 import React from "react";
-import { AbsoluteFill, Img } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, staticFile } from "remotion";
+
+// How long a clip slide runs, in seconds. mira/carousel_media.py CLIP_SECONDS cuts clips this long.
+export const CLIP_SECONDS = 7;
 
 const book = "Garamond, 'EB Garamond', Georgia, serif";
 const sans = "'Segoe UI', Arial, sans-serif";
@@ -25,12 +29,31 @@ const Art = ({ image, accent, night }) => (
   </div>
 );
 
-export const Slide = ({ look, kind, label, heading, text, image, cover, number, total, handle, brand = "SOULNITY" }) => {
+// A real photo or clip, in full colour, in a rounded frame; the credit (who made it, its licence) under it.
+const Photo = ({ image, clip, credit, soft, night }) => {
+  const fill = { width: "100%", height: "100%", objectFit: "cover", display: "block" };
+  return (
+    <div style={{ width: 860, margin: "34px 0", alignSelf: "center" }}>
+      <div style={{ width: 860, height: 480, borderRadius: 26, overflow: "hidden", background: night ? "#000" : "#ddd",
+        boxShadow: night ? "0 18px 40px rgba(0,0,0,0.55)" : "0 18px 36px rgba(60,40,20,0.20)" }}>
+        {clip ? <OffthreadVideo src={staticFile(clip)} muted style={fill} /> : <Img src={image} style={fill} />}
+      </div>
+      {credit ? <div style={{ fontFamily: sans, fontSize: 19, lineHeight: 1.3, color: soft, marginTop: 12,
+        textAlign: "right", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{credit}</div> : null}
+    </div>
+  );
+};
+
+export const Slide = ({ look, kind, label, heading, text, image, cover, number, total, handle, brand = "SOULNITY",
+  media = "", credit = "", clip = "" }) => {
   const { paper, ink, soft, accent } = LOOKS[look] || LOOKS.classic;
   const centre = kind !== "point";
-  const picture = image ? <Art image={image} accent={accent} night={look === "night"} /> : null;
+  const night = look === "night";
+  const real = kind === "point" && (clip || (image && media === "photo"));
+  const picture = real ? <Photo image={image} clip={clip} credit={credit} soft={soft} night={night} />
+    : image ? <Art image={image} accent={accent} night={night} /> : null;
   return (
-    <AbsoluteFill style={{ background: paper, color: ink, fontFamily: book, padding: "190px 120px",
+    <AbsoluteFill style={{ background: paper, color: ink, fontFamily: book, padding: real ? "150px 110px" : "190px 120px",
       justifyContent: "center", textAlign: centre ? "center" : "left" }}>
       {brand ? <div style={{ position: "absolute", top: 80, left: 90, display: "flex", gap: 18, alignItems: "center",
         fontFamily: sans, fontSize: 26, letterSpacing: 6, color: soft }}>
@@ -44,9 +67,9 @@ export const Slide = ({ look, kind, label, heading, text, image, cover, number, 
           outline: `1px solid ${soft}33` }} /></div> : null}
       {label ? <div style={{ fontFamily: sans, fontSize: 28, fontWeight: 700, letterSpacing: 6, marginBottom: 36, color: accent }}>
         {label}</div> : null}
-      <div style={{ fontSize: kind === "cover" ? (cover ? 84 : 100) : 72, lineHeight: 1.14,
+      <div style={{ fontSize: kind === "cover" ? (cover ? 84 : 100) : real ? 62 : 72, lineHeight: 1.14,
         textTransform: kind === "cover" ? "uppercase" : "none" }}>{heading}</div>
-      <div style={{ fontSize: centre ? 40 : 44, lineHeight: 1.42, marginTop: 40 }}>{text}</div>
+      <div style={{ fontSize: centre ? 40 : real ? 38 : 44, lineHeight: 1.42, marginTop: real ? 28 : 40 }}>{text}</div>
       {number % 2 === 1 && kind === "point" ? picture : null}
       <div style={{ position: "absolute", bottom: 70, left: 0, right: 0, textAlign: "center", fontFamily: sans,
         fontSize: 24, letterSpacing: 6, color: soft }}>{(handle || "").toUpperCase()}</div>

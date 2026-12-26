@@ -88,7 +88,14 @@ jobs:
 
       - name: Install the slide maker
         if: steps.plan.outputs.post == 'true'
+        env:
+          AUTO: ${{ matrix.auto }}
         run: |
+          # FFmpeg cuts the short real video clips for the main lesson's carousel (free; without it: photos only)
+          if [ "$AUTO" = "main" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg \
+              || echo "::warning::FFmpeg didn't install, so today's carousel has photos but no clips."
+          fi
           python -m pip install opencv-python-headless==5.1.0.95 numpy==2.5.5
           cd video
           npm ci --no-audit --no-fund

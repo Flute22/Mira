@@ -142,6 +142,8 @@
   ],
   "cloud": {
     "post_hour": 8,
-    "format": "carousel"
+    "format": "carousel",
+    "real_media": true,
+    "max_clips": 2
   }
 }

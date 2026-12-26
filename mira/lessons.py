@@ -139,7 +139,15 @@ _WORDS = """Use plain everyday English, the way you would explain it to a friend
 use a technical word, say what it means in the same slide. No fancy words, no hype, no exclamation marks. In your
 own words: no quotations. Use only what the source says: no numbers, names, dates or examples that are not in it."""
 
-WRITE = Prompt("lesson.write", "2", "write today's lesson", """Write a swipe post that teaches {about}.
+# The main lesson also names, for each slide, the real thing a photo or clip should show (carousel_media finds it);
+# the Soulnity book post keeps its drawings, so BOOK uses _SHAPE unchanged.
+_PHOTO = ('"picture": "2 or 3 words to search for a simple black line drawing that fits"',
+          '"picture": "2 or 3 words to search for a simple black line drawing that fits",\n'
+          '               "photo": "the real thing a photo of this slide should show, named as the source names it: '
+          "a product, machine, person, place, lab or event, 2 to 6 words (like 'Google TPU chip' or 'Alan Turing'); "
+          'empty when the slide is about an idea nothing real can show"')
+
+WRITE = Prompt("lesson.write", "3", "write today's lesson", """Write a swipe post that teaches {about}.
 The source is {what}.
 
 """ + _WORDS + """
@@ -153,7 +161,7 @@ will be able to do or understand. The action follows from the source and needs n
 The LinkedIn text is for working people: a first line that states the useful point, then 3 to 5 short lines with
 what they can take to work, then one honest question. Add no links.
 
-""" + _SHAPE % '"linkedin": "60 to 130 words, with a line break between lines", ' + """
+""" + (_SHAPE % '"linkedin": "60 to 130 words, with a line break between lines", ').replace(*_PHOTO) + """
 
 {source}""")
 
@@ -298,7 +306,8 @@ def invented(line: str, source: str) -> bool:
 def _shape(needs_linkedin: bool) -> Callable[[Any], dict[str, Any]]:
     def read(raw: Any) -> dict[str, Any]:
         raw = raw if isinstance(raw, dict) else {}
-        slides = [{"heading": plain(s["heading"])[:70], "text": plain(s["text"]), "picture": str(s.get("picture") or "")[:60]}
+        slides = [{"heading": plain(s["heading"])[:70], "text": plain(s["text"]), "picture": str(s.get("picture") or "")[:60],
+                   **({"photo": re.sub(r"\s+", " ", str(s.get("photo") or "")).strip()[:80]} if needs_linkedin else {})}
                   for s in raw.get("slides") or [] if isinstance(s, dict) and s.get("heading") and s.get("text")][:7]
         out = {k: plain(raw.get(k)) for k in ("title", "subtitle", "action", "caption", "linkedin")}
         if len(slides) < 4 or not (out["title"] and out["action"] and out["caption"]) or (needs_linkedin and not out["linkedin"]):

@@ -660,7 +660,8 @@ def test_the_workflow_keeps_its_promises() -> None:
 
 def test_no_paid_ai_anywhere_in_the_daily_posts() -> None:
     root = Path(__file__).resolve().parents[1]
-    for path in (".github/workflows/daily-post.yml", ".github/scripts/save-cloud.sh", "mira/cloud.py", "mira/lessons.py", "mira/alerts.py"):
+    for path in (".github/workflows/daily-post.yml", ".github/scripts/save-cloud.sh", "mira/cloud.py", "mira/lessons.py", "mira/alerts.py",
+                 "mira/carousel_media.py"):
         text = (root / path).read_text(encoding="utf-8").lower()
         assert "anthropic" not in text and "script_scorer" not in text, path
 
