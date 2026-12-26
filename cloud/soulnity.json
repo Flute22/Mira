@@ -35,12 +35,67 @@
   "date": "2026-12-26",
   "places": {
    "instagram": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-26T14:03:48.039581+05:30",
-    "why": "The post couldn't be made. Mira couldn't finish checking the facts: the checking service gave no usable answer after 3 tries. Nothing was made or posted. Try again in a minute."
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-26T19:40:04.264612+05:30",
+    "why": ""
    }
   },
-  "post": null
+  "post": {
+   "title": "Thinking, Fast and Slow",
+   "subtitle": "Learn how your mind works to take back your attention.",
+   "action": "Put your phone in another room for ten minutes today and notice when your fast thinking urges you to check it.",
+   "caption": "Your phone is designed to trick your fast thinking. Understanding how your mind works helps you find focus and calm offline.",
+   "linkedin": "",
+   "slides": [
+    {
+     "heading": "Two ways of thinking",
+     "text": "Your brain uses two systems. System 1 is fast and emotional. System 2 is slow and logical. Your phone triggers the fast system.",
+     "picture": "brain split line"
+    },
+    {
+     "heading": "Jumping to conclusions",
+     "text": "Your mind builds stories using only the bits it can see right now. It ignores what is hidden. This makes social feeds hard to resist.",
+     "picture": "puzzle piece missing"
+    },
+    {
+     "heading": "Taking mental shortcuts",
+     "text": "When a question is hard, your mind swaps it for an easy one without telling you. You react instead of thinking.",
+     "picture": "shortcut arrow path"
+    },
+    {
+     "heading": "Hating a loss",
+     "text": "People feel the pain of a loss much more than the joy of a gain. Notifications play on this fear of missing out.",
+     "picture": "scale tipping down"
+    },
+    {
+     "heading": "Being too sure",
+     "text": "We trust our own judgment too much and forget about luck. We assume our online habits are totally under our control.",
+     "picture": "question mark box"
+    }
+   ],
+   "hashtags": [
+    "#mindfulness",
+    "#focus",
+    "#digitaldetox",
+    "#psychology",
+    "#reading"
+   ],
+   "cut": 0,
+   "type": "book",
+   "kind": "book",
+   "category": "books",
+   "topic": "Thinking, Fast and Slow",
+   "source_title": "Thinking, Fast and Slow",
+   "by": "Daniel Kahneman",
+   "url": "",
+   "checked_against": "https://en.wikipedia.org/wiki/Thinking%2C_Fast_and_Slow",
+   "source": "A book by Daniel Kahneman",
+   "book": "Thinking, Fast and Slow",
+   "fell_back": "",
+   "instagram_text": "Your phone is designed to trick your fast thinking. Understanding how your mind works helps you find focus and calm offline.\n\nThinking, Fast and Slow. A book by Daniel Kahneman\n\n#mindfulness #focus #digitaldetox #psychology #reading",
+   "look": "classic",
+   "pages": 7
+  }
  }
 }
