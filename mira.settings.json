@@ -140,12 +140,12 @@
     "importai",
     "thealgorithmicbridge"
   ],
-  "real_media": true,
+  "real_media": false,
   "real_media_clips": 2,
   "cloud": {
     "post_hour": 8,
     "format": "carousel",
-    "real_media": true,
+    "real_media": false,
     "max_clips": 2
   }
 }

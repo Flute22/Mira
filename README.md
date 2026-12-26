@@ -275,8 +275,10 @@ shows the thing. Up to 2 slides can be a short real video clip (7 seconds, silen
 them as video slides; LinkedIn and Facebook get a still from the clip. Every photo and clip is credited under the
 picture and in a "Pictures and clips" list at the end of each caption. A slide where nothing real fits keeps its
 Pixabay line drawing, as before. A book summary keeps the book's own cover on its first slide. A search or clip that
-fails never stops the post. Settings in `mira.settings.json`, under `cloud`: `"real_media": false` turns this off,
-`"max_clips": 0` keeps photos but no clips.
+fails never stops the post. **This is switched off for now** (Dec 26), so the slides use Pixabay drawings as before.
+To switch it back on, set `"real_media": true` under `cloud` in `mira.settings.json` (the 8 AM posts) and
+`"real_media": true` at the top of the same file (the laptop app and the videos). `"max_clips": 0` keeps photos but no
+clips. Try it first with **preview posts** (below): a preview uses the same settings.
 
 The same search works on your laptop: carousels you make in the app (`"real_media"` and `"real_media_clips"` at the top
 of `mira.settings.json`), and the videos. In faceless, "With visuals" and cinematic videos, a moment that names a real
