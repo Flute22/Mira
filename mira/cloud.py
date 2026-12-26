@@ -341,9 +341,9 @@ def write(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable
 
 
 def real_media_on(o: Any) -> dict[str, Any]:
-    """The cloud's real-picture settings (mira.settings.json "cloud"): real_media on by default, max_clips 2."""
+    """The cloud's real-picture settings (mira.settings.json "cloud"): real_media off unless set to true, max_clips 2."""
     cloud_cfg = (getattr(o.settings, "profile", None) or {}).get("cloud") or {}
-    return {"on": cloud_cfg.get("real_media", True) is not False,
+    return {"on": cloud_cfg.get("real_media", False) is True,
             "max_clips": max(0, min(int(cloud_cfg.get("max_clips", carousel_media.MAX_CLIPS) or 0), 4))}
 
 
@@ -392,7 +392,7 @@ def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[.
             log.warning("Clip slides skipped: %s", redact(str(exc), o.env)[:300])
             for f in out.glob("*.mp4"):
                 f.unlink()
-    post["media"] = carousel_media.provenance(found)
+    post["media"], post["media_on"] = carousel_media.provenance(found), wanted["on"]
     post["clips"] = [int(f.stem) for f in clips]
     credits = [m["credit_full"] for m in found if m.get("image")]
     if "instagram_text" in post:
@@ -447,6 +447,8 @@ def make(o: Any, auto: str = "main", now: dt.datetime | None = None, force: bool
 
 def media_said(post: dict[str, Any]) -> str:
     """One line for the run's summary: how many slides got a real photo or clip."""
+    if post.get("media_on") is False:
+        return "Real pictures are off, so the slides use drawings."
     found, total = post.get("media") or [], len(post.get("slides") or [])
     clips = sum(1 for m in found if m.get("kind") == "clip")
     if not found:

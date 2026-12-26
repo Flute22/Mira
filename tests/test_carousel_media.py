@@ -224,7 +224,7 @@ def test_both_posts_get_real_media_credits_and_clips_and_a_book_keeps_its_cover(
         return ["data:drawing" if s["picture"] else "" for s in slides]
 
     o = SimpleNamespace(env={"MAIN_HANDLE": "@me"}, settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key="k",
-                                                                                profile={"cloud": {"max_clips": 1}}))
+                                                                                profile={"cloud": {"real_media": True, "max_clips": 1}}))
     post, original = post_of(), carousel.drawings
     carousel.drawings = drawings
     try:
@@ -261,22 +261,25 @@ def test_a_clip_maker_failure_still_posts_the_stills(tmp_path: Path) -> None:
         (out / "03.mp4").write_bytes(b"half")
         raise ValueError("Chrome crashed")
 
-    o = SimpleNamespace(env={}, settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key="", profile={}))
+    o = SimpleNamespace(env={}, settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key="",
+                                                         profile={"cloud": {"real_media": True}}))
     post = post_of()
     files = cloud.draw(o, "main", post, tmp_path / "out", painter, media=fake_media, clipper=clipper)
     assert len(files) == 6 and post["clips"] == [] and not list((tmp_path / "out").glob("*.mp4"))
 
 
-def test_real_media_can_be_switched_off(tmp_path: Path) -> None:
+def test_real_media_is_off_unless_switched_on(tmp_path: Path) -> None:
     from PIL import Image
 
     def painter(slides: list[dict[str, Any]], out: Path) -> None:
         for i in range(1, len(slides) + 1):
             Image.new("RGB", (108, 135), "white").save(out / f"{i:02d}.jpg")
 
-    o = SimpleNamespace(env={}, settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key="",
-                                                         profile={"cloud": {"real_media": False}}))
-    cloud.draw(o, "main", post_of(), tmp_path / "out", painter, media=lambda *a, **k: pytest.fail("searched"))
+    for profile in ({"cloud": {"real_media": False}}, {}, {"cloud": {}}):
+        o = SimpleNamespace(env={}, settings=SimpleNamespace(data_dir=tmp_path, pixabay_api_key="", profile=profile))
+        post = post_of()
+        cloud.draw(o, "main", post, tmp_path / "out", painter, media=lambda *a, **k: pytest.fail("searched"))
+        assert cm.MARK not in post["instagram_text"] and cloud.media_said(post).startswith("Real pictures are off")
 
 
 def test_send_gives_instagram_the_clips_and_facebook_and_linkedin_the_stills(tmp_path: Path) -> None:
@@ -387,10 +390,10 @@ def test_clip_length_matches_the_slide_maker_and_the_workflow_installs_ffmpeg() 
         assert "anthropic" not in (ROOT / path).read_text(encoding="utf-8").lower(), path
 
 
-def test_settings_turn_real_media_on_with_two_clips() -> None:
-    cfg = json.loads((ROOT / "mira.settings.json").read_text(encoding="utf-8"))["cloud"]
-    assert cfg["real_media"] is True and cfg["max_clips"] == 2
-    o = SimpleNamespace(settings=SimpleNamespace(profile={"cloud": {"max_clips": 99}}))
+def test_real_photos_and_clips_are_switched_off_everywhere_for_now() -> None:
+    settings = json.loads((ROOT / "mira.settings.json").read_text(encoding="utf-8"))
+    assert settings["cloud"]["real_media"] is False and settings["real_media"] is False      # his call, Dec 26
+    o = SimpleNamespace(settings=SimpleNamespace(profile={"cloud": {"real_media": True, "max_clips": 99}}))
     assert cloud.real_media_on(o) == {"on": True, "max_clips": 4}
 
 
@@ -473,7 +476,6 @@ def test_video_agents_only_search_when_real_media_is_on(tmp_path: Path) -> None:
     assert isinstance(on._real_hub(), MediaHub) and on._visual_hub() is None
     on.profile = {}
     assert on._real_hub() is None
-    assert json.loads((ROOT / "mira.settings.json").read_text(encoding="utf-8"))["real_media"] is True
 
 
 def test_a_slide_about_an_idea_still_gets_a_real_photo_search() -> None:
