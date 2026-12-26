@@ -495,3 +495,63 @@ def test_the_run_summary_says_how_many_slides_got_real_pictures() -> None:
     assert "none of 5" in cloud.media_said({"slides": [{}] * 5, "media": []})
     assert cloud.media_said({"slides": [{}] * 5, "media": [{"kind": "photo"}, {"kind": "clip"}]}) == \
         "Real pictures: 2 of 5 slides, 1 as a clip."
+
+
+# ------------------------------------------------------------------ previews: made, shown, never posted
+
+def test_a_preview_has_no_account_key_and_shows_every_slide_with_its_source(tmp_path: Path) -> None:
+    seen_env: list[dict[str, str]] = []
+    full = {"IG_ACCESS_TOKEN": "t", "IG_USER_ID": "main", "IG_USER_ID_2": "soul", "LINKEDIN_ACCESS_TOKEN": "li",
+            "FB_PAGE_ID": "p", "FB_PAGE_ID_MAIN": "pm", "FB_PAGE_TOKEN": "pt", "MIRA_CROSSPOST": "linkedin,facebook",
+            "GEMINI_API_KEY": "g", "MAIN_HANDLE": "@me"}
+    o = SimpleNamespace(env=dict(full), settings=SimpleNamespace(data_dir=tmp_path, profile={}))
+
+    def writer(o: Any, auto: str, state: Any, day: Any, call: Any, folder: Any) -> dict[str, Any]:
+        seen_env.append(dict(o.env))
+        return {**post_of(), "cut": 0, "linkedin_text": "Work text"}
+
+    def artist(o: Any, auto: str, post: Any, out: Path) -> list[Path]:
+        seen_env.append(dict(o.env))
+        out.mkdir(parents=True, exist_ok=True)
+        files = [out / f"{i:02d}.jpg" for i in range(1, 7)]
+        for f in files:
+            f.write_bytes(b"jpg")
+        (out / "03.mp4").write_bytes(b"mp4")
+        post["media"] = [{"slide": "1", "kind": "photo", "credit": "Ada Lee, CC BY 4.0, https://w/1"},
+                         {"slide": "2", "kind": "clip", "credit": "NASA, public domain, https://n/2"}]
+        return files
+
+    import datetime as dt
+    said = cloud.dry_run(o, "main", dt.date(2026, 12, 27), tmp_path / "out", tmp_path / "cloud", lambda *a, **k: b"",
+                         writer, artist)
+    assert "posted nothing" in said and "2 of 4 slides, 1 as a clip" in said
+    for env in seen_env:
+        assert not set(env) & set(cloud.POSTING_KEYS) and env["GEMINI_API_KEY"] == "g" and env["MAIN_HANDLE"] == "@me"
+    assert o.env == full                                                # given back after the preview
+    page = (tmp_path / "out/2026-12-27/main/README.md").read_text(encoding="utf-8")
+    assert "nothing was posted" in page and "![Slide 1](01.jpg)" in page and "![Slide 6](06.jpg)" in page
+    assert "Real photo: Ada Lee, CC BY 4.0, https://w/1" in page.split("## Slide 2")[1].split("## Slide 3")[0]
+    slide3 = page.split("## Slide 3")[1].split("## Slide 4")[0]
+    assert "[Play the clip for slide 3](03.mp4)" in slide3 and "Real clip: NASA" in slide3
+    assert "No real photo" in page.split("## Slide 4")[1] and "## LinkedIn text" in page
+
+
+def test_only_a_preview_may_go_without_reading_instagram(tmp_path: Path) -> None:
+    from tests.test_cloud import Writer, scene
+    o = scene(tmp_path, Writer())
+    o.env = {}                                                          # no Instagram access at all
+    o.fetch = lambda url: "Meditations is a book by Marcus Aurelius about Stoic philosophy. " * 80
+    import datetime as dt
+    with pytest.raises(ValueError):
+        cloud.write(o, "soulnity", {"history": [], "day": {}}, dt.date(2026, 12, 27), lambda *a, **k: b"")
+    post = cloud.write(o, "soulnity", {"history": [], "day": {}}, dt.date(2026, 12, 27), lambda *a, **k: b"", tmp_path)
+    assert post["kind"] == "book"
+
+
+def test_the_preview_workflow_can_never_post() -> None:
+    flow = (ROOT / ".github/workflows/preview.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in flow and "schedule" not in flow and "pull_request" not in flow
+    secrets = set(re.findall(r"secrets\.([A-Z_0-9]+)", flow))
+    assert secrets == {"GEMINI_API_KEY", "PIXABAY_API_KEY", "MAIN_HANDLE", "SOULNITY_HANDLE"}
+    assert " send" not in flow and "dry-run" in flow and "push -q -f" in flow and "previews" in flow
+    assert "python -m mira.safety" in flow and "branches-ignore: [previews]" in (ROOT / ".github/workflows/ci.yml").read_text()

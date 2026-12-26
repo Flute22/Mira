@@ -2,6 +2,7 @@ name: tests
 
 on:
   push:
+    branches-ignore: [previews]     # the preview pictures, not code
   pull_request:
 
 permissions:
