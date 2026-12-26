@@ -79,7 +79,8 @@
    "link": "https://www.instagram.com/p/DhZ74C6lset/",
    "places": {
     "instagram": "https://www.instagram.com/p/DhZ74C6lset/",
-    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542508289759166464/"
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542508289759166464/",
+    "facebook": "https://www.facebook.com/1569234822929937_122103089811594504"
    }
   }
  ],
@@ -102,9 +103,10 @@
    },
    "facebook": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T19:40:05.266362+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122103089811594504"
    }
   },
   "post": {
