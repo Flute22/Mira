@@ -148,10 +148,10 @@ def test_lines_the_source_doesnt_support_are_cut(tmp_path: Path) -> None:
                         fetch=lambda url: wiki)
     carousel.topics(o, "carousel", articles=lambda: [])
     book = carousel.load(tmp_path)["topics"][0]
-    carousel.make(o, book["id"], painter=_painter)
+    carousel.make(o, book["id"], painter=_painter, facts=lambda *a: {"cover": "", "rating": ""})   # no cover found
     post = carousel.load(tmp_path)["posts"][0]
     assert post["slides"] == 5 and "1 that couldn't be checked was cut" in post["checked"]   # cover + 3 + end
-    assert post["look"] == carousel.month_look()
+    assert post["look"] == carousel.month_look()                     # with a cover, test_book_theme.py covers it
 
 
 def test_nothing_is_made_without_a_source_to_check_against(tmp_path: Path) -> None:

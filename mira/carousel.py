@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .agents import agent3_research_factcheck as a3
-from . import carousel_media, crosspost
+from . import book_theme, carousel_media, crosspost
 from .http import get_json, request
 from .llm import LLMError, Prompt
 from .retry import ClassifiedError
@@ -359,10 +359,11 @@ def _checked_review(spec: Any) -> dict[str, Any]:
 
 def pages(spec: dict[str, Any], source: str, handle: str, look: str = "classic",
           images: list[str] | None = None, cover: str = "", brand: str = "SOULNITY",
-          media: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+          media: list[dict[str, Any]] | None = None, theme: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """What goes on each picture: the cover (with the book's cover picture, for a book), one per point, and the
     closing slide. `media` (carousel_media.choose) puts a real photo or clip, with its credit, on a point slide;
-    where it has none, that slide's drawing from `images` is used."""
+    where it has none, that slide's drawing from `images` is used. `theme` (book_theme.from_cover) colours every
+    slide like the book's own cover in place of the month's `look`."""
     images, media = images or [], media or []
     out = [{"kind": "cover", "label": "", "heading": spec["title"], "text": spec["subtitle"] or source,
             "cover": cover}]
@@ -375,6 +376,8 @@ def pages(spec: dict[str, Any], source: str, handle: str, look: str = "classic",
                 "text": f"{source}. Save this and share it with a friend."})
     for i, p in enumerate(out, 1):
         p.update(number=i, total=len(out), handle=handle, look=look, brand=brand)
+        if theme:
+            p["theme"] = theme
         p.setdefault("image", "")
     return out
 
@@ -437,6 +440,16 @@ def book_facts(title: str, author: str, call: Callable[..., bytes] = request) ->
     except (ClassifiedError, ValueError, KeyError) as exc:
         log.warning("Open Library: %s", exc)
     return facts
+
+
+def cover_theme(cover: str) -> dict[str, Any] | None:
+    """Soulnity book carousels take their colours and feel from the book's own cover (mira/book_theme.py, run
+    here for free). None when there is no usable cover: the slides then keep the month's colour."""
+    try:
+        return book_theme.from_cover(cover)
+    except Exception as exc:  # noqa: BLE001 - the theme is a nice-to-have, never a reason to fail
+        log.warning("Cover theme skipped (%s); the month's colour is used.", type(exc).__name__)
+        return None
 
 
 def draw(slides: list[dict[str, Any]], out: Path, design: str = "Slide") -> None:
@@ -560,12 +573,15 @@ def make(o: Any, topic_id: str, look: str = "classic", painter: Callable[..., No
                 book_cover = facts(topic["title"], topic["by"]).get("cover", "")
             except Exception:  # noqa: BLE001 - the cover is a nice-to-have, never a reason to fail
                 book_cover = ""
+        theme = cover_theme(book_cover) if space == "soulnity" and book_cover else None
         out = folder(data_dir, space) / post_id
         found = real_media(o, topic["title"], spec["slides"], out / "media")
         credits = [m["credit_full"] for m in found if m.get("image")]
         plain_slides = [{**sl, "picture": "" if i < len(found) and found[i].get("image") else sl.get("picture", "")}
                         for i, sl in enumerate(spec["slides"])]
-        slides = pages(spec, source, handle, look, drawings(o, plain_slides), book_cover, brand, found)
+        slides = pages(spec, source, handle, look, drawings(o, plain_slides), book_cover, brand, found, theme)
+        if theme:
+            look = "cover"
         count = len(slides)
         painter([{k: v for k, v in p.items() if k != "clip"} for p in slides], out)
         if painter is draw and any(p.get("clip") for p in slides):
