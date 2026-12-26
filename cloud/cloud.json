@@ -65,6 +65,22 @@
     "instagram": "https://www.instagram.com/p/DhW4AXBDeLK/",
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542077638027182080/"
    }
+  },
+  {
+   "date": "2026-12-26",
+   "status": "posted",
+   "topic": "Build software just by talking to agents",
+   "type": "podcast",
+   "url": "https://lexfridman.com/dhh-2-transcript/?utm_source=rss&utm_medium=rss&utm_campaign=dhh-2-transcript",
+   "source_title": "Transcript for DHH: Future of Programming, AI, Agentic Engineering, Vibe Coding & Linux | Lex Fridman Podcast #501",
+   "kind": "article",
+   "category": "AI",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhZ74C6lset/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhZ74C6lset/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542508289759166464/"
+   }
   }
  ],
  "day": {
@@ -72,15 +88,17 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T14:03:44.892319+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhZ74C6lset/"
    },
    "linkedin": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-26T14:03:44.892319+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542508289759166464/"
    }
   },
   "post": {
