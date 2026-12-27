@@ -67,9 +67,9 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "failed",
     "last": "2026-12-27T08:47:05.970365+05:30",
-    "why": ""
+    "why": "HTTP 400: {\"error\":{\"message\":\"Media ID is not available\",\"code\":9007,\"type\":\"OAuthException\",\"error_subcode\":2207027,\"is_transient\":false,\"error_user_msg\":\"The media is not ready for publishing, please wait for a moment\",\"error_user_title\":\"Cannot Publish\",\"fbtrace_id\":\"A2ueiZj54sktH0Xnn5_X-Ll\"}}"
    }
   },
   "post": {
