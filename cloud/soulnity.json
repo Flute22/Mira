@@ -66,10 +66,10 @@
   "date": "2026-12-27",
   "places": {
    "instagram": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-27T08:47:05.970365+05:30",
-    "why": "HTTP 400: {\"error\":{\"message\":\"Media ID is not available\",\"code\":9007,\"type\":\"OAuthException\",\"error_subcode\":2207027,\"is_transient\":false,\"error_user_msg\":\"The media is not ready for publishing, please wait for a moment\",\"error_user_title\":\"Cannot Publish\",\"fbtrace_id\":\"A2ueiZj54sktH0Xnn5_X-Ll\"}}"
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-27T14:13:32.873177+05:30",
+    "why": ""
    }
   },
   "post": {
@@ -131,6 +131,10 @@
    "fell_back": "",
    "instagram_text": "Too much screen time makes the mind noisy. Try these simple ideas to find some peace today.\n\nTao Te Ching. A book by Laozi\n\n#calm #focus #mindful #simplicity #quiet",
    "look": "classic",
+   "media": [],
+   "media_on": false,
+   "clips": [],
+   "pages": 7,
    "theme": {
     "paper": "#c3a575",
     "ink": "#221e19",
@@ -139,11 +143,7 @@
     "dark": false,
     "font": "serif",
     "from": "cover"
-   },
-   "media": [],
-   "media_on": false,
-   "clips": [],
-   "pages": 7
+   }
   }
  },
  "extra": {
