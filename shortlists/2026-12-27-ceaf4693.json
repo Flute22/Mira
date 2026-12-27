@@ -1,0 +1,459 @@
+{
+  "shortlist_id": "ceaf4693-315b-45fa-9ce4-523d3f91defc",
+  "correlation_id": "282285ca-fd07-41ea-9b44-f2e6b3fb7f63",
+  "created_at": "2026-12-27T09:15:35Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "27456a82-c194-4a19-b694-efaccc27de1f",
+      "rank": 1,
+      "title_en": "How Indian Developers Actually Build AI",
+      "title_hi": null,
+      "topic_summary": "An analysis of 1,214 audition notes reveals the specific tech stacks and patterns Indian developers are using to build AI apps.",
+      "why_now": "It provides a rare, data-driven look at the 'how' behind the AI boom in India.",
+      "audience_value": "Developers and tech enthusiasts get a peek into the industry standard tools and architectures.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 8h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions indian.",
+      "recommended_angle": "Focus on the 'hidden' architecture: why Firestore and scheduled jobs are the secret backbone of modern AI apps.",
+      "storytelling_potential": "This is a great 'behind the scenes' look at the reality of building AI, which is much more practical than the hype.",
+      "educational_value": "It demystifies the technical reality of AI development.",
+      "evidence_readiness": "The data set (1,214 notes) is specific and quantifiable.",
+      "format_recommendation": "BOTH",
+      "score_total": 82.3,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.6,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 52/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "It offers a unique, data-backed insight that most people haven't seen."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It allows for a compelling 'myth vs reality' narrative about AI development."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most AI content is about models; this is about the practical, gritty reality of building."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "Provides concrete technical insights into the current state of software engineering."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions indian."
+        },
+        "evidence_readiness": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "Based on a specific, large dataset of developer notes."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Great potential for charts, diagrams, and tech-stack visualizations."
+        },
+        "timeliness": {
+          "score": 8.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-27T01:30:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The technical jargon might alienate a general audience.",
+        "The notes might represent a specific subset of developers.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "b821cd10-ae23-4301-9026-7643081eecce",
+          "source_id": "0cb04435-c97d-4f77-9b42-abf65f6c25a5",
+          "url": "https://analyticsindiamag.com/ai-highlights/codekitchen-2026-ai-apps-developers-built"
+        }
+      ],
+      "suggested_research_questions": [
+        "Why is Firestore the preferred database for these developers?",
+        "What does the prevalence of scheduled jobs tell us about the limitations of current AI agents?",
+        "How does this stack compare to global trends?"
+      ]
+    },
+    {
+      "topic_id": "bba64aba-6281-4f6f-8489-f48cd6e7e0e9",
+      "rank": 2,
+      "title_en": "AI solved a math mystery, but we don't know how",
+      "title_hi": null,
+      "topic_summary": "An AI has provided a solution to a long-standing mathematical mystery, but the proof is so complex that no human can verify or understand it.",
+      "why_now": "This marks a major milestone in AI capability, raising questions about the future of human-led scientific discovery.",
+      "audience_value": "It forces viewers to confront the reality that AI is now capable of 'black box' intelligence that surpasses human comprehension.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 15h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "The 'Black Box' Discovery: When AI solves problems we can't understand, are we still the ones in control of knowledge?",
+      "storytelling_potential": "This is a classic 'Prometheus' story—we have gained a new power, but we don't understand the source of the fire.",
+      "educational_value": "It introduces the concept of 'black box' AI and the limits of human cognition in the face of machine intelligence.",
+      "evidence_readiness": "The story is based on a specific scientific report, making it highly verifiable.",
+      "format_recommendation": "DOCUMENTARY",
+      "score_total": 77.4,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.3,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 46/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It is a mind-bending topic that makes people question the limits of human intelligence."
+        },
+        "storytelling_potential": {
+          "score": 10.0,
+          "weight": 0.15,
+          "reason": "The idea of a machine knowing something we can't understand is inherently fascinating."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most people have not heard about AI solving math problems in this way."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It touches on deep questions about AI, science, and the future of knowledge."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "The event is a documented scientific milestone."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Can use complex math visualizations and abstract animations to represent the 'unreadable' proof."
+        },
+        "timeliness": {
+          "score": 7.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-26T17:48:38Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Is the proof actually 'unverifiable' or just 'extremely difficult'?",
+        "What is the specific math mystery being referred to?",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "2c54a0a1-dae8-4b01-98df-9572495e99df",
+          "source_id": "e2f6bc31-43c9-48f7-876d-8c18f5eb18b0",
+          "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8tcGIyRUJ3OWwtamszUk13YUkzNlBxcl9zZnZIampzYzhJSUw1aElkRE1yczUtRldEUTZfeHhKc0xyN2ZrdUhDWUJXZHVJWlpEU0xJVjlXWXMzX0c0YkZxd1VfT3lUWUVuUU9UZVBfcw?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What is the specific mathematical problem that was solved?",
+        "How do mathematicians verify proofs they cannot read?",
+        "Does this change the definition of 'proof' in mathematics?"
+      ]
+    },
+    {
+      "topic_id": "00378aa6-efe9-4385-ae65-aa0076d1e022",
+      "rank": 3,
+      "title_en": "Why Human Emotion is the Future of Art",
+      "title_hi": null,
+      "topic_summary": "A report suggests that in the age of AI, the most impactful artworks will be those that prioritize human emotion over technical perfection.",
+      "why_now": "As AI-generated content floods the internet, the value of 'human-made' and 'emotionally resonant' work is likely to skyrocket.",
+      "audience_value": "Validates the creative efforts of human artists and provides a framework for how to create meaningful work in an AI-saturated world.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 4h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Argue that AI can mimic style, but it cannot replicate the 'human struggle' that gives art its soul.",
+      "storytelling_potential": "This is a deeply philosophical and emotional topic that can be illustrated with powerful examples of art.",
+      "educational_value": "Teaches viewers how to distinguish between 'content' (AI-generated) and 'art' (human-centered).",
+      "evidence_readiness": "The topic is based on a cultural trend analysis.",
+      "format_recommendation": "BOTH",
+      "score_total": 74.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "This touches on the existential fear of AI replacing human creativity, which is highly relevant."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The contrast between cold AI algorithms and warm human emotion is a classic, powerful storytelling device."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "While AI art is common, the focus on the 'human emotion' counter-movement is a fresh perspective."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "Provides a philosophical framework for understanding the future of creativity."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "The claim is based on cultural trends rather than hard scientific data."
+        },
+        "visual_potential": {
+          "score": 10.0,
+          "weight": 0.05,
+          "reason": "The topic is inherently visual and allows for a beautiful contrast between AI-generated and human-made imagery."
+        },
+        "timeliness": {
+          "score": 9.5,
+          "weight": 0.05,
+          "reason": "published 2026-12-27T05:30:06Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The definition of 'moving artworks' is subjective.",
+        "AI is already being used to simulate human emotion, which may challenge this premise.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "18c73e3c-eef3-4447-92d6-c188eccb4180",
+          "source_id": "5642f289-85c8-4cbc-a118-3f887cb05980",
+          "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPLVk4UE5hblR4b0lROGFxVktva1d3N1JrYTNZT0xHNnB1YS0xZHFiN1B6a0l4Zmp0RWNha091bWY4ZDVoMmI0eWl6d0pPZFdMZzc0SndwbXRkX1BnRG9YUFNpUlBLZDNDUEdZLXJsbXluRERaTmItOWQ3Mk1qLUxhVjYweUhoVnRaUGlBWG5rRkVzVDNZanRRdWplZVpjaFpCM0xtVExWNHdKUdIBrwFBVV95cUxQNXFHaVptX0ZCenZ1VUVtLVV4QTVQWHBTSEtwRElwYVdPZkd5SktUX1hVNHMtT21DR3UyTnVnajROUlFITi16R0p5SHB3NWhwVzlaYzkzSFFMWFdkclFraFo0N1ZqRXZpSlhkbmFmdVZPSlRmUHR3bElhNGc0ZlZ4cEdsVjF1U3VTVml3UVJGbFl0R3M1YUxxNXJwbXVzcWFTTkpKaU9sdTdMTmJzeUVF?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific examples of 'emotion-first' art are being cited?",
+        "How do audiences perceive the difference between AI-generated and human-made art?",
+        "Is there a measurable shift in the art market toward human-centric works?"
+      ]
+    },
+    {
+      "topic_id": "12243785-2e49-4380-8fc1-c26a80668a1e",
+      "rank": 4,
+      "title_en": "Young Chinese Turn to Handwritten Notebooks",
+      "title_hi": null,
+      "topic_summary": "Young people in China are returning to handwritten notebooks in the age of advanced artificial intelligence.",
+      "why_now": "As digital and AI fatigue sets in, humans are actively seeking analog counterbalances.",
+      "audience_value": "Viewers can rethink their own note-taking habits and relationship with digital overload.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 0h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Explore the surprising rebellion of analog habits among youth surrounded by hyper-advanced AI.",
+      "storytelling_potential": "Contrasting hyper-modern AI tools with humble paper notebooks creates a strong visual and conceptual hook.",
+      "educational_value": "It demonstrates cognitive and psychological coping mechanisms against digital fatigue.",
+      "evidence_readiness": "Medium based on the Nikkei Asia reporting.",
+      "format_recommendation": "BOTH",
+      "score_total": 71.2,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 51/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Relatable to anyone feeling overwhelmed by digital tools and AI."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Fascinating irony of youth using analog tools during an AI boom."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most people expect a push toward more digital immersion, not a retreat to paper."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Highlights human psychological reactions to rapid technological shifts."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Backed by Nikkei Asia reporting."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "Great contrast between glowing AI interfaces and aesthetic handwritten journals."
+        },
+        "timeliness": {
+          "score": 9.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-27T08:51:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "It is unclear how widespread this trend actually is among young Chinese citizens.",
+        "The exact psychological drivers need deeper exploration.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "edb027da-e3c7-40a6-b841-875021c95027",
+          "source_id": "f34feeb1-eff5-49e4-9f62-4916de8d87d5",
+          "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQZ0d6MU5WbWJZUEtDZ2ZlTHhnclRtYWlvLUFxQ2dwQlN1YTNYSUs4YUdnVnJGazNtamVtXy1JMUs2ODZjcFpxY1M1aWVXQmVES05wNVVWbjdITzg1c2VYMVZZVUx5V2VPdS0yWlY4UUlxdWg4eHNqeXJ5M0ZwNzVaQ2pyTUEzNEw5ZUMtLXlMTGJ6WWxwdEp6WEpWSHduaHRVa0k3QlFB?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "Why are young people specifically choosing handwritten notebooks over digital alternatives now?",
+        "Is this a niche cultural trend or a measurable demographic shift?"
+      ]
+    },
+    {
+      "topic_id": "fc8e7703-23dd-4b0c-9a46-6964d14e1cf3",
+      "rank": 5,
+      "title_en": "Challenging AI medical advice",
+      "title_hi": null,
+      "topic_summary": "A study explores what happens when users push back against medical advice provided by AI chatbots.",
+      "why_now": "As AI becomes a primary source of information, its reliability in high-stakes fields like medicine is critical.",
+      "audience_value": "It teaches viewers how to critically evaluate AI-generated health information.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "Don't trust the bot: What happens when you actually test the 'intelligence' of AI medical advice?",
+      "storytelling_potential": "This is a high-stakes experiment that could reveal the 'hallucination' dangers of AI.",
+      "educational_value": "It highlights the limitations of LLMs in providing accurate, safe medical information.",
+      "evidence_readiness": "The topic is based on a specific research study.",
+      "format_recommendation": "BOTH",
+      "score_total": 71.1,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Everyone uses AI for search, and medical accuracy is a high-stakes concern."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The 'man vs machine' conflict in a life-or-death context is very compelling."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "While AI hallucinations are known, specific studies on challenging medical advice are less covered."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It provides a vital lesson on AI literacy and critical thinking."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "The study provides a concrete basis for the content."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Can use screen recordings of chatbot interactions to show the failure points."
+        },
+        "timeliness": {
+          "score": 9.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-27T08:08:54Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The study's methodology and sample size are not provided here.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "711c63aa-91cc-44ea-8f6b-987398fa9014",
+          "source_id": "e4ccb18d-3e23-4cbc-962b-86a9f8be4fe1",
+          "url": "https://indianexpress.com/article/technology/artificial-intelligence/ai-chatbots-medical-advice-new-research-study-11022704/"
+        }
+      ],
+      "suggested_research_questions": [
+        "What were the specific findings of the study?",
+        "How do different AI models compare in medical accuracy?",
+        "What are the ethical implications of using AI for health advice?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "AI porting old games: the existential dread: no page about it could be read",
+    "Save $136 on Geekom's GeekBook X16 Pro AI laptop with our exclusive code - TechRadar: lower trend score than the top 30",
+    "Vice-President Urges Colleges to Prepare Students for AI and Emerging Technologies - https://www.newsage.in/: lower trend score than the top 30",
+    "Cathie Wood Sees AI Sorting Companies Into Clear Productivity Winners And Laggards: But Notes The Tech Revolution Is Sti: lower trend score than the top 30",
+    "The real threat of AI-enabled biowarfare – and how worried we should be - The i Paper: lower trend score than the top 30",
+    "Ex-Microsoft AI developer shares how to raise children and stay human in AI era - The Korea Times: lower trend score than the top 30",
+    "Every AI Tool You Need in 2027 - Yahoo Tech: lower trend score than the top 30",
+    "New Study Reveals the Most Productive Songs to Listen to While Working - Inc.com: lower trend score than the top 30",
+    "AI glasses track viewing habits as robots help shoppers choose frames - 巴士的報: lower trend score than the top 30",
+    "US researchers identify new mechanism that helps adults learn faster - Interesting Engineering: lower trend score than the top 30",
+    "Scientists uncover previously overlooked brain difference linked to depression - The News International: lower trend score than the top 30",
+    "The Best of AIM 2026: 25 Stories on India’s AI, Space, and Tech Turning Points: hard flag: COMMON_STORY",
+    "Vice-President calls upon educational institutions to prepare students for emerging opportunities in AI and technology a: hard flag: COMMON_STORY",
+    "AI making cybercrime more complex, graduates must embrace lifelong learning: Joshi - The Times of India: hard flag: COMMON_STORY",
+    "Parents, kids and artificial intelligence - Mumbai Mirror: hard flag: NO_CLEAR_STORY",
+    "UN Invites Graduate Students For Geneva Programme On Multilateralism In Age Of AI, Check Details - NDTV: hard flag: COMMON_STORY",
+    "Incheon and Gyeonggi Education Offices Sign Future Education Cooperation Agreement - 조선일보: hard flag: COMMON_STORY",
+    "India’s Enterprise AI Market Set To Grow 6.5X To $71 Bn By 2030: hard flag: COMMON_STORY",
+    "Union Education Minister pitches lifelong learning as AI poses fresh challenges - ET Enterprise AI: hard flag: COMMON_STORY",
+    "Ninkear YBook14: A Flexible 2-in-1 Laptop for Study and Everyday Productivity - Gizchina.com: hard flag: ADVERTISING, COMMON_STORY",
+    "Give your inner cybersecurity nerd an education for just $22.99 - Mashable: hard flag: ADVERTISING, COMMON_STORY",
+    "Sullia: Vice-President Urges Students to Shun Drugs at NMC Golden Jubilee Celebrations - Mangalore Today: hard flag: NO_CLEAR_STORY",
+    "INTERVIEW: Future-ready students are flexible, adaptable, and enthusiastic learners - Education Times: hard flag: COMMON_STORY",
+    "Reforming higher education to adapt to the impact of technology. - Vietnam.vn: hard flag: COMMON_STORY",
+    "Elon Musk says it 'doesn't sound like the humans are fully in control' at Anthropic. If you own a Nasdaq-100 fund, you o: hard flag: COMMON_STORY",
+    "Zoho founder Sridhar Vembu spots an AI coding paradox: Developers code faster but teams still struggle wit - The Economi: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "gdelt: rate_limited",
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
