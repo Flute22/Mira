@@ -63,70 +63,86 @@
   }
  ],
  "day": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "places": {
    "instagram": {
-    "tries": 2,
-    "status": "posted",
-    "last": "2026-12-26T19:40:04.264612+05:30",
-    "why": "",
-    "link": "https://www.instagram.com/p/DhaiWrAjdvf/"
+    "tries": 1,
+    "status": "sending",
+    "last": "2026-12-27T08:47:05.970365+05:30",
+    "why": ""
    }
   },
   "post": {
-   "title": "Thinking, Fast and Slow",
-   "subtitle": "Learn how your mind works to take back your attention.",
-   "action": "Put your phone in another room for ten minutes today and notice when your fast thinking urges you to check it.",
-   "caption": "Your phone is designed to trick your fast thinking. Understanding how your mind works helps you find focus and calm offline.",
+   "title": "Calm your screen life using ancient wisdom",
+   "subtitle": "Simple ideas from an old book to help you focus",
+   "action": "Put your phone in another room and sit quietly without looking at any screen for ten minutes.",
+   "caption": "Too much screen time makes the mind noisy. Try these simple ideas to find some peace today.",
    "linkedin": "",
    "slides": [
     {
-     "heading": "Two ways of thinking",
-     "text": "Your brain uses two systems. System 1 is fast and emotional. System 2 is slow and logical. Your phone triggers the fast system.",
-     "picture": "brain split line"
+     "heading": "Find quiet inside",
+     "text": "Turn off your phone screen. Sit still for a moment. Let your busy mind settle down on its own.",
+     "picture": "person sitting quietly",
+     "photo": "person sitting on a floor looking out a window"
     },
     {
-     "heading": "Jumping to conclusions",
-     "text": "Your mind builds stories using only the bits it can see right now. It ignores what is hidden. This makes social feeds hard to resist.",
-     "picture": "puzzle piece missing"
+     "heading": "Do less, feel better",
+     "text": "Stop trying to look at every single post. Let go of the constant rush to check updates.",
+     "picture": "empty phone screen",
+     "photo": "smartphone resting face down on a wooden table"
     },
     {
-     "heading": "Taking mental shortcuts",
-     "text": "When a question is hard, your mind swaps it for an easy one without telling you. You react instead of thinking.",
-     "picture": "shortcut arrow path"
+     "heading": "Yield like water",
+     "text": "Water flows around rocks without fighting them. Stop arguing online and just let the noise pass you by.",
+     "picture": "water flowing gently",
+     "photo": "stream of water flowing over smooth river stones"
     },
     {
-     "heading": "Hating a loss",
-     "text": "People feel the pain of a loss much more than the joy of a gain. Notifications play on this fear of missing out.",
-     "picture": "scale tipping down"
+     "heading": "Keep it simple",
+     "text": "Drop the need for fancy apps and endless scrolling. A plain and quiet day is enough.",
+     "picture": "simple wooden bowl",
+     "photo": "plain ceramic cup on a plain wooden desk"
     },
     {
-     "heading": "Being too sure",
-     "text": "We trust our own judgment too much and forget about luck. We assume our online habits are totally under our control.",
-     "picture": "question mark box"
+     "heading": "Be soft, not hard",
+     "text": "Trying to force yourself to quit your phone never works. Just gently put it down when you are done.",
+     "picture": "soft fabric folds",
+     "photo": "soft wool blanket folded on a chair"
     }
    ],
    "hashtags": [
-    "#mindfulness",
+    "#calm",
     "#focus",
-    "#digitaldetox",
-    "#psychology",
-    "#reading"
+    "#mindful",
+    "#simplicity",
+    "#quiet"
    ],
    "cut": 0,
    "type": "book",
    "kind": "book",
    "category": "books",
-   "topic": "Thinking, Fast and Slow",
-   "source_title": "Thinking, Fast and Slow",
-   "by": "Daniel Kahneman",
+   "topic": "Tao Te Ching",
+   "source_title": "Tao Te Ching",
+   "by": "Laozi",
    "url": "",
-   "checked_against": "https://en.wikipedia.org/wiki/Thinking%2C_Fast_and_Slow",
-   "source": "A book by Daniel Kahneman",
-   "book": "Thinking, Fast and Slow",
+   "checked_against": "https://en.wikipedia.org/wiki/Tao_Te_Ching",
+   "source": "A book by Laozi",
+   "book": "Tao Te Ching",
    "fell_back": "",
-   "instagram_text": "Your phone is designed to trick your fast thinking. Understanding how your mind works helps you find focus and calm offline.\n\nThinking, Fast and Slow. A book by Daniel Kahneman\n\n#mindfulness #focus #digitaldetox #psychology #reading",
+   "instagram_text": "Too much screen time makes the mind noisy. Try these simple ideas to find some peace today.\n\nTao Te Ching. A book by Laozi\n\n#calm #focus #mindful #simplicity #quiet",
    "look": "classic",
+   "theme": {
+    "paper": "#c3a575",
+    "ink": "#221e19",
+    "soft": "#453c2d",
+    "accent": "#483c2f",
+    "dark": false,
+    "font": "serif",
+    "from": "cover"
+   },
+   "media": [],
+   "media_on": false,
+   "clips": [],
    "pages": 7
   }
  },
