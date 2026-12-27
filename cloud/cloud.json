@@ -100,6 +100,23 @@
     "facebook": "https://www.facebook.com/1569234822929937_122103219807594504"
    },
    "extra": true
+  },
+  {
+   "date": "2026-12-27",
+   "status": "posted",
+   "topic": "Study your own notes with NotebookLM",
+   "type": "workflow",
+   "url": "https://support.google.com/notebooklm/answer/16164461",
+   "source_title": "Study your own notes with NotebookLM",
+   "kind": "article",
+   "category": "productivity",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/Dhb8Y8uDaZh/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/Dhb8Y8uDaZh/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542790897885904896/",
+    "facebook": "https://www.facebook.com/1569234822929937_122103709179594504"
+   }
   }
  ],
  "day": {
@@ -107,21 +124,24 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-27T08:46:58.932210+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/Dhb8Y8uDaZh/"
    },
    "linkedin": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-27T08:46:58.932210+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542790897885904896/"
    },
    "facebook": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-27T08:46:58.932210+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122103709179594504"
    }
   },
   "post": {
