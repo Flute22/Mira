@@ -60,6 +60,21 @@
     "instagram": "https://www.instagram.com/p/DhazV4lDZrt/"
    },
    "extra": true
+  },
+  {
+   "date": "2026-12-27",
+   "status": "posted",
+   "topic": "Tao Te Ching",
+   "type": "book",
+   "url": "",
+   "source_title": "Tao Te Ching",
+   "kind": "book",
+   "category": "books",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhchwcLDb98/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhchwcLDb98/"
+   }
   }
  ],
  "day": {
@@ -67,9 +82,10 @@
   "places": {
    "instagram": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-27T14:13:32.873177+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhchwcLDb98/"
    }
   },
   "post": {
