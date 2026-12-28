@@ -78,89 +78,16 @@
   }
  ],
  "day": {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "places": {
    "instagram": {
-    "tries": 2,
-    "status": "posted",
-    "last": "2026-12-27T14:13:32.873177+05:30",
-    "why": "",
-    "link": "https://www.instagram.com/p/DhchwcLDb98/"
+    "tries": 1,
+    "status": "failed",
+    "last": "2026-12-28T15:13:06.552899+05:30",
+    "why": "The post couldn't be made. No book passed every check today. The Daily Stoic: only 1 slides matched the source | Stumbling on Happiness: the action for today didn't match the source | Flow: The Psychology of Optimal Experience: no trusted page | The Power of Now: the action for today didn't match the source | Discourses: no trusted page | The Republic: only 0 slides matched the source"
    }
   },
-  "post": {
-   "title": "Calm your screen life using ancient wisdom",
-   "subtitle": "Simple ideas from an old book to help you focus",
-   "action": "Put your phone in another room and sit quietly without looking at any screen for ten minutes.",
-   "caption": "Too much screen time makes the mind noisy. Try these simple ideas to find some peace today.",
-   "linkedin": "",
-   "slides": [
-    {
-     "heading": "Find quiet inside",
-     "text": "Turn off your phone screen. Sit still for a moment. Let your busy mind settle down on its own.",
-     "picture": "person sitting quietly",
-     "photo": "person sitting on a floor looking out a window"
-    },
-    {
-     "heading": "Do less, feel better",
-     "text": "Stop trying to look at every single post. Let go of the constant rush to check updates.",
-     "picture": "empty phone screen",
-     "photo": "smartphone resting face down on a wooden table"
-    },
-    {
-     "heading": "Yield like water",
-     "text": "Water flows around rocks without fighting them. Stop arguing online and just let the noise pass you by.",
-     "picture": "water flowing gently",
-     "photo": "stream of water flowing over smooth river stones"
-    },
-    {
-     "heading": "Keep it simple",
-     "text": "Drop the need for fancy apps and endless scrolling. A plain and quiet day is enough.",
-     "picture": "simple wooden bowl",
-     "photo": "plain ceramic cup on a plain wooden desk"
-    },
-    {
-     "heading": "Be soft, not hard",
-     "text": "Trying to force yourself to quit your phone never works. Just gently put it down when you are done.",
-     "picture": "soft fabric folds",
-     "photo": "soft wool blanket folded on a chair"
-    }
-   ],
-   "hashtags": [
-    "#calm",
-    "#focus",
-    "#mindful",
-    "#simplicity",
-    "#quiet"
-   ],
-   "cut": 0,
-   "type": "book",
-   "kind": "book",
-   "category": "books",
-   "topic": "Tao Te Ching",
-   "source_title": "Tao Te Ching",
-   "by": "Laozi",
-   "url": "",
-   "checked_against": "https://en.wikipedia.org/wiki/Tao_Te_Ching",
-   "source": "A book by Laozi",
-   "book": "Tao Te Ching",
-   "fell_back": "",
-   "instagram_text": "Too much screen time makes the mind noisy. Try these simple ideas to find some peace today.\n\nTao Te Ching. A book by Laozi\n\n#calm #focus #mindful #simplicity #quiet",
-   "look": "classic",
-   "media": [],
-   "media_on": false,
-   "clips": [],
-   "pages": 7,
-   "theme": {
-    "paper": "#c3a575",
-    "ink": "#221e19",
-    "soft": "#453c2d",
-    "accent": "#483c2f",
-    "dark": false,
-    "font": "serif",
-    "from": "cover"
-   }
-  }
+  "post": null
  },
  "extra": {
   "date": "2026-12-26",
