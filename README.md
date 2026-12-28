@@ -310,7 +310,8 @@ each clip, and where each real photo or clip came from. Each run replaces the la
 
 **The book summary** is a book on philosophy, psychology, mindfulness, focus or human behaviour that was never posted
 on either account. It is checked against the book's Wikipedia page; a book without one is skipped. It keeps the
-Soulnity mark and the colour of the month (cream, sage, night).
+Soulnity mark and the colour of the month (cream, sage, night). When no summary passes every check, a short review of
+one of those books goes out instead: what it is about, its main idea and what critics said, only as its page says it.
 
 **Checks.** Every line is checked against the page and cut if the page doesn't say it. A number or quotation that isn't
 on the page is always cut. All text comes from Gemini's free tier. If Gemini fails, the post fails and you are told;

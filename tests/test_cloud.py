@@ -612,6 +612,39 @@ def test_a_book_without_a_trusted_page_is_skipped(tmp_path: Path) -> None:
     assert post["topic"] == "Meditations" and "wikipedia.org" in post["checked_against"]
 
 
+def test_a_short_review_goes_out_when_no_book_summary_passes(tmp_path: Path) -> None:
+    class NoSummary(Writer):
+        """Summaries fail on their action, as on 28 December 2026; `bad` review slides fail too."""
+        bad = 0
+
+        def run(self, prompt: Any, **values: Any) -> Any:
+            if prompt.prompt_id == "lesson.book":
+                return values["validate"]({**json.loads(json.dumps(self.post)), "action": "A made up thing"})
+            if prompt.prompt_id == "lesson.review":
+                self.prompts.append(prompt.prompt_id)
+                raw = json.loads(json.dumps({**self.post, "action": "", "title": "A made up cover", "caption": "A made up caption."}))
+                for s in raw["slides"][:self.bad]:
+                    s["text"] = "This is made up."
+                return values["validate"](raw)
+            return super().run(prompt, **values)
+
+    wiki = "A book by Clear, Newport, Hari, Aurelius, Frankl, Kahneman and Laozi. Give the mind an example. " * 60
+    writer = NoSummary()
+    writer.bad = 2
+    post = cloud.write(scene(tmp_path, writer, wiki), "soulnity", {"history": [], "day": {}}, dt.date(2026, 12, 29), Accounts())
+    assert post["review"] and post["kind"] == "book" and len(post["slides"]) == 3 and post["cut"] == 2
+    assert post["topic"] == "Deep Work" and post["title"] == "Deep Work: is it for you?"      # Atomic Habits is taken
+    assert post["instagram_text"].startswith("Book review: Deep Work.") and "made up" not in json.dumps(
+        [post[k] for k in ("title", "subtitle", "slides", "action", "caption", "instagram_text")])
+    assert "short review" in post["fell_back"] and "action for today" in post["fell_back"]
+
+    writer = NoSummary()
+    writer.bad = 3                                            # too little is true: still no post, never a made-up one
+    with pytest.raises(lessons.NoLesson):
+        cloud.write(scene(tmp_path, writer, wiki), "soulnity", {"history": [], "day": {}}, dt.date(2026, 12, 29), Accounts())
+    assert writer.prompts.count("lesson.review") == lessons.REVIEWS
+
+
 def test_drawing_makes_slides_a_pdf_and_no_soulnity_on_main(tmp_path: Path, monkeypatch: Any) -> None:
     from PIL import Image
     seen: list[dict[str, Any]] = []

@@ -187,6 +187,20 @@ gets from it.
 
 {source}""")
 
+# The backup for a day when no book summary passes every check: what the trusted page says about the book, nothing more
+REVIEW = Prompt("lesson.review", "1", "write a Soulnity book review", """Write a swipe post that is a short, honest
+review of the book '{title}' by {author}, for people deciding if they want to read it.
+
+""" + _WORDS + """
+Every slide must be something the source says outright: what the book is about, its main idea, how it is built, what
+readers or critics said about it (good and bad), and who it was written for. Never write "I", never give stars or a
+score, never say you read it, and never make up an opinion: if the source has no praise or criticism, leave it out.
+
+""" + (_SHAPE % "").replace(*_PHOTO) + """
+
+{source}""")
+REVIEWS = 3                                     # books tried for the backup review, at most
+
 # Used when Gemini's own picks are all taken or have no readable page
 MORE_BOOKS = (("Meditations", "Marcus Aurelius"), ("Man's Search for Meaning", "Viktor Frankl"),
               ("Thinking, Fast and Slow", "Daniel Kahneman"), ("Flow: The Psychology of Optimal Experience", "Mihaly Csikszentmihalyi"),
@@ -341,6 +355,26 @@ def checked(o: Any, spec: dict[str, Any], source: str, title: str) -> dict[str, 
             "cut": len(spec["slides"]) - len(slides)}
 
 
+def review(o: Any, title: str, author: str, source: str) -> dict[str, Any]:
+    """A short review of the book from its trusted page. Every line is checked like any other post; the last slide is
+    Mira's own plain line, so a missing "do this today" never costs the day's post."""
+    name = title.split(":")[0].strip()
+    action = f"Read the first two pages of {name}. Then decide if it is for you."
+    read = _shape(False)
+    spec = o.gateway.run(REVIEW, title=title, author=author, source=fence("SOURCE", source),
+                         validate=lambda raw: read({**raw, "action": action} if isinstance(raw, dict) else raw))
+    lines = [spec["title"], spec["subtitle"] or "-", *(f"{s['heading']}. {s['text']}" for s in spec["slides"]), spec["caption"]]
+    ok = [good and not invented(line, source)
+          for good, line in zip(carousel.check(o, source, lines, limit=LONGEST), lines)]
+    slides = [s for s, good in zip(spec["slides"], ok[2:-1]) if good]
+    if len(slides) < 3:
+        raise NoLesson(f"only {len(slides)} review slides matched the source")
+    caption = spec["caption"] if ok[-1] else "Swipe to see what it is about and if it is for you."
+    return {**spec, "title": spec["title"] if ok[0] else f"{name[:55]}: is it for you?",
+            "subtitle": spec["subtitle"] if ok[1] else "A short book review", "slides": slides, "review": True,
+            "caption": f"Book review: {name}.\n\n{caption}", "cut": len(spec["slides"]) - len(slides)}
+
+
 # ------------------------------------------------------------------ the two posts
 
 def order(day: dt.date, last: dict[str, Any] | None) -> list[str]:
@@ -409,12 +443,18 @@ def lesson(o: Any, day: dt.date, last: dict[str, Any] | None, urls: set[str], ti
 
 
 def book_lesson(o: Any, captions: list[str], titles: list[str], posted: Callable[..., bool]) -> dict[str, Any]:
-    """Today's Soulnity book: never one posted on either account, and only with a trusted page to check against."""
+    """Today's Soulnity book: never one posted on either account, and only with a trusted page to check against.
+    When no summary passes every check, a short review of one of those books goes out instead."""
+    def post(spec: dict[str, Any], title: str, author: str, url: str, fell_back: str = "") -> dict[str, Any]:
+        return {**spec, "type": "book", "kind": "book", "category": "books", "topic": title, "source_title": title,
+                "by": author, "url": "", "checked_against": url, "source": f"A book by {author}", "book": title,
+                "fell_back": fell_back}
+
     titles = [*titles, *POSTED_BOOKS]
     got = o.gateway.run(BOOKS, done="; ".join(titles[-120:]))
     named = [(str(b["title"])[:140], str(b["author"])[:80]) for b in (got.get("books") if isinstance(got, dict) else None) or []
              if isinstance(b, dict) and b.get("title") and b.get("author")]
-    why, written = [], 0
+    why, written, readable = [], 0, []
     for title, author in dict.fromkeys([*named, *MORE_BOOKS]):
         if posted(title, author, captions, titles):
             continue
@@ -425,6 +465,7 @@ def book_lesson(o: Any, captions: list[str], titles: list[str], posted: Callable
         if written >= TRIES:
             break
         written += 1
+        readable.append((title, author, text, url))
         try:
             spec = o.gateway.run(BOOK, title=title, author=author, source=fence("SOURCE", text), validate=_shape(False))
             spec = checked(o, spec, text, title)
@@ -434,7 +475,14 @@ def book_lesson(o: Any, captions: list[str], titles: list[str], posted: Callable
             why.append(f"{title}: {str(exc)[:160]}")
             log.warning("Book not used, %s", why[-1])
             continue
-        return {**spec, "type": "book", "kind": "book", "category": "books", "topic": title, "source_title": title,
-                "by": author, "url": "", "checked_against": url, "source": f"A book by {author}", "book": title,
-                "fell_back": ""}
+        return post(spec, title, author, url)
+    for title, author, text, url in readable[:REVIEWS]:
+        try:
+            return post(review(o, title, author, text), title, author, url,
+                        "no book summary passed every check, so this is a short review. " + " | ".join(why))
+        except Exception as exc:  # noqa: BLE001 - try the next book; the reason is kept
+            if out_of_gemini(exc):
+                raise
+            why.append(f"{title}, review: {str(exc)[:160]}")
+            log.warning("Review not used, %s", why[-1])
     raise NoLesson("No book passed every check today. " + " | ".join(why))
