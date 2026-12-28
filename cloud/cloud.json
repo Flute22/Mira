@@ -117,6 +117,23 @@
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542790897885904896/",
     "facebook": "https://www.facebook.com/1569234822929937_122103709179594504"
    }
+  },
+  {
+   "date": "2026-12-28",
+   "status": "posted",
+   "topic": "How Artificial Neural Networks Learn",
+   "type": "concept",
+   "url": "https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/",
+   "source_title": "What is ChatGPT doing, and why does it work?",
+   "kind": "article",
+   "category": "AI",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhfNWayFBMf/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhfNWayFBMf/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543250467879927808/",
+    "facebook": "https://www.facebook.com/1569234822929937_122104875651594504"
+   }
   }
  ],
  "day": {
@@ -124,21 +141,24 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-28T15:13:02.063953+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhfNWayFBMf/"
    },
    "linkedin": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-28T15:13:02.063953+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543250467879927808/"
    },
    "facebook": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-28T15:13:02.063953+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122104875651594504"
    }
   },
   "post": {
