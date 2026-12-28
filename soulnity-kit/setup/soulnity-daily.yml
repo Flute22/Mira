@@ -107,7 +107,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ASK: ${{ steps.plan.outputs.ask }}
-          BROKE: ${{ failure() || steps.make.outcome == 'failure' }}
+          BROKE: ${{ job.status == 'failure' || steps.make.outcome == 'failure' }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           tell() {
