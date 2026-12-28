@@ -1,0 +1,60 @@
+{
+ "slug": "ai-and-your-tasks",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "AI and jobs",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "AI is coming for your ((tasks)).",
+   "note": "your job is a longer story",
+   "art": "person-laptop"
+  },
+  {
+   "layout": "picture",
+   "title": "A job is a ==bundle== of tasks.",
+   "body": "Think of a data analyst. Clean data, make charts, talk to the team, decide what matters. AI can help with some of these.",
+   "art": "puzzle"
+  },
+  {
+   "layout": "steps",
+   "title": "What the ILO said in 2025",
+   "steps": [
+    [
+     "A quarter",
+     "1 in 4 workers has a job AI could touch."
+    ],
+    [
+     "Most",
+     "Of these jobs should change, not vanish."
+    ],
+    [
+     "Office",
+     "Clerical jobs are the most exposed."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "So look at your ==own list==.",
+   "body": "Which tasks are the same every day? Those are easier to hand to AI. Which ones need trust, judgement or people?",
+   "art": "magnifier"
+  },
+  {
+   "layout": "note",
+   "title": "Do this on Sunday",
+   "items": [
+    "Write down your ==ten main tasks==",
+    "Mark what AI can ==help with==",
+    "Learn to ==check== its work",
+    "Use the saved time to ==learn more=="
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Learn the tool. Keep the ==judgement==.",
+   "note": "save this for your career plan",
+   "art": "mountain"
+  }
+ ]
+}

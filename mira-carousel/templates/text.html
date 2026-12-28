@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block css %}h1{font-size:92px}.typed{margin:auto 0;display:flex;gap:16px;align-items:center}
+.typed span{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:22px 28px;font-size:46px;line-height:1.2}
+.typed .next{background:var(--accent);width:170px;height:105px;display:grid;place-items:center;font:700 64px/1 Caveat}{% endblock %}
+{% block main %}<h1>{{ s.title|rich }}</h1><p class="body">{{ s.body }}</p><div class="typed">{% for w in s.typed %}<span>{{ w }}</span>{% endfor %}<span class="next">{{ s.last|default('?') }}</span></div>{% endblock %}

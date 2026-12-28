@@ -1,0 +1,70 @@
+{
+ "how AI works": [
+  ["What are AI hallucinations?", "https://www.ibm.com/think/topics/ai-hallucinations"],
+  ["Why language models hallucinate", "https://openai.com/index/why-language-models-hallucinate/"],
+  ["Does ChatGPT tell the truth?", "https://help.openai.com/en/articles/8313428-does-chatgpt-tell-the-truth"],
+  ["What tokens are and how to count them", "https://help.openai.com/en/articles/4936856"],
+  ["What is a context window?", "https://www.ibm.com/think/topics/context-window"],
+  ["Context windows", "https://platform.claude.com/docs/en/build-with-claude/context-windows"],
+  ["LLM temperature: chance in AI answers", "https://www.ibm.com/think/topics/llm-temperature"],
+  ["Temperature, top-K and top-P settings", "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/adjust-parameter-values"],
+  ["How to generate text: sampling and decoding", "https://huggingface.co/blog/how-to-generate"],
+  ["LLM settings", "https://www.promptingguide.ai/introduction/settings"],
+  ["What are large language models?", "https://www.ibm.com/think/topics/large-language-models"],
+  ["What is a large language model?", "https://aws.amazon.com/what-is/large-language-model/"],
+  ["Introduction to large language models", "https://developers.google.com/machine-learning/resources/intro-llms"],
+  ["Large language models: how they predict text", "https://developers.google.com/machine-learning/crash-course/llm/transformers"],
+  ["Tokenization", "https://www.ibm.com/think/topics/tokenization"],
+  ["Tokenizers", "https://huggingface.co/learn/llm-course/chapter2/4"],
+  ["What is machine learning?", "https://www.ibm.com/think/topics/machine-learning"],
+  ["Training on human feedback (RLHF)", "https://aws.amazon.com/what-is/reinforcement-learning-from-human-feedback/"],
+  ["Fine-tuning and prompt engineering", "https://developers.google.com/machine-learning/crash-course/llm/tuning"],
+  ["Overfitting", "https://www.ibm.com/think/topics/overfitting"],
+  ["Overfitting: memorising instead of learning", "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting"],
+  ["AI bias", "https://www.ibm.com/think/topics/ai-bias"],
+  ["Types of bias in data", "https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias"],
+  ["RAG: letting AI look things up", "https://aws.amazon.com/what-is/retrieval-augmented-generation/"],
+  ["What are AI agents?", "https://www.ibm.com/think/topics/ai-agents"],
+  ["Building effective agents", "https://www.anthropic.com/engineering/building-effective-agents"]
+ ],
+ "using AI well": [
+  ["How to write good prompts", "https://developers.google.com/machine-learning/resources/prompt-eng"],
+  ["Tips for designing prompts", "https://www.promptingguide.ai/introduction/tips"],
+  ["Few-shot prompting: give examples", "https://www.promptingguide.ai/techniques/fewshot"],
+  ["Prompt engineering overview", "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"],
+  ["Reduce hallucinations", "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"],
+  ["Prompt injection", "https://www.ibm.com/think/topics/prompt-injection"]
+ ],
+ "tech you use daily": [
+  ["How Google Maps predicts traffic", "https://blog.google/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/"],
+  ["How YouTube recommendations work", "https://www.youtube.com/howyoutubeworks/product-features/recommendations/"],
+  ["On YouTube's recommendation system", "https://blog.youtube/inside-youtube/on-youtubes-recommendation-system/"],
+  ["Instagram ranking explained", "https://about.instagram.com/blog/announcements/instagram-ranking-explained/"],
+  ["What incognito mode does", "https://support.google.com/chrome/answer/95464"],
+  ["Personalised Google results", "https://support.google.com/websearch/answer/12412910"]
+ ],
+ "online safety": [
+  ["Good passwords", "https://www.nist.gov/cybersecurity/how-do-i-create-good-password"],
+  ["Three random words", "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online/three-random-words"],
+  ["Password and sign-in rules (SP 800-63B)", "https://pages.nist.gov/800-63-4/sp800-63b.html"],
+  ["Phishing scams: spot and report", "https://www.ncsc.gov.uk/collection/phishing-scams"],
+  ["Sign in with a passkey", "https://support.google.com/accounts/answer/13548313"],
+  ["Deepfakes and voice cloning", "https://www.ibm.com/think/topics/deepfake"]
+ ],
+ "reading numbers": [
+  ["Mean, median and mode", "https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data"],
+  ["How surveys pick people", "https://www.pewresearch.org/our-methods/u-s-surveys/frequently-asked-questions/"]
+ ],
+ "learning better": [
+  ["Study smarter, not harder", "https://learningcenter.unc.edu/tips-and-tools/studying-101-study-smarter-not-harder/"],
+  ["Enhancing your memory", "https://learningcenter.unc.edu/tips-and-tools/enhancing-your-memory/"],
+  ["Metacognitive study strategies", "https://learningcenter.unc.edu/tips-and-tools/metacognitive-study-strategies/"],
+  ["Making a study schedule", "https://lsc.cornell.edu/how-to-study/studying-for-and-taking-exams/guidelines-for-creating-a-study-schedule/"],
+  ["Repeated testing beats repeated studying", "https://source.washu.edu/2006/04/repeated-testing-better-than-repeated-studying/"],
+  ["About sleep", "https://www.cdc.gov/sleep/about/index.html"]
+ ],
+ "work and career": [
+  ["Generative AI and jobs: global index", "https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure"],
+  ["Generative AI and jobs: 2025 update", "https://www.ilo.org/publications/generative-ai-and-jobs-2025-update"]
+ ]
+}

@@ -82,14 +82,19 @@ class Gemini:
             raise LLMError(f"Invalid model name: {model!r}")
         self._key, self.model, self.timeout = api_key, model, timeout
 
-    def generate_json(self, prompt: str, *, temperature: float = 0.4,
+    def generate_json(self, prompt: str | list[tuple[str, str]], *, temperature: float = 0.4,
                       schema: dict[str, Any] | None = None,
                       images: list[bytes] | None = None) -> tuple[Any, dict[str, int]]:
+        """`prompt`: the text, or a whole chat as (role, text) turns with role "user" or "model"."""
+        earlier: list[dict[str, Any]] = []
+        if isinstance(prompt, list):
+            earlier = [{"role": role, "parts": [{"text": text}]} for role, text in prompt[:-1]]
+            prompt = prompt[-1][1]
         parts: list[dict[str, Any]] = [{"text": prompt}]
         for n, raw in enumerate(images or [], 1):          # numbered, so the answer can name them
             parts += [{"text": f"Picture {n}:"},
                       {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(raw).decode()}}]
-        body = {"contents": [{"role": "user", "parts": parts}],
+        body = {"contents": [*earlier, {"role": "user", "parts": parts}],
                 "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
         if schema:
             body["generationConfig"]["responseSchema"] = schema

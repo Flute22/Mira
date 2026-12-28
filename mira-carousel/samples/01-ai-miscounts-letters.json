@@ -1,0 +1,64 @@
+{
+ "slug": "ai-miscounts-letters",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "How AI reads",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "Smart AI still ((miscounts)) letters.",
+   "note": "here is the funny reason why",
+   "art": "strawberry"
+  },
+  {
+   "layout": "text",
+   "title": "It does not see letters like you do.",
+   "body": "Your text is first cut into small pieces called tokens. One OpenAI model cuts the word strawberry like this.",
+   "typed": [
+    "str",
+    "aw",
+    "berry"
+   ],
+   "last": "= 3"
+  },
+  {
+   "layout": "steps",
+   "title": "What happens to your message",
+   "steps": [
+    [
+     "Cut",
+     "Your text is cut into tokens."
+    ],
+    [
+     "Number",
+     "Each token becomes a number."
+    ],
+    [
+     "Read",
+     "The AI works with those numbers."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "So counting letters gets ((tricky)).",
+   "body": "Ask how many r's are in strawberry and it can slip. It was given three pieces. You were looking at ten letters.",
+   "art": "magnifier"
+  },
+  {
+   "layout": "note",
+   "title": "When you need exact letters",
+   "items": [
+    "Ask it to ==spell the word== first",
+    "Ask it to count using ==code==",
+    "Count short words ==yourself=="
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Great with ==ideas==. Check the ==letters==.",
+   "note": "save this for your next AI chat",
+   "art": "lightbulb"
+  }
+ ]
+}

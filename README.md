@@ -265,6 +265,22 @@ Add `"days": ["2026-12-24"]` to a pick to allow it on that date, whatever that d
 LinkedIn gets the slides as one PDF people swipe through, with
 its own caption.
 
+**The new carousel (the kit in `mira-carousel/`), main account only.** With `"main_carousel": "kit"` under `cloud` in
+`mira.settings.json`, `mira/kit_carousel.py` makes the main post instead of the tech lesson above. `"lessons"` keeps the
+lesson. Mira picks an everyday topic with a surprise, reads official pages (`mira/kit_pages.json`, Wikipedia, and pages
+Gemini names), and keeps only facts an official or trusted page says word for word or Agent 3 marked verified. Gemini
+writes the slides, the kit draws them, and problems (too long, not in the facts, hard words, steps in the wrong order)
+go back to it up to 3 times. After that a backup topic is used. Soulnity never uses the kit: Mira checks the account
+before choosing a topic and again before posting. New drawings and `cloud/ideas-for-soulnity.json` (book and history
+ideas it came across, only a list for you to read) are saved to GitHub with the record of the day.
+
+Once on a new computer: `python -m pip install -r requirements.txt`, then `python -m playwright install chromium`. To see
+one without posting, also while it is switched off (facts and problems are in `facts.txt` next to the slides):
+
+```powershell
+python -m mira cloud-daily main dry-run --kit
+```
+
 **Real photos and clips.** For each slide of both daily posts, Gemini names the real thing to show (the actual chip,
 lab, person or place the page talks about). Mira searches every free source at once: Wikimedia Commons, NASA's Image
 and Video Library, Openverse, the Smithsonian, the Library of Congress, the Met, Europeana and the Internet Archive.

@@ -1,0 +1,60 @@
+{
+ "slug": "stop-rereading",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "How to study",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "Reading it again is ((tricking)) you.",
+   "note": "it only feels like learning",
+   "art": "person-reading"
+  },
+  {
+   "layout": "picture",
+   "title": "Researchers tested this in ==2006==.",
+   "body": "Some students read a passage again and again. Others read it once, then tried to recall it from memory three times.",
+   "art": "books"
+  },
+  {
+   "layout": "bars",
+   "title": "One week later, who ==remembered== more?",
+   "lead": "They still remembered:",
+   "bars": [
+    [
+     "recalled",
+     61
+    ],
+    [
+     "reread",
+     40
+    ]
+   ],
+   "note": "Roediger and Karpicke, 2006",
+   "art": "clock"
+  },
+  {
+   "layout": "picture",
+   "title": "Rereading feels ((easy)). That is the trap.",
+   "body": "After five minutes, the rereaders were a little ahead, and they felt sure. A week later, about half of that was gone.",
+   "art": "brain"
+  },
+  {
+   "layout": "loop",
+   "title": "Try this loop for your next chapter.",
+   "steps": [
+    "Read one part",
+    "Close the book",
+    "Say it from memory",
+    "Check what you missed"
+   ],
+   "center": "again after a few days"
+  },
+  {
+   "layout": "hook",
+   "title": "Close the book. ==Then== you learn.",
+   "note": "save this before your next exam",
+   "art": "bookmark"
+  }
+ ]
+}

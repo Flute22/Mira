@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+@font-face{font-family:Inter;font-weight:500;src:url("{{ fonts }}/inter-latin-500-normal.woff2")}
+@font-face{font-family:Inter;font-weight:800;src:url("{{ fonts }}/inter-latin-800-normal.woff2")}
+@font-face{font-family:Playfair;font-style:italic;font-weight:700;src:url("{{ fonts }}/playfair-display-latin-700-italic.woff2")}
+@font-face{font-family:Caveat;font-weight:700;src:url("{{ fonts }}/caveat-latin-700-normal.woff2")}
+@font-face{font-family:Mono;src:url("{{ fonts }}/space-mono-latin-400-normal.woff2")}
+:root{ {% for k,v in theme.items() %}--{{ k }}:{{ v }};{% endfor %} }
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;background:var(--bg);color:var(--ink);font:500 40px/1.45 Inter;overflow:hidden}
+.slide{width:1080px;height:1350px;padding:100px;display:flex;flex-direction:column}
+.top,.foot{display:flex;justify-content:space-between;font:26px/1 Mono;color:var(--muted)}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding:70px 0 50px}
+h1{font:800 76px/1.12 Inter;letter-spacing:-.035em;text-wrap:balance}
+h1.big{font-size:118px;line-height:1.06;text-wrap:wrap}
+h1 em{font:italic 700 1.08em/1 Playfair;letter-spacing:-.01em}
+mark{color:inherit;background:linear-gradient(transparent 54%,var(--accent) 54%,var(--accent) 92%,transparent 92%);padding:0 .06em;margin:0 -.06em}
+.ring{position:relative;display:inline-block;white-space:nowrap}
+.ring svg{position:absolute;left:-7%;top:-14%;width:114%;height:134%;overflow:visible}
+.hand{font:700 58px/1.1 Caveat}
+.body{margin-top:40px;max-width:800px}
+.art{color:var(--ink)} .art svg{display:block;width:100%;height:100%}
+.grow{flex:1;min-height:0}
+{% block css %}{% endblock %}
+</style></head><body><section class="slide">
+<div class="top"><span>{{ topic }}</span><span>{{ n }}/{{ total }}</span></div>
+<main>{% block main %}{% endblock %}</main>
+<div class="foot"><span>{{ name }}</span>{% if n < total %}<svg width="70" height="26" viewBox="0 0 70 26" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"><path d="M2 14C20 10 42 12 66 13M54 3C58 7 62 10 67 13C62 16 58 19 55 24"/></svg>{% endif %}</div>
+</section></body></html>

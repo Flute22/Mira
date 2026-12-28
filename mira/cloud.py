@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from . import carousel, carousel_media, crosspost, lessons
+from . import carousel, carousel_media, crosspost, kit_carousel, lessons
 from .http import request
 from .retry import ClassifiedError
 from .safety import redact
@@ -301,9 +301,52 @@ def _captions(o: Any, account: str, call: Callable[..., bytes]) -> list[str]:
     return [str(m.get("caption") or "")[:2200] for m in recent_posts(o.env, account, call)]
 
 
+def kit_on(o: Any, auto: str) -> bool:
+    """True when the main account's carousels come from the kit in mira-carousel/ (mira.settings.json "cloud":
+    {"main_carousel": "kit"}). Anything else keeps the earlier lesson carousel. Soulnity never uses the kit."""
+    cfg = (getattr(o.settings, "profile", None) or {}).get("cloud") or {}
+    return auto == "main" and cfg.get("main_carousel") == "kit"
+
+
+IDEAS_FOR_SOULNITY = "ideas-for-soulnity.json"       # only a list for you to read; nothing in Soulnity uses it
+
+
+def _keep_for_soulnity(folder: Path, rows: list[dict[str, Any]], day: dt.date) -> None:
+    path = folder / IDEAS_FOR_SOULNITY
+    try:
+        have = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        have = []
+    known = {r.get("url") for r in have}
+    new = [{"title": r["title"], "by": r["by"], "url": r["url"], "found": day.isoformat()} for r in rows if r["url"] not in known]
+    if new:
+        path.write_text(json.dumps((new + have)[:200], ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def _write_with_kit(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable[..., bytes],
+                    real: bool) -> dict[str, Any]:
+    """Today's words from the kit. The past posts it sees are the main account's only, newest first."""
+    kit_carousel.only_main(auto, o.env)
+    own = ((state.get("kept") or {}).get("post") or {}) if state.get("extra") else {}
+    past = ([own] if own else []) + [h for h in reversed(state["history"]) if h.get("topic")]
+    posted = [{"title": t, "group": h.get("group", "")} for h in past
+              for t in dict.fromkeys((h["topic"], h.get("source_title") or h["topic"]))]
+    try:
+        posted += [{"title": c.split("\n")[0][:120], "group": ""} for c in _captions(o, "IG_USER_ID", call) if c]
+    except ValueError as exc:                                # Mira's own list is enough
+        log.warning("%s", exc)
+    post = kit_carousel.make_post(o, auto, day, posted)
+    ideas = post.pop("for_soulnity", [])
+    if real:                                                 # a dry run changes no record
+        _keep_for_soulnity(o.settings.data_dir, ideas, day)
+    return post
+
+
 def write(o: Any, auto: str, state: dict[str, Any], day: dt.date, call: Callable[..., bytes] = request,
           state_dir: Path | None = None) -> dict[str, Any]:
     """Today's words, never a page or book used before."""
+    if kit_on(o, auto):
+        return _write_with_kit(o, auto, state, day, call, real=state_dir is None)
     folder = state_dir or o.settings.data_dir
     titles, urls = [], set()
     for name in AUTOS:                                       # both automations' own records
@@ -353,7 +396,11 @@ def draw(o: Any, auto: str, post: dict[str, Any], out: Path, painter: Callable[.
          clipper: Callable[..., list[Path]] = carousel.draw_clips) -> list[Path]:
     """The slides, and for the main account the PDF for LinkedIn. Both posts get real photos and up to two short
     real clips (Instagram only) on their point slides where they fit, with their credits in every caption; a book
-    keeps its own cover on the first slide."""
+    keeps its own cover on the first slide. A post written with the kit is drawn by the kit."""
+    if post.get("maker") == "kit":
+        kit_carousel.only_main(auto, o.env)
+        post["media_on"] = False
+        return kit_carousel.draw(post, out)
     cover = ""
     if post["kind"] == "book":
         try:
@@ -440,9 +487,15 @@ def make(o: Any, auto: str = "main", now: dt.datetime | None = None, force: bool
     if problem:
         raise CloudError(f"The post couldn't be made. {problem}")
     post = today["post"]
-    return ("Extra post. " if extra else "") + (f"Made: {post['topic']} ({lessons.TYPES[post['type']]['name'] if auto == 'main' else 'book'}). {post['source']}."
+    return ("Extra post. " if extra else "") + (f"Made: {post['topic']} ({_kind_name(post, auto)}). {post['source']}."
             + (f" Other types were skipped: {post['fell_back']}" if post.get("fell_back") else "")
             + f" {media_said(post)}")
+
+
+def _kind_name(post: dict[str, Any], auto: str) -> str:
+    if post.get("maker") == "kit":
+        return post["group"]
+    return lessons.TYPES[post["type"]]["name"] if auto == "main" else "book"
 
 
 def media_said(post: dict[str, Any]) -> str:
@@ -472,6 +525,8 @@ def _remember(state: dict[str, Any], auto: str) -> None:
                  "format": "carousel", "link": "", "places": {}}
         if extra:
             entry["extra"] = True
+        if post.get("group"):                                # the kit never uses one of the last two groups
+            entry["group"] = post["group"]
         state["history"].append(entry)
     for place, spot in today["places"].items():
         if spot["status"] in ("posted", "unclear"):
@@ -515,6 +570,11 @@ def send(o: Any, auto: str = "main", now: dt.datetime | None = None, call: Calla
     if state["day"].get("date") != now.date().isoformat() or not state["day"].get("post"):
         raise CloudError(f"There is no {'extra ' if extra else ''}post for today to send.")
     post, folder = state["day"]["post"], slides_folder(data_dir, auto, extra)
+    if post.get("maker") == "kit":                           # the last look at the account before anything goes out
+        try:
+            kit_carousel.only_main(auto, o.env)
+        except kit_carousel.KitError as exc:
+            raise CloudError(str(exc)) from exc
     files = [folder / f"{i:02d}.jpg" for i in range(1, post["pages"] + 1)]
     clips = {n: folder / f"{n:02d}.mp4" for n in post.get("clips") or [] if (folder / f"{n:02d}.mp4").is_file()}
     wait = (_opening(o, now) - now).total_seconds()
@@ -590,8 +650,21 @@ def dry_run(o: Any, auto: str, day: dt.date, out: Path, state_dir: Path, call: C
         text += f"\n\nLINKEDIN\n\n{post['linkedin_text']}\n"
     text += f"\n\nABOUT\n\ntype: {post['type']}\nskipped types: {post.get('fell_back') or 'none'}\nslides cut by the check: {post['cut']}\n"
     (out / "captions.txt").write_text(text, encoding="utf-8")
+    if post.get("maker") == "kit":
+        (out / "facts.txt").write_text(kit_report(post), encoding="utf-8")
     (out / "README.md").write_text(preview_page(auto, day, post, files, out), encoding="utf-8")
     return f"Made {len(files)} slides, posted nothing: {out}. {media_said(post)}"
+
+
+def kit_report(post: dict[str, Any]) -> str:
+    """The facts behind a kit carousel and everything that went wrong while making it."""
+    lines = [f"TOPIC: {post['topic']} [{post['group']}]", "", "FACTS USED"]
+    for i, f in enumerate(post["facts"], 1):
+        lines += [f"{i}. {f['fact']}", *(f"   {name}: {url}" for url, name in f["sources"].items())]
+    lines += ["", "COULD NOT BE CONFIRMED, SO LEFT OUT", *([f"- {p}" for p in post["not_confirmed"]] or ["- nothing"])]
+    lines += ["", "TOPICS DROPPED FIRST", f"- {post['fell_back'] or 'none'}"]
+    lines += ["", "SENT BACK TO THE MODEL, AND NOTES", *([f"- {p}" for p in post["went_wrong"]] or ["- nothing"])]
+    return "\n".join(lines) + "\n"
 
 
 def preview_page(auto: str, day: dt.date, post: dict[str, Any], files: list[Path], out: Path) -> str:

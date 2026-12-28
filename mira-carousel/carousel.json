@@ -1,0 +1,16 @@
+{
+  "slug": "how-llms-work",
+  "theme": "paper",
+  "name": "Khushal Sinhmar",
+  "topic": "How AI works",
+  "slides": [
+    {"layout": "hook", "title": "ChatGPT is ((guessing)) every word.", "note": "and it still sounds this smart?", "art": "dice"},
+    {"layout": "text", "title": "It writes one small piece at a time.", "body": "The full answer does not come out in one go. It picks a word, or part of a word. Then it picks the next one.", "typed": ["The", "chai", "is", "very"]},
+    {"layout": "bars", "title": "Every next word gets a ==score==.", "lead": "The chai is very", "bars": [["hot", 62], ["sweet", 21], ["strong", 14], ["purple", 1]], "note": "example numbers, just to show the idea", "art": "chai"},
+    {"layout": "loop", "title": "Then the same loop runs again.", "steps": ["Read all the text so far", "Score the next word", "Pick one", "Add it to the text"], "center": "until the answer is done"},
+    {"layout": "steps", "title": "How did it get so *good* at this?", "steps": [["Read", "It was shown a huge amount of text."], ["Guess", "It had to guess the next word, again and again."], ["Fix", "Each wrong guess changed it a little."], ["Coach", "People then trained it to give helpful answers."]]},
+    {"layout": "picture", "title": "So it can sound sure and still be ((wrong)).", "body": "It learned what a good answer looks like. That is not the same as checking if it is true.", "art": "magnifier"},
+    {"layout": "note", "title": "Use it the smart way", "items": ["Give it the ==full details==", "Ask for sources, then ==open them==", "Check names, dates and numbers", "Ask: \"What could be wrong here?\""]},
+    {"layout": "hook", "title": "Trust it to ==write==. Check it for ==facts==.", "note": "save this for your next AI chat", "art": "bookmark"}
+  ]
+}

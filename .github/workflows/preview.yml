@@ -51,6 +51,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg \
             || echo "::warning::FFmpeg didn't install, so the preview has photos but no clips."
           python -m pip install -r requirements.txt opencv-python-headless==5.1.0.95 numpy==2.5.5
+          python -m playwright install --with-deps chromium
           cd video
           npm ci --no-audit --no-fund
           npx remotion browser ensure

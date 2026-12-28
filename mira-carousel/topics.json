@@ -1,0 +1,152 @@
+[
+ {
+  "group": "how AI works",
+  "topic": "Why the same question gets different AI answers",
+  "surprise": "It picks words with a bit of chance each time"
+ },
+ {
+  "group": "how AI works",
+  "topic": "Why AI makes up sources",
+  "surprise": "A made-up link can look as normal as a real one"
+ },
+ {
+  "group": "how AI works",
+  "topic": "AI has a last date it learned from",
+  "surprise": "It may not know what happened last month unless it searches"
+ },
+ {
+  "group": "how AI works",
+  "topic": "What training an AI really means",
+  "surprise": "Nobody types the rules in; it learns from examples"
+ },
+ {
+  "group": "how AI works",
+  "topic": "Why AI is stronger in English than in many Indian languages",
+  "surprise": "It has seen far more English text"
+ },
+ {
+  "group": "how AI works",
+  "topic": "Can AI detectors catch AI writing?",
+  "surprise": "They can also blame a human"
+ },
+ {
+  "group": "using AI well",
+  "topic": "What happens to what you type in a chatbot",
+  "surprise": "There are settings for it that most people never open"
+ },
+ {
+  "group": "using AI well",
+  "topic": "Ask AI to question you first",
+  "surprise": "The best prompt can be a request for questions"
+ },
+ {
+  "group": "using AI well",
+  "topic": "Use AI to check your work, not only to write it",
+  "surprise": "It can be a strict reader"
+ },
+ {
+  "group": "using AI well",
+  "topic": "When not to use AI",
+  "surprise": "Some tasks teach you only if you do them"
+ },
+ {
+  "group": "tech you use daily",
+  "topic": "How UPI moves money in seconds",
+  "surprise": "Your app does not hold the money; banks talk to each other"
+ },
+ {
+  "group": "tech you use daily",
+  "topic": "How Google Maps knows about traffic",
+  "surprise": "Phones on the road help to tell it"
+ },
+ {
+  "group": "tech you use daily",
+  "topic": "What a QR code really holds",
+  "surprise": "Often just a short line of text"
+ },
+ {
+  "group": "tech you use daily",
+  "topic": "What the cloud really is",
+  "surprise": "It is someone else's computer in a real building"
+ },
+ {
+  "group": "tech you use daily",
+  "topic": "Why free apps are free",
+  "surprise": "You may be paying with attention and data"
+ },
+ {
+  "group": "online safety",
+  "topic": "Voice cloning calls",
+  "surprise": "A known voice is no longer proof"
+ },
+ {
+  "group": "online safety",
+  "topic": "There is no digital arrest",
+  "surprise": "Real police do not arrest you on a video call"
+ },
+ {
+  "group": "online safety",
+  "topic": "Long passwords beat tricky ones",
+  "surprise": "Length helps more than symbols"
+ },
+ {
+  "group": "online safety",
+  "topic": "Why an OTP is like a signature",
+  "surprise": "Sharing it is like signing for someone else"
+ },
+ {
+  "group": "reading numbers",
+  "topic": "Two things rising together does not mean one causes the other",
+  "surprise": "Ice cream and sunburn both rise in summer"
+ },
+ {
+  "group": "reading numbers",
+  "topic": "How a chart can lie with true numbers",
+  "surprise": "Look at where the axis starts"
+ },
+ {
+  "group": "reading numbers",
+  "topic": "50% off plus 50% off is not free",
+  "surprise": "It is 75% off"
+ },
+ {
+  "group": "reading numbers",
+  "topic": "9 out of 10 people agree. Which people?",
+  "surprise": "Ask how many were asked, and who"
+ },
+ {
+  "group": "reading numbers",
+  "topic": "What inflation does to money kept at home",
+  "surprise": "The same note buys less"
+ },
+ {
+  "group": "learning better",
+  "topic": "Multitasking is mostly switching",
+  "surprise": "Each switch has a cost"
+ },
+ {
+  "group": "learning better",
+  "topic": "Small gaps beat one long night",
+  "surprise": "Spread-out study lasts longer"
+ },
+ {
+  "group": "learning better",
+  "topic": "Explain it to a friend to find the holes",
+  "surprise": "You find out what you do not know"
+ },
+ {
+  "group": "work and career",
+  "topic": "What a data analyst really does all day",
+  "surprise": "A lot of it is cleaning data and asking questions"
+ },
+ {
+  "group": "work and career",
+  "topic": "Which entry-level tasks AI changes first in India",
+  "surprise": "Tasks change before job titles do"
+ },
+ {
+  "group": "work and career",
+  "topic": "Turn one project into a story for interviews",
+  "surprise": "Problem, what you did, what changed"
+ }
+]

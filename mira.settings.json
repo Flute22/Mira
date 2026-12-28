@@ -145,6 +145,7 @@
   "cloud": {
     "post_hour": 8,
     "format": "carousel",
+    "main_carousel": "kit",
     "real_media": false,
     "max_clips": 2
   }

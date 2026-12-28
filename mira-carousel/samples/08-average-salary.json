@@ -1,0 +1,77 @@
+{
+ "slug": "average-salary",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "Read the numbers",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "\"Average salary\" can ((fool)) you.",
+   "note": "one rich person is enough",
+   "art": "rupee"
+  },
+  {
+   "layout": "picture",
+   "title": "Picture ==five people== in one office.",
+   "body": "Say they earn 20, 25, 30, 35 and 90 thousand rupees a month. The last one is the boss.",
+   "art": "briefcase"
+  },
+  {
+   "layout": "bars",
+   "title": "What does a ==typical== person earn?",
+   "lead": "One office, two answers:",
+   "bars": [
+    [
+     "average",
+     40
+    ],
+    [
+     "middle",
+     30
+    ]
+   ],
+   "note": "example numbers, just to show the idea",
+   "art": "two-people",
+   "unit": "k"
+  },
+  {
+   "layout": "steps",
+   "title": "Why the two are different",
+   "steps": [
+    [
+     "Average",
+     "Add all five salaries, divide by five."
+    ],
+    [
+     "Middle",
+     "Line them up, pick the centre one."
+    ],
+    [
+     "The boss",
+     "One big salary pulls the average up."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "Four out of five earn ((less)) than average.",
+   "body": "So when a college shows you its average package, the usual student may be getting much less than that.",
+   "art": "growth"
+  },
+  {
+   "layout": "note",
+   "title": "When you see an average",
+   "items": [
+    "Ask for the ==median==, the middle one",
+    "Ask for the ==lowest and highest==",
+    "Ask ==how many people== were counted"
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Skip the average. Ask for the ==middle==.",
+   "note": "save this before your next offer",
+   "art": "target"
+  }
+ ]
+}

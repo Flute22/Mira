@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block css %}.lead{display:flex;align-items:flex-end;justify-content:space-between;margin-top:30px}
+.lead p{font-size:52px;line-height:1.2;padding-bottom:26px}.lead b{display:inline-block;width:150px;border-bottom:5px solid var(--ink)}
+.art{width:250px;height:290px}.rows{margin-top:34px;display:grid;grid-template-columns:max-content 1fr;gap:24px 28px;align-items:center;font-size:44px;line-height:1}
+.row{display:contents}
+.track{display:flex;align-items:center;gap:20px}.bar{height:76px;background:var(--ink);border-radius:6px}.row:first-child .bar{background:var(--accent)}
+.track span{font:34px/1 Mono}.hand{font-size:46px;color:var(--muted);margin-top:auto}{% endblock %}
+{% block main %}<h1>{{ s.title|rich }}</h1><div class="lead"><p>{{ s.lead }}{% if not s.lead.endswith(':') %} <b></b>{% endif %}</p><div class="art">{{ s.art|art }}</div></div>
+<div class="rows">{% for w,v in s.bars %}<div class="row"><span>{{ w }}</span><div class="track"><div class="bar" style="width:{{ [v / s.bars[0][1] * 520, 8]|max }}px"></div><span>{{ v }}{{ s.unit|default('%') }}</span></div></div>{% endfor %}</div><p class="hand">{{ s.note }}</p>{% endblock %}

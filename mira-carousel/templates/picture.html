@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block css %}h1{font-size:92px}.art{flex:1;min-height:0;width:640px;margin:40px auto 0}{% endblock %}
+{% block main %}<h1>{{ s.title|rich }}</h1><p class="body">{{ s.body }}</p><div class="art">{{ s.art|art }}</div>{% endblock %}

@@ -1,0 +1,70 @@
+{
+ "slug": "chatbot-vs-agent",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "AI agents",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "A chatbot talks. An agent ((acts)).",
+   "note": "same AI brain, very different job",
+   "art": "robot"
+  },
+  {
+   "layout": "picture",
+   "title": "Think of booking a ==train ticket==.",
+   "body": "A chatbot can tell you how to book. An agent can search trains, compare times and fill in the form for you.",
+   "art": "train"
+  },
+  {
+   "layout": "loop",
+   "title": "An agent works in a loop.",
+   "steps": [
+    "Look at the goal",
+    "Choose the next step",
+    "Use a tool",
+    "Check what happened"
+   ],
+   "center": "until the job is done"
+  },
+  {
+   "layout": "steps",
+   "title": "What it needs to do that",
+   "steps": [
+    [
+     "Brain",
+     "An AI model that picks the next step."
+    ],
+    [
+     "Tools",
+     "Search, files, apps or a browser."
+    ],
+    [
+     "Limits",
+     "Clear rules on what it must not do."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "More power also means more ((risk)).",
+   "body": "A chatbot's mistake is a wrong sentence. An agent's mistake can be a wrong email, a deleted file or a wrong payment.",
+   "art": "warning"
+  },
+  {
+   "layout": "note",
+   "title": "Before you trust an agent",
+   "items": [
+    "Start with one ==small== task",
+    "Give it only the ==access it needs==",
+    "Keep ==payments== behind your OK"
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Let it do the work. ==You== approve.",
+   "note": "save this before you try one",
+   "art": "person-laptop"
+  }
+ ]
+}

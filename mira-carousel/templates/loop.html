@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block css %}.loop{position:relative;width:880px;height:800px;margin:auto 0 0}
+.loop>svg{position:absolute;inset:0 0 auto;height:760px}.st{position:absolute;width:260px;background:var(--bg);text-align:center;font-size:40px;line-height:1.25;padding:16px 6px 0}
+.st i{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 12px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 32px/1 Inter}
+.st:nth-of-type(3) i{background:var(--accent);color:#141414}
+.mid{position:absolute;left:300px;top:320px;width:280px;text-align:center;font-size:50px}{% endblock %}
+{% block main %}<h1>{{ s.title|rich }}</h1><div class="loop">
+<svg viewBox="0 0 880 760" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"><circle cx="440" cy="380" r="285"/>
+{% for r in [58,146,238,326] %}<path stroke-width="5" transform="rotate({{ r }} 440 380)" d="M420 81L442 95L420 109"/>{% endfor %}</svg>
+{% for t in s.steps %}<div class="st" style="{{ ['left:310px;top:0','left:595px;top:290px','left:310px;top:590px','left:25px;top:290px'][loop.index0] }}"><i>{{ loop.index }}</i>{{ t }}</div>{% endfor %}
+<p class="hand mid">{{ s.center }}</p></div>{% endblock %}

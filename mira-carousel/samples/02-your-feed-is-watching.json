@@ -1,0 +1,71 @@
+{
+ "slug": "your-feed-is-watching",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "Your feed",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "Your feed is ((watching)) how you watch.",
+   "note": "every reel you finish tells it something",
+   "art": "phone"
+  },
+  {
+   "layout": "picture",
+   "title": "It keeps making a ==guess== about you.",
+   "body": "Instagram says it ranks reels by guessing what you will do next. It uses what you did before.",
+   "art": "target"
+  },
+  {
+   "layout": "steps",
+   "title": "Three guesses behind every reel",
+   "steps": [
+    [
+     "Watch",
+     "Will you watch it till the end?"
+    ],
+    [
+     "Like",
+     "Will you tap the heart?"
+    ],
+    [
+     "Share",
+     "Will you send it to someone?"
+    ]
+   ]
+  },
+  {
+   "layout": "loop",
+   "title": "Then the loop keeps running.",
+   "steps": [
+    "It guesses your taste",
+    "It shows you a reel",
+    "You watch, like or skip",
+    "It learns from that"
+   ],
+   "center": "every time you scroll"
+  },
+  {
+   "layout": "picture",
+   "title": "So your thumb is your ((vote)).",
+   "body": "Watch something you dislike till the end, and it can still look like interest. The app sees what you do. It cannot see why.",
+   "art": "eye"
+  },
+  {
+   "layout": "note",
+   "title": "Train it on purpose",
+   "items": [
+    "Tap ==Not Interested== on junk",
+    "==Like and save== what helps you",
+    "Skip fast. Do not hate-watch",
+    "==Snooze== suggested posts for 30 days"
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Teach it well. It ==shows you better==.",
+   "note": "save this before your next scroll",
+   "art": "plant"
+  }
+ ]
+}

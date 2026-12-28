@@ -1,0 +1,4 @@
+{
+  "paper": {"bg": "#F2EFE6", "ink": "#141414", "muted": "#6A655A", "accent": "#F5C518", "card": "#FBF9F3", "line": "#D8D2C2"},
+  "night": {"bg": "#0B0B0B", "ink": "#F5F5F5", "muted": "#A3A3A3", "accent": "#C99A00", "card": "#161616", "line": "#303030"}
+}

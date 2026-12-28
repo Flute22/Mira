@@ -1,0 +1,64 @@
+{
+ "slug": "upi-pin-rule",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "UPI safety",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "Getting money never needs your ((UPI PIN)).",
+   "note": "scammers hope you forget this",
+   "art": "lock"
+  },
+  {
+   "layout": "picture",
+   "title": "The PIN has only ==one job==.",
+   "body": "NPCI, the body that runs UPI, says it plainly. Enter your PIN only when money should leave your account.",
+   "art": "rupee"
+  },
+  {
+   "layout": "steps",
+   "title": "How the trick usually goes",
+   "steps": [
+    [
+     "Call",
+     "Someone says a refund is waiting for you."
+    ],
+    [
+     "Code",
+     "They send a QR code or a request."
+    ],
+    [
+     "PIN",
+     "You enter it, hoping to get money."
+    ],
+    [
+     "Gone",
+     "The money leaves your account."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "The same rule is true for ((QR codes)).",
+   "body": "You scan a code to pay someone. You do not scan a code to get paid. If they insist, it is a trick.",
+   "art": "qr-code"
+  },
+  {
+   "layout": "note",
+   "title": "Before the PIN, ask",
+   "items": [
+    "Am I ==paying== someone right now?",
+    "Is the ==name== on the screen right?",
+    "Is someone ==rushing== me? Then stop",
+    "Already cheated? Call ==1930== at once"
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "PIN means money ==going out==.",
+   "note": "send this to your parents",
+   "art": "two-people"
+  }
+ ]
+}

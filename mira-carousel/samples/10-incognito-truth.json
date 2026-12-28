@@ -1,0 +1,59 @@
+{
+ "slug": "incognito-truth",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "Online privacy",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "Incognito does not make you ((invisible)).",
+   "note": "Google says so itself",
+   "art": "eye"
+  },
+  {
+   "layout": "picture",
+   "title": "It hides you from people ==near you==.",
+   "body": "Someone else using your laptop will not see your history. Chrome forgets the session once you close all Incognito windows.",
+   "art": "laptop"
+  },
+  {
+   "layout": "steps",
+   "title": "Who may still see you",
+   "steps": [
+    [
+     "Websites",
+     "The sites you visit, Google's included."
+    ],
+    [
+     "Office",
+     "Your employer or college, on their network."
+    ],
+    [
+     "Internet",
+     "The company that gives you internet."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "You only cleaned your ==own diary==.",
+   "body": "You tore out the page. But the shop you visited and the driver who took you there still saw you.",
+   "art": "books"
+  },
+  {
+   "layout": "note",
+   "title": "Use it for the right job",
+   "items": [
+    "Logging in on a ==shared computer==",
+    "Keeping a ==gift== secret at home",
+    "Not for hiding at ==work or college=="
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Private at ==home==. Not on the ==internet==.",
+   "note": "send this to one friend",
+   "art": "globe"
+  }
+ ]
+}

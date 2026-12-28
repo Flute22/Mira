@@ -1,0 +1,59 @@
+{
+ "slug": "ai-learns-bad-habits",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "AI bias",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "AI can pick up our ((bad habits)).",
+   "note": "even when nobody teaches it to",
+   "art": "robot"
+  },
+  {
+   "layout": "picture",
+   "title": "Amazon once built an AI for ==hiring==.",
+   "body": "Reuters reported the story in 2018. The tool gave each resume a score from one to five stars. Then the team saw a problem.",
+   "art": "briefcase"
+  },
+  {
+   "layout": "steps",
+   "title": "What went *wrong*",
+   "steps": [
+    [
+     "Data",
+     "It studied ten years of old resumes."
+    ],
+    [
+     "Pattern",
+     "Most of those resumes came from men."
+    ],
+    [
+     "Result",
+     "It marked down resumes with the word \"women's\"."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "It learned the past too ((well)).",
+   "body": "Nobody told it to prefer men. It found the pattern in old data. Amazon dropped it, and said recruiters never used it to judge people.",
+   "art": "mirror"
+  },
+  {
+   "layout": "note",
+   "title": "Ask this about any AI",
+   "items": [
+    "What ==data== did it learn from?",
+    "Who is ==missing== from that data?",
+    "Does a ==person== check the result?"
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Old data can carry ==old mistakes==.",
+   "note": "save this for your next AI debate",
+   "art": "magnifier"
+  }
+ ]
+}

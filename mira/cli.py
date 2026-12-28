@@ -155,6 +155,8 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--extra", action="store_true",
                    help="One more, new post today after today's own one (by hand only; at most one extra a day)")
     c.add_argument("--output", type=Path, help="With plan: add post=true/false to this file (GITHUB_OUTPUT)")
+    c.add_argument("--kit", action="store_true",
+                   help="With dry-run main: use the kit in mira-carousel/ even while it is switched off for the daily post")
     c.add_argument("--day", help="With dry-run: which day, like 2026-12-25 (tomorrow if left out)")
     sub.add_parser("backup", help="Copy the database to data/backups (keeps 30)")
     sub.add_parser("restore-check", help="Test that the latest backup restores")
@@ -267,6 +269,10 @@ def run(args: argparse.Namespace, orch: Orchestrator) -> None:
                 import datetime as dt
                 root = Path(__file__).resolve().parent.parent
                 day = dt.date.fromisoformat(args.day) if args.day else cloud.now_ist().date() + dt.timedelta(days=1)
+                if args.kit:
+                    if args.auto != "main":
+                        raise ValueError("The kit is only for the main account.")
+                    orch.profile["cloud"] = {**(orch.profile.get("cloud") or {}), "main_carousel": "kit"}
                 said = cloud.dry_run(orch, args.auto, day, root / "output" / "dry-run", root / "cloud")
             print(redact(said, orch.env))
         except Exception as exc:  # noqa: BLE001 - the message is cleaned before anything is printed

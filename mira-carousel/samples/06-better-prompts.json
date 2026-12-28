@@ -1,0 +1,64 @@
+{
+ "slug": "better-prompts",
+ "theme": "paper",
+ "name": "Khushal Sinhmar",
+ "topic": "Better prompts",
+ "slides": [
+  {
+   "layout": "hook",
+   "title": "Short prompt? You get an ((average)) reply.",
+   "note": "the AI has to fill the gaps",
+   "art": "chat"
+  },
+  {
+   "layout": "picture",
+   "title": "Try telling a tailor, \"Make a ==shirt==.\"",
+   "body": "No size, no cloth, no colour. You will get something, but probably not what you wanted. AI has the same problem.",
+   "art": "shirt"
+  },
+  {
+   "layout": "steps",
+   "title": "Give it these four things",
+   "steps": [
+    [
+     "Goal",
+     "What you want, in one line."
+    ],
+    [
+     "Reader",
+     "Who it is for, and why."
+    ],
+    [
+     "Sample",
+     "One example that you like."
+    ],
+    [
+     "Shape",
+     "Length, format and tone."
+    ]
+   ]
+  },
+  {
+   "layout": "picture",
+   "title": "Here is the ==difference==.",
+   "body": "Weak: \"Write a leave mail.\" Clear: \"Write a polite 4-line mail to my manager. I need Friday off for a wedding.\"",
+   "art": "laptop"
+  },
+  {
+   "layout": "note",
+   "title": "Fill this before you ask",
+   "items": [
+    "I want: ==the result==",
+    "It is for: ==the reader==",
+    "Make it like: ==a sample==",
+    "Keep it: ==length and tone=="
+   ]
+  },
+  {
+   "layout": "hook",
+   "title": "Better ==details== in. Better ==answers== out.",
+   "note": "save this for your next prompt",
+   "art": "lightbulb"
+  }
+ ]
+}

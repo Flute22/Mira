@@ -38,6 +38,7 @@ jobs:
         include:
           - auto: main
             state: cloud/cloud.json
+            also: cloud/ideas-for-soulnity.json mira-carousel/illustrations    # new drawings are kept too
           - auto: soulnity
             state: cloud/soulnity.json
     concurrency:
@@ -102,6 +103,10 @@ jobs:
           npm ci --no-audit --no-fund
           npx remotion browser ensure
 
+      - name: Install the carousel kit's browser      # main account only; Soulnity never uses the kit
+        if: steps.plan.outputs.post == 'true' && matrix.auto == 'main'
+        run: python -m playwright install --with-deps chromium
+
       - name: Make today's post
         id: make
         if: steps.plan.outputs.post == 'true'
@@ -130,7 +135,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-        run: bash .github/scripts/save-cloud.sh "${{ matrix.state }}"
+        run: bash .github/scripts/save-cloud.sh "${{ matrix.state }}" ${{ matrix.also }}
 
       - name: Post it
         id: send
@@ -157,7 +162,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
-        run: bash .github/scripts/save-cloud.sh "${{ matrix.state }}"
+        run: bash .github/scripts/save-cloud.sh "${{ matrix.state }}" ${{ matrix.also }}
 
       - name: Tell you if something needs you
         if: always() && steps.plan.outputs.tell == 'true'

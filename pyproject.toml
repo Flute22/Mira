@@ -21,7 +21,7 @@ mira = "mira.cli:main"
 include = ["mira*"]
 
 [tool.setuptools.package-data]
-"mira" = ["*.html"]
+"mira" = ["*.html", "kit_pages.json"]
 "mira.agents" = ["prompts/*.md"]
 "mira.schemas" = ["*.json"]
 "mira.capabilities" = ["*.json"]
