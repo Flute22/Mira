@@ -39,6 +39,18 @@ jobs:
       - name: Install
         run: python -m pip install -r requirements.txt -r soulnity-kit/setup/requirements.txt
 
+      - name: Choose a book if one is needed
+        id: book
+        continue-on-error: true            # without a book, the topic reel still goes out
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python soulnity-kit/_tools/day.py choose | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save the book plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: bash soulnity-kit/setup/save.sh
+
       - name: What is due?
         id: plan
         env:

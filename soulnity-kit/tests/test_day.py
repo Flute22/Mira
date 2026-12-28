@@ -35,6 +35,8 @@ class Model:
             out = {"checks": [{"n": i, "ok": True} for i in range(1, n + 1)]}
         elif "You choose the daily" in prompt:
             out = {"topics": [{"topic": "The poisoned arrow", "wikipedia": "Parable of the Poisoned Arrow", "surprise": "s", "use_today": "u"}]}
+        elif "Name 10 well-known" in prompt:
+            out = {"books": [{"title": t, "author": "Marcus Aurelius"} for t in ("Meditations", "Deep Work: Rules", "Walden")]}
         elif "Plan 10 days" in prompt:
             out = {"ideas": [{"idea": f"Idea {'abcdefghijkl'[i]}", "reel": "a story", "carousel": "a lesson"} for i in range(11)]}
         elif "Write 8 to 12 facts" in prompt:
@@ -60,6 +62,8 @@ def world(tmp_path, monkeypatch):
         shutil.copytree(KIT / f, kit / f, ignore=shutil.ignore_patterns("*.mp4", "*.jpg", "*.png"))
     for b in (kit / "books").glob("*/"):
         shutil.rmtree(b)
+    for f in ("wanted.json", "choosing.json"):
+        (kit / "books" / f).unlink(missing_ok=True)
     monkeypatch.setattr(d, "KIT", kit)
     monkeypatch.setattr(status, "ROOT", kit)
     monkeypatch.setattr(status, "today", lambda: dt.date(2027, 1, 3))
@@ -178,6 +182,55 @@ def test_next_book_takes_over(world):
     assert d.running()["title"] == "Meditations"
     d.next_book(dt.date(2027, 1, 15))
     assert d.running()["title"] == "Walden" and d.running()["start"] == "2027-01-15"
+
+
+def test_mira_picks_a_book_that_was_never_posted(world):
+    said, bad = d.choose(world, at(9))
+    assert "Mira chose" in said and not bad
+    now = d.running()
+    assert now["title"] == "Walden" and now["start"] == "2027-01-05"        # Meditations and the others named first were posted
+    assert not d.needs_book(DAY) and d.needs_book(dt.date(2027, 1, 14))
+    assert "No new book" in d.choose(world, at(9))[0]
+
+
+def test_a_book_with_its_own_pages(world):
+    world.fetch = lambda url: "" if "Almanack" in url else PAGE + url
+    with pytest.raises(d.Stop):
+        d.book(world, "Almanack by Eric J", DAY)
+    with pytest.raises(d.Stop):                     # one website is not enough
+        d.book(world, "Almanack by Eric J", DAY, ["https://a.com/1", "https://a.com/2"])
+    d.book(world, "Almanack by Eric J", dt.date(2027, 1, 4), ["https://a.com/1", "https://b.com/2"], ["https://a.com/1"])
+    now = d.running()
+    assert now["pages"] == "https://a.com/1 https://b.com/2" and now["review"] == "https://a.com/1"
+    said, bad = d.make(world, DAY, at(20))
+    assert not bad, said
+    assert "https://b.com/2" in (d.day_dir(DAY) / "facts.md").read_text(encoding="utf-8")
+
+
+def test_a_named_book_comes_first_and_is_never_swapped(world, monkeypatch):
+    row = {"title": "Almanack", "author": "Eric J", "pages": ["https://a.com/1", "https://b.com/2"], "review": ["https://a.com/1"]}
+    (d.KIT / "books" / "wanted.json").write_text(json.dumps([row]), encoding="utf-8")
+    world.fetch = lambda url: ""
+    with pytest.raises(d.Stop):
+        d.choose(world, at(8))
+    assert not d.running()
+    world.fetch = lambda url: PAGE
+    d.choose(world, at(9))
+    assert d.running()["title"] == "Almanack" and d.running()["start"] == "2027-01-05" and not d.wanted()
+
+
+def test_a_late_pick_starts_tomorrow(world):
+    d.choose(world, at(15))
+    assert d.running()["start"] == "2027-01-06"
+
+
+def test_looking_for_a_book_stops_after_two_tries(world, monkeypatch):
+    monkeypatch.setattr(d, "book", lambda *a: (_ for _ in ()).throw(d.Stop("no page")))
+    for _ in range(2):
+        with pytest.raises(d.Stop):
+            d.choose(world, at(9))
+    asked = len(world.model.asked)
+    assert "twice" in d.choose(world, at(9))[0] and len(world.model.asked) == asked and d.tried(DAY) == 2
 
 
 def test_pictures_are_moved_back_on_the_page():

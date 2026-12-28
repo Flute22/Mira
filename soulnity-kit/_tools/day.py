@@ -1,6 +1,7 @@
 """Soulnity's day, inside Mira: write, check, paint and post. Run it from the Mira folder.
 
     python soulnity-kit/_tools/day.py book "Meditations by Marcus Aurelius"    plan a 10-day run
+    python soulnity-kit/_tools/day.py choose                                   Mira picks the next book, if one is needed
     python soulnity-kit/_tools/day.py plan                                     what is due now?
     python soulnity-kit/_tools/day.py make [--all]                             write the day, paint what is due (--all: everything)
     python soulnity-kit/_tools/day.py send [--yes]                             post what was made and is due
@@ -19,6 +20,7 @@ sys.path[:0] = [str(TOOLS), str(MIRA)]
 import scene                                                        # noqa: E402
 import status                                                       # noqa: E402
 from check import check, read_facts                                 # noqa: E402
+from mira.budget import BudgetExceeded                             # noqa: E402
 from mira import carousel, cloud, lessons                           # noqa: E402
 from mira.agents import agent6_seo_publishing as a6                 # noqa: E402
 from mira.http import get_json                                      # noqa: E402
@@ -28,6 +30,7 @@ from mira.safety import DATA_RULE, fence, redact, without_secrets   # noqa: E402
 
 TRIES, GAP = 2, dt.timedelta(minutes=45)       # the same as Mira's daily post
 ACCOUNT = "IG_USER_ID_2"
+BOOKS_A_TRY = 3                                 # books read in one search, so a bad day never eats the free AI calls
 SLOTS = {"book review post": "book-review-post", "book reel": "book-reel", "book carousel": "book-carousel", "topic reel": "topic-reel"}
 BAD_HOSTS = re.compile(r"(wikipedia|wikimedia|wikidata|archive|google|youtube|amazon|goodreads|facebook|twitter|x|doi|jstor|worldcat|isni|viaf|loc|imdb)\.(org|com|gov)$")
 GOOD_HOSTS = re.compile(r"(plato\.stanford\.edu|iep\.utm\.edu|britannica\.com|worldhistory\.org|gutenberg\.org|classics\.mit\.edu|accesstoinsight\.org"
@@ -48,11 +51,12 @@ Never pick anything close to these earlier posts: {done}
 Choose the 3 best topics, best first, by the scores above. Each needs an English Wikipedia page of its own. Answer with JSON only:
 {{"topics": [{{"topic": "2 to 6 words", "wikipedia": "exact page title", "surprise": "one sentence", "use_today": "one sentence"}}]}}""")
 
-IDEAS = Prompt("soulnity.book_ideas", "1", "plan ten days on a book", """Plan 10 days of Instagram posts about the book '{title}' by {author}.
+IDEAS = Prompt("soulnity.book_ideas", "2", "plan ten days on a book", """Plan 10 days of Instagram posts about the book '{title}' by {author}.
 """ + DATA_RULE + """
 {guide}
 
-Use only ideas that the source below supports. All 10 are different. Day 1 is the most surprising, day 10 is what to remember.
+Name 14 ideas, all different, in the order to post them: the first 10 that pass a fact check are used. Use only ideas that the source below
+says outright, in its own strength. The first is the most surprising one.
 {source}
 Answer with JSON only: {{"ideas": [{{"idea": "one plain sentence", "reel": "the story or example to tell", "carousel": "what to teach and how to use it"}}]}}""")
 
@@ -168,6 +172,32 @@ def sources(o, first_url, must, links=outside_links, most=4):
     if len(out) < 2:
         raise Stop("only one website could be read, and every fact needs two")
     return out
+
+
+def own_pages(o, urls, about="", each=14000):
+    """[(url, text)], one per website, from the pages listed in book.md: for a book without a Wikipedia page of its own.
+    With `about`, only the passages closest to that idea; without it, the opening of every page."""
+    read, by_host = o.fetch or lessons.read_page, {}
+    for url in urls:
+        text = read(url)
+        if len(text) > 800:
+            by_host.setdefault(host(url), []).append((url, text))
+    if len(by_host) < 2:
+        raise Stop("fewer than two of this book's websites could be read, and every fact needs two")
+    if not about:
+        return [(rows[0][0], "\n\n".join(t[:3000] for _, t in rows)) for rows in by_host.values()]
+    wanted = {w[:6].lower() for w in re.findall(r"[A-Za-z]{5,}", about)}
+    out = []
+    for rows in by_host.values():
+        parts = [(url, t[i:i + 3500]) for url, t in rows for i in range(0, len(t), 3300)]
+        parts.sort(key=lambda p: -sum(min(3, p[1].lower().count(w)) for w in wanted))
+        out.append((parts[0][0], "\n\n".join(t for _, t in parts)[:each]))
+    return out
+
+
+def book_pages(o, b, about):
+    urls = (b.get("pages") or "").split()
+    return own_pages(o, urls, about) if urls else sources(o, b["page"], [b["author"].split()[-1]])
 
 
 def packed(pages, each=14000):
@@ -292,8 +322,7 @@ def words(o, day, todo):
             idea = [c.strip() for c in row.strip("|").split("|")]
             mine = [x for x in have if int(re.match(r"- F(\d+)", x)[1]) < 51]
             if not mine:
-                surname = book["author"].split()[-1]
-                mine = facts(o, f"the book '{book['title']}' by {book['author']}, and this idea in it: {idea[1]}", sources(o, book["page"], [surname]))
+                mine = facts(o, f"the book '{book['title']}' by {book['author']}, and this idea in it: {idea[1]}", book_pages(o, book, " ".join(idea[1:4])))
                 keep(mine)
             for k in book_need:
                 angle = idea[2] if k == "book-reel" else idea[3]
@@ -321,6 +350,9 @@ def review(o, day, painter=None):
     own = folder / ".review"
     mini = copy.copy(o)
     mini.settings = dataclasses.replace(o.settings, data_dir=own)
+    if book.get("pages"):       # the review reads the book's own pages in place of Wikipedia
+        about = "\n\n".join((o.fetch or lessons.read_page)(u)[:6000] for u in book["review"].split())
+        mini.fetch = lambda url: about
     idea = carousel.add_idea(own, f"{book['title']} by {book['author']}", "soulnity")
     carousel.make(mini, idea["id"], "auto", what_to_make="review", space="soulnity", post_now=False, **({"painter": painter} if painter else {}))
     made = carousel.load(own, "soulnity")["posts"][-1]
@@ -472,20 +504,24 @@ def send(o, day, yes=False, post=publish):
     return " ".join(said) + (" Didn't go out: " + " | ".join(failed) if failed else "") or "Nothing was waiting.", bool(failed)
 
 
-def book(o, text, start=None):
-    """A new book: read about it, plan 10 days, and put it in line."""
+def book(o, text, start=None, urls=(), review_urls=()):
+    """A new book: read about it, plan 10 days, and put it in line. `urls`: pages to read when it has no Wikipedia page,
+    from at least two websites; `review_urls`: the ones about the book itself, for the review post."""
     m = re.fullmatch(r"\s*(.{2,140}?)\s+by\s+(.{2,80}?)\s*", text, re.I)
     if not m:
         raise Stop('Write it as "Title by Author".')
     title, author = m[1], m[2]
-    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:50]
+    slug = slug_of(title)
     path = KIT / "books" / slug / "book.md"
     if path.is_file():
         raise Stop(f"{title} already has a plan in books/{slug}.")
-    _, page = carousel.book_source(o, title, author)
-    if not page:
-        raise Stop(f"There is no trusted page about {title}, so its facts can't be checked.")
-    pages = sources(o, page, [author.split()[-1]])
+    if urls:
+        page, pages = urls[0], own_pages(o, urls)
+    else:
+        _, page = carousel.book_source(o, title, author)
+        if not page:
+            raise Stop(f"There is no trusted page about {title}, so its facts can't be checked. Name pages to read with --pages.")
+        pages = sources(o, page, [author.split()[-1]])
 
     def read(raw):
         got = [{k: lessons.plain(i.get(k)).replace("|", "/") for k in ("idea", "reel", "carousel")} for i in (raw or {}).get("ideas", []) if isinstance(i, dict)]
@@ -493,18 +529,84 @@ def book(o, text, start=None):
         if len(got) < cfg()["run_days"]:
             raise LLMError("Fewer ideas than days came back.")
         return got
-    ideas = o.gateway.run(IDEAS, title=title, author=author, guide=rules("storytelling"), source=packed(pages), validate=read)
-    whole = "\n\n".join(t[:14000] for _, t in pages)
-    ideas = [i for i, ok in zip(ideas, carousel.check(o, whole, [i["idea"] for i in ideas], limit=60000)) if ok]
+    ideas = o.gateway.run(IDEAS, title=title, author=author, guide=rules("storytelling"), source=packed(pages, 40000 if urls else 14000), validate=read)
+    whole = "\n\n".join(t[:40000 if urls else 14000] for _, t in pages)
+    ideas = [i for i, ok in zip(ideas, carousel.check(o, whole, [i["idea"] for i in ideas], limit=200000)) if ok]
     if len(ideas) < cfg()["run_days"]:
         raise Stop(f"only {len(ideas)} ideas could be checked, {cfg()['run_days']} are needed. Run it again, or choose a book with more written about it.")
     state = "next" if running() else "running"
     begin = start or (status.today() + dt.timedelta(days=1))
+    extra = f"pages: {' '.join(urls)}\nreview: {' '.join(review_urls or urls[:3])}\n" if urls else ""
     rows = "\n".join(f"| {n} | {i['idea']} | {i['reel']} | {i['carousel']} |" for n, i in enumerate(ideas[:cfg()["run_days"]], 1))
-    write_file(path, f"---\ntitle: {title}\nauthor: {author}\nstatus: {state}\nstart: {begin if state == 'running' else ''}\npage: {page}\n---\n"
+    write_file(path, f"---\ntitle: {title}\nauthor: {author}\nstatus: {state}\nstart: {begin if state == 'running' else ''}\npage: {page}\n{extra}---\n"
                f"# {title} - {cfg()['run_days']}-day plan\n\nDay 0 is the review post. Sources read: " + ", ".join(u for u, _ in pages) +
                f"\n\n| Day | The idea | Reel | Carousel |\n|---|---|---|---|\n{rows}\n")
     return f"{title} is planned. " + (f"Review post on {begin}, day 1 the day after." if state == "running" else "It starts when the running book is finished.")
+
+
+def tries_file():
+    return KIT / "books" / "choosing.json"
+
+
+def tried(day):
+    """How often Mira looked for a book today."""
+    try:
+        rec = json.loads(tries_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0
+    return rec.get("tries", 0) if rec.get("date") == str(day) else 0
+
+
+def needs_book(day):
+    """No book is running, or the last day but one has come and nothing waits."""
+    if any(b.get("status") == "next" for b in status.books()):
+        return False
+    now = running()
+    return not now or (day - dt.date.fromisoformat(now["start"])).days >= cfg()["run_days"] - 1
+
+
+def slug_of(title):
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:50]
+
+
+def wanted():
+    """The first book Khushal named in books/wanted.json that has no plan yet."""
+    path = KIT / "books" / "wanted.json"
+    rows = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    return next((b for b in rows if not (KIT / "books" / slug_of(b["title"]) / "book.md").is_file()), None)
+
+
+def choose(o, now):
+    """Mira picks the next book herself: never one that was posted or had its run, and only one whose ideas pass the checks."""
+    day = now.date()
+    mine = wanted()
+    if not (cfg().get("auto_book") or mine) or not needs_book(day):
+        return "No new book is needed.", False
+    if tried(day) >= TRIES:
+        return "Mira looked for a book twice today and found none. She tries again tomorrow.", False
+    write_file(tries_file(), json.dumps({"date": str(day), "tries": tried(day) + 1}))
+    h, m = map(int, cfg()["post_times"]["book-review-post"].split(":"))
+    start = day if now < now.replace(hour=h, minute=m, second=0, microsecond=0) else day + dt.timedelta(days=1)
+    if mine:            # his own choice first; when it fails, it is tried again and never swapped for another book
+        return book(o, f"{mine['title']} by {mine['author']}", start, mine.get("pages", []), mine.get("review", [])), False
+    done = [*posted_titles(), *lessons.POSTED_BOOKS, *(b["title"] for b in status.books())]
+    taken = {lessons.plain(t).split(":")[0].strip().lower() for t in done}
+    got = o.gateway.run(lessons.BOOKS, done="; ".join(done[-120:]))
+    named = [(str(b["title"])[:140], str(b["author"])[:80]) for b in (got.get("books") if isinstance(got, dict) else None) or []
+             if isinstance(b, dict) and b.get("title") and b.get("author")]
+    why = []
+    for title, author in dict.fromkeys([*named, *lessons.MORE_BOOKS]):
+        if title.split(":")[0].strip().lower() in taken:
+            continue
+        if len(why) >= BOOKS_A_TRY:
+            break
+        try:
+            return "Mira chose a book. " + book(o, f"{title} by {author}", start), False
+        except BudgetExceeded:
+            raise
+        except (Stop, ClassifiedError, ValueError) as exc:
+            why.append(f"{title}: {exc}")
+    raise Stop("no book passed the checks: " + " | ".join(why))
 
 
 def next_book(day):
@@ -521,9 +623,11 @@ def next_book(day):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["book", "plan", "make", "note", "send"])
+    ap.add_argument("step", choices=["book", "choose", "plan", "make", "note", "send"])
     ap.add_argument("text", nargs="?", default="")
     ap.add_argument("--start", type=dt.date.fromisoformat, help="book: the date of its review post")
+    ap.add_argument("--pages", nargs="+", default=[], help="book: pages to read, when it has no Wikipedia page")
+    ap.add_argument("--review-pages", nargs="+", default=[], help="book: which pages tell about the book itself")
     ap.add_argument("--all", action="store_true", help="make: paint the whole day now")
     ap.add_argument("--yes", action="store_true", help="send: you looked at the files")
     ap.add_argument("--output", type=Path, help="plan: file for GitHub Actions")
@@ -535,16 +639,20 @@ def main():
     day = now.date()
     try:
         if a.step == "book":
-            said = book(o, a.text, a.start)
+            said = book(o, a.text, a.start, a.pages, a.review_pages)
+        elif a.step == "choose":
+            next_book(day)
+            said, bad = choose(o, now)
         elif a.step == "plan":
             next_book(day)
             say, _ = status.plan(day)
+            ask = needs_book(day) and (not cfg().get("auto_book") or tried(day) >= TRIES)
             ready = due(day, now, load_day(day))
             said = "\n".join(say) + f"\nDue now: {', '.join(ready) or 'nothing'}"
             if a.output:
                 with a.output.open("a", encoding="utf-8") as f:
                     f.write(f"post={'true' if ready else 'false'}\nreview={'true' if 'book-review-post' in ready else 'false'}\n"
-                            f"ask={'true' if any(s.startswith('ASK') for s in say) else 'false'}\n")
+                            f"ask={'true' if ask else 'false'}\n")
         elif a.step == "make":
             next_book(day)
             said, bad = make(o, day, now, a.all)

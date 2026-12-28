@@ -12,6 +12,7 @@
   "voice": "af_heart",
   "voice_speed": 0.9,
   "auto_post": true,
+  "auto_book": true,
   "post_times": {
     "book-reel": "08:00",
     "book-carousel": "13:00",

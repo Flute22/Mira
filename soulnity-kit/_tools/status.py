@@ -45,12 +45,13 @@ def plan(day):
         else:
             say.append(f"{now['title']}: day {n} of {c['run_days']}")
             todo += ["book reel", "book carousel"]
+    wanted = "Mira picks {} (day.py choose)" if c.get("auto_book") else "ASK KHUSHAL: which book {}?"
     if now and n >= c["run_days"] - 1 and not nxt:
-        say.append("ASK KHUSHAL: which book is next?")
+        say.append(wanted.format("the next book" if c.get("auto_book") else "is next"))
     if now and n > c["run_days"]:
         say.append(f"{now['title']} is finished: set its status to done" + (f", and {nxt['title']} to running with start: {day}" if nxt else ""))
     if not now:
-        say.append(f"no book is running: start {nxt['title']} (status running, start: {day})" if nxt else "ASK KHUSHAL: which book do we start with?")
+        say.append(f"no book is running: start {nxt['title']} (status running, start: {day})" if nxt else wanted.format("a book" if c.get("auto_book") else "do we start with"))
     todo.append("topic reel")
     return say, todo
 
