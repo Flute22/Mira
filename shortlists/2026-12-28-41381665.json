@@ -1,0 +1,469 @@
+{
+  "shortlist_id": "41381665-bbe6-4e01-984f-391894452528",
+  "correlation_id": "d340ab35-5be9-4705-8269-ebf274443fc1",
+  "created_at": "2026-12-28T10:15:54Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "e3b5b56e-fddc-4dfe-83ff-6da151aa0eb0",
+      "rank": 1,
+      "title_en": "Can AI Hear Your Brain Aging?",
+      "title_hi": null,
+      "topic_summary": "Researchers are exploring how AI can analyze speech patterns to detect early signs of cognitive decline and brain aging.",
+      "why_now": "As populations age, non-invasive, accessible screening tools are becoming a critical frontier in preventative health.",
+      "audience_value": "It challenges the viewer to consider how their daily communication habits could become a diagnostic tool for their future health.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 4h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Your voice is a data footprint; AI might soon be able to read your cognitive health just by listening to you speak.",
+      "storytelling_potential": "This offers a compelling narrative about the intersection of linguistics, neurology, and machine learning.",
+      "educational_value": "Viewers learn about the concept of digital biomarkers and how AI identifies patterns humans cannot perceive.",
+      "evidence_readiness": "The concept is grounded in emerging medical research regarding speech analysis and neurodegeneration.",
+      "format_recommendation": "BOTH",
+      "score_total": 73.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Health and longevity are universal concerns that resonate deeply with a broad audience."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The idea of a 'hidden' diagnostic tool in our voices is inherently fascinating."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most people are unaware that speech patterns can be used as a medical diagnostic tool via AI."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It introduces the concept of digital biomarkers in a very accessible way."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "The research is emerging but the premise is scientifically sound."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Visualizing sound waves and neural networks provides strong aesthetic opportunities."
+        },
+        "timeliness": {
+          "score": 9.4,
+          "weight": 0.05,
+          "reason": "published 2026-12-28T06:05:20Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Privacy concerns regarding voice data",
+        "Accuracy rates compared to traditional medical testing",
+        "Potential for false positives causing unnecessary anxiety",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "0955767f-4b7d-474a-9c31-fe9eff37f4a8",
+          "source_id": "977ff447-19ac-4015-b2eb-fdb287764a83",
+          "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNd1BvdzZSVEFMQ0p5NVJWc0Z6YUxvdVdNczMtYUcxZUp1eVhjcFVwUkxQUzJuOUx4c0I0NW43eVNMVUdyTU96VWp6aEJfMmI1c2lxT1dhSTVGYXU0b2Z0blJuN0VMXzd2Ulo2WXJBTUxuaTJLeTFON2hJbDUtbG5sdmVvVXhXUFVfdEpNUg?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific speech features (cadence, vocabulary, pauses) does AI analyze?",
+        "How accurate is this technology compared to current clinical methods?",
+        "Are there ethical safeguards for how this voice data is stored?"
+      ]
+    },
+    {
+      "topic_id": "b565ce97-8d92-43d1-a156-79be57f58b31",
+      "rank": 2,
+      "title_en": "Is AI Rewiring Our Brains?",
+      "title_hi": null,
+      "topic_summary": "Experts are raising concerns about whether constant reliance on AI tools is negatively impacting human memory and critical thinking skills.",
+      "why_now": "As AI becomes an extension of our cognitive processes, the question of whether we are 'offloading' too much of our brain power is becoming urgent.",
+      "audience_value": "It challenges viewers to think about how they use AI and whether they are losing essential mental skills in the process.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 4h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Are you using AI to get smarter, or are you letting it do the thinking for you until you forget how to do it yourself?",
+      "storytelling_potential": "It taps into the universal fear of losing our edge, making it highly engaging for a broad audience.",
+      "educational_value": "It explores the cognitive science behind learning and the potential 'atrophy' of skills in the AI era.",
+      "evidence_readiness": "The concerns are based on emerging research and expert commentary in the healthcare and tech fields.",
+      "format_recommendation": "BOTH",
+      "score_total": 72.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "This is a deeply personal question that hits on the viewer's own intelligence and habits."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "It is a provocative, 'stop-scrolling' question that demands an answer."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While the 'AI is bad for you' trope exists, the specific focus on memory and critical thinking is a fresh angle."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It encourages viewers to be more intentional about their AI usage."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "The research is still emerging, so it relies on expert opinion."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Great potential for brain-related visuals and experiments."
+        },
+        "timeliness": {
+          "score": 9.4,
+          "weight": 0.05,
+          "reason": "published 2026-12-28T06:12:23Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The long-term cognitive effects of AI usage are not yet scientifically established.",
+        "It is difficult to separate AI impact from general digital distraction.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "688362d4-8f0b-4720-8a88-2ee470d49931",
+          "source_id": "5ee94fcf-3852-47c9-8b56-4a6c7c823ddf",
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQdmlNR1l5Nm1RbmVTSm9Iay1IaGdNYUpMOVozczlQZTVGRlpkTlhIVGk3VDNkV3dpTHF3X3lkeTI4WHBzcC1weWFwSVlrWV9hUm9vS3hkb2RKVmxXeGI3TEk4QjVINy0zTkdZVnJHaUFNYWtNWTVKS1RnTms5LXd2OU1xVkt6RlFNdEdBRktRaGFYLTV1eDF3NA?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What does current research say about 'cognitive offloading' to AI?",
+        "Are there specific mental exercises to counteract the negative effects of AI reliance?",
+        "How does this compare to the concerns raised when calculators or the internet were introduced?"
+      ]
+    },
+    {
+      "topic_id": "d022460c-1c23-4b98-9952-295ca6265d97",
+      "rank": 3,
+      "title_en": "Understanding 'AI Brain Fry'",
+      "title_hi": null,
+      "topic_summary": "A study explores the phenomenon of 'AI Brain Fry,' a state of cognitive fatigue or confusion resulting from over-reliance on AI tools.",
+      "why_now": "As AI becomes a daily companion, understanding how it affects our cognitive health is becoming critical.",
+      "audience_value": "Provides actionable advice on how to use AI without losing one's own critical thinking or mental sharpness.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 3h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "The 'Cognitive Offloading' trap: how using AI to think for us might be making our brains lazier.",
+      "storytelling_potential": "Frame it as a 'digital health' warning that resonates with anyone who feels overwhelmed by tech.",
+      "educational_value": "Explains the psychological impact of AI-assisted workflows.",
+      "evidence_readiness": "Refers to a specific study, though the details need verification.",
+      "format_recommendation": "SHORT",
+      "score_total": 71.1,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Highly relevant to anyone using AI tools daily and feeling the mental strain."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The concept of 'brain fry' is relatable and creates immediate curiosity."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most people are talking about AI capabilities, not the cognitive cost of using them."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "Teaches viewers how to maintain mental hygiene in an AI-heavy world."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Needs verification of the specific study cited."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Can use creative animations representing mental fatigue and digital overload."
+        },
+        "timeliness": {
+          "score": 9.6,
+          "weight": 0.05,
+          "reason": "published 2026-12-28T07:08:28Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The study's methodology might be limited or narrow",
+        "The term 'AI Brain Fry' might be a marketing term rather than a clinical diagnosis",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "57c622d0-e785-4155-8cbb-30a9fff3243f",
+          "source_id": "3c1a383e-20f3-44d7-900d-26a601b02db7",
+          "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9ic2t6YXRXYmRsSVhKRlRlNUNxeW5UNUNmUE9pRUljdWxHdk1FYjNIcjNGMDVZLWY2MDNua2FrZ255d1hNVFJmTg?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What is the source study for 'AI Brain Fry'?",
+        "What are the symptoms of this cognitive fatigue?",
+        "What are the recommended strategies to avoid this?"
+      ]
+    },
+    {
+      "topic_id": "fcd7b348-0eac-42c3-8c49-28a5b13ecd15",
+      "rank": 4,
+      "title_en": "The Ethics of AI-Generated Performances",
+      "title_hi": null,
+      "topic_summary": "The use of AI to recreate a performance by the late Val Kilmer has sparked a debate about the future of cinema and the rights of deceased actors.",
+      "why_now": "As AI-generated content becomes indistinguishable from reality, the legal and ethical boundaries are being tested.",
+      "audience_value": "Challenges viewers to think about the sanctity of human identity and the future of creative work.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 4h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "The 'Digital Ghost' dilemma: when an actor dies, who owns their performance, and is it still 'art' if AI creates it?",
+      "storytelling_potential": "A compelling look at the intersection of legacy, technology, and the future of storytelling.",
+      "educational_value": "Explores the ethical and legal implications of digital immortality.",
+      "evidence_readiness": "The event is a documented case study in AI ethics.",
+      "format_recommendation": "BOTH",
+      "score_total": 68.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "People are fascinated by the intersection of celebrity, death, and technology."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The story has strong emotional resonance and philosophical depth."
+        },
+        "novelty": {
+          "score": 6.0,
+          "weight": 0.15,
+          "reason": "AI in film is a known topic, but the focus on deceased actors adds a unique layer."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Highlights the complex legal and ethical landscape of AI."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "The event is a well-reported case study."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "Uses film clips and AI-generated imagery to illustrate the point."
+        },
+        "timeliness": {
+          "score": 9.5,
+          "weight": 0.05,
+          "reason": "published 2026-12-28T06:37:08Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The legal status of AI-generated likenesses is still evolving",
+        "The emotional weight of the topic might overshadow the technical facts",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "3f71aff7-277c-44a1-b622-3c1f1e26d3fb",
+          "source_id": "4b1cbab7-e5e6-44ca-952b-56f6e3ac46ef",
+          "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxNTWF6Wko5OHExVElYQmlBSXZjbUVHa0hsYldxdEtubC1QNzREX0ZhVnVzZ1E4dWVsWklEYUg5VlZueG9XRHlNZEc2djgtcV8zdWdqd3VLMEltMkszRXFXVnFxeDR3aTk1LTZmWlc4bGFJS0RiRHJTUzJlLUpiWkxNZ0NxS0x3elZuNTNVTTVLUVdZUVNLQmdjby1nOWx3WVloLUowdlNHQmNYdWN6Ni1zMGphNmR5di1BdldjNDExRGcyRE15YzhhdUxZeHo4Zk1YbnRUXzFWakw0QmozSGN5LXFFNA?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What were the specific agreements regarding Val Kilmer's likeness?",
+        "What are the current laws regarding 'digital personas' after death?",
+        "How do other actors feel about this precedent?"
+      ]
+    },
+    {
+      "topic_id": "bdffbe65-8288-4450-9250-6bfbdba9444b",
+      "rank": 5,
+      "title_en": "AI Glasses and Retail Surveillance",
+      "title_hi": null,
+      "topic_summary": "AI-powered glasses are being used to track customer viewing habits in retail environments to assist with product selection.",
+      "why_now": "The integration of AI into physical retail spaces is accelerating, raising questions about privacy and the future of shopping.",
+      "audience_value": "It forces the audience to confront how their physical behavior is being digitized and commodified.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 5h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "The store is watching you: How AI glasses are turning your gaze into a product for retailers.",
+      "storytelling_potential": "This creates a slightly dystopian, 'Black Mirror'-esque narrative about the loss of privacy in public spaces.",
+      "educational_value": "Explains how computer vision and eye-tracking technology are being deployed in real-world settings.",
+      "evidence_readiness": "The technology is currently being tested and deployed in specific retail contexts.",
+      "format_recommendation": "SHORT",
+      "score_total": 68.4,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Privacy and the future of shopping are highly relevant topics."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The 'surveillance' angle is inherently gripping."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While retail tracking is known, the specific use of AI glasses for gaze-tracking is less discussed."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Provides insight into the mechanics of retail AI."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "The technology exists and is being reported on."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Strong potential for POV-style shots and graphics showing data overlays."
+        },
+        "timeliness": {
+          "score": 9.3,
+          "weight": 0.05,
+          "reason": "published 2026-12-28T04:57:50Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Extent of data storage and usage",
+        "Legal implications of tracking customer gaze without explicit consent",
+        "Public backlash potential",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "f37e10dd-5b02-460a-836c-ccd440087e4c",
+          "source_id": "31c2965c-24b4-4d25-935b-bc8756061495",
+          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQZXgxR2JCUG11X3VGT0w5YjdaSTZFZFY1ZGJKZGNxVTZvNjlRRXFrNEN4MVNNZWVHeEZTVjhmLUc4Mjg2eXJ6NlR2MTdTdG1ZRG1tVURVNkkyaEJSRlhrWjhWWXB2QVVmS09oMjdsaC05Q2lZQmVBd1otX1JSQ0d6S2lmcV9rX3czVkM5bHc5OFprYjNkV2RCWDhTV2VnSTg?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "How do these glasses distinguish between a casual glance and genuine interest?",
+        "What are the privacy regulations governing this type of tracking?",
+        "Is this technology being adopted in India?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "The Grief of the AI Update: no page about it could be read",
+    "China's AI Drama Factories: no page about it could be read",
+    "Why Law Schools Are Failing in the AI Era: no page about it could be read",
+    "The competence illusion in the age of AI: does better work make us more competent? - Aposto: lower trend score than the top 30",
+    "Your Brain Can Feel Through a Robotic Third Thumb, No Sensors Needed - Around Prague: lower trend score than the top 30",
+    "Cyient’s AI Ambitions Face Earnings Test After DLM Unit Cuts Guidance: lower trend score than the top 30",
+    "AI Is Testing Zomato’s App. What Happens to India’s Software Testers? - Open Magazine: lower trend score than the top 30",
+    "2027 National Tomorrow Learning Card Expands AI Training and Reduces Regional Burden - Aju Press: lower trend score than the top 30",
+    "Routine roles in IT sector are at risk from AI: Govt - ETHRWorld: lower trend score than the top 30",
+    "AI in UAE schools 2026: How classrooms adopted tech without more screen time - Khaleej Times: lower trend score than the top 30",
+    "Gravity May Push Instead of Pull in a Strange Quantum Setup - Around Prague: lower trend score than the top 30",
+    "Laptop accessories that can improve your productivity: 10 useful additions for a smarter, more comfortable workspace | T: lower trend score than the top 30",
+    "Experts say handwriting revival needed in AI era - China Daily: lower trend score than the top 30",
+    "Why students are deserting this $55,000 university degree - SMH.com.au: the model gave no evaluation",
+    "Dedicated cryptanalysis safeguards for Gemini: the model gave no evaluation",
+    "Axis Bank Becomes Latest Target as AI-Driven Cyberattacks Hit Indian Lenders: the model gave no evaluation",
+    "MeitY’s AI Consultation Paper on personal data, consent, and copyright: the model gave no evaluation",
+    "Indian IT needs greater transparency on what’s shrinking in the AI era: Nasscom chair Srikanth Velamakanni: the model gave no evaluation",
+    "Who is liable for harms caused by AI agents? Here’s what India’s AI consultation paper says: hard flag: COMMON_STORY",
+    "NVIDIA Backs L&T’s Plan to Build Gigawatt-Scale AI Factory in India: hard flag: COMMON_STORY",
+    "Three Markets, Three Playbooks: How US, China, India AI IPOs Fared in 2026: hard flag: COMMON_STORY",
+    "The Profit Report Card, India’s AI Epicentre & More…: hard flag: COMMON_STORY",
+    "Future of work: What makes a career ‘safe’ in 2035? Why skills, not just degree titles, will decide - Education Times: hard flag: COMMON_STORY",
+    "The Future of AI: Personalized Assistance with mEinstein - AiThority: hard flag: ADVERTISING",
+    "mEinstein Outlines Limits of General AI for Everyday Decisions and Describes On-Device Alternative - AiThority: hard flag: ADVERTISING",
+    "Syndell Strengthens AI Development Services as an OpenAI and Claude Partner - AiThority: hard flag: ADVERTISING, COMMON_STORY",
+    "Saudi Arabia issues new ‘AI First’ policy to boost productivity and cut government costs - Fast Company Middle East: hard flag: COMMON_STORY",
+    "Human advice will still matter in AI-driven investment world: Jones George - Business Standard: hard flag: COMMON_STORY",
+    "Nvidia CEO Jensen Huang has argued that AI will help the next generation of college graduates build greater things, rath: hard flag: COMMON_STORY",
+    "a.s.r. Plans 15% Fewer FTEs and €250 Million for AI and Tech - GitHub: hard flag: COMMON_STORY",
+    "Education Panel Unveils 10-Year Blueprint, Omits College Admissions Overhaul - Seoul Economic Daily: hard flag: COMMON_STORY",
+    "Raghav Productivity Enhancers Limited promoters sell 3.24% stake - Multibagg AI: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "gdelt: rate_limited",
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
