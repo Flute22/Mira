@@ -1,0 +1,36 @@
+{
+ "about": "progress one step at a time",
+ "seed": 11,
+ "items": [
+  {
+   "prop": "sun",
+   "x": 800,
+   "y": 560,
+   "size": 0.85
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1130,
+   "size": 1.2
+  },
+  {
+   "prop": "steps",
+   "x": 520,
+   "y": 1120,
+   "size": 2.4
+  },
+  {
+   "prop": "walker",
+   "x": 390,
+   "y": 880,
+   "size": 0.95
+  },
+  {
+   "prop": "cloud",
+   "x": 320,
+   "y": 520,
+   "size": 1
+  }
+ ]
+}

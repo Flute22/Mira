@@ -1,0 +1,36 @@
+{
+ "about": "a slow morning with one page",
+ "seed": 15,
+ "items": [
+  {
+   "prop": "window",
+   "x": 540,
+   "y": 900,
+   "size": 1.9
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1140,
+   "size": 1
+  },
+  {
+   "prop": "closed_book",
+   "x": 380,
+   "y": 1130,
+   "size": 1.1
+  },
+  {
+   "prop": "cup",
+   "x": 620,
+   "y": 1130,
+   "size": 1.5
+  },
+  {
+   "prop": "flower_pot",
+   "x": 830,
+   "y": 1130,
+   "size": 1.1
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "about": "a crown does not make you calm",
+ "seed": 18,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 980,
+   "size": 1.2,
+   "color": "c9b0b0"
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1140,
+   "size": 1
+  },
+  {
+   "prop": "mirror",
+   "x": 720,
+   "y": 1130,
+   "size": 2.2
+  },
+  {
+   "prop": "crown",
+   "x": 350,
+   "y": 1130,
+   "size": 1.8
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "about": "two sides, think before you pick",
+ "seed": 19,
+ "items": [
+  {
+   "prop": "greek_temple",
+   "x": 540,
+   "y": 760,
+   "size": 1.6
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1150,
+   "size": 1.1
+  },
+  {
+   "prop": "balance",
+   "x": 540,
+   "y": 1140,
+   "size": 1.35
+  },
+  {
+   "prop": "robed_man",
+   "x": 250,
+   "y": 1150,
+   "size": 1.5
+  },
+  {
+   "prop": "robed_man",
+   "x": 830,
+   "y": 1150,
+   "size": 1.5,
+   "color": "8fa0a8",
+   "flip": true
+  }
+ ]
+}

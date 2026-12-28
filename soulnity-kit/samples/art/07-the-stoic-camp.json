@@ -1,0 +1,50 @@
+{
+ "about": "writing far from home",
+ "seed": 9,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 960,
+   "size": 1.25,
+   "color": "3f5d8c"
+  },
+  {
+   "prop": "stars",
+   "x": 540,
+   "y": 700,
+   "size": 1.1
+  },
+  {
+   "prop": "mountains",
+   "x": 540,
+   "y": 960,
+   "size": 1.05,
+   "color": "7f93b8"
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1140,
+   "size": 1.2
+  },
+  {
+   "prop": "roman_tent",
+   "x": 420,
+   "y": 1130,
+   "size": 2
+  },
+  {
+   "prop": "inkpot",
+   "x": 800,
+   "y": 1130,
+   "size": 0.95
+  },
+  {
+   "prop": "candle",
+   "x": 690,
+   "y": 1130,
+   "size": 0.9
+  }
+ ]
+}

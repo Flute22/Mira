@@ -1,0 +1,7 @@
+numpy
+opencv-python-headless
+pillow
+kokoro-onnx
+soundfile
+imageio-ffmpeg
+tzdata

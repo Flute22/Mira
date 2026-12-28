@@ -1,0 +1,32 @@
+{
+ "about": "the answer was with you",
+ "seed": 22,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 980,
+   "size": 1.2,
+   "color": "c9b98a"
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1130,
+   "size": 1
+  },
+  {
+   "prop": "closed_book",
+   "x": 380,
+   "y": 1120,
+   "size": 2.2,
+   "color": "3f6f78"
+  },
+  {
+   "prop": "key",
+   "x": 740,
+   "y": 1120,
+   "size": 1.5
+  }
+ ]
+}

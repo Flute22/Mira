@@ -241,17 +241,27 @@ python -m mira import shortlists\<file>.json
 To turn it on, open the repo on GitHub, go to **Settings > Secrets and variables
 > Actions**, and add `GEMINI_API_KEY` (and `YOUTUBE_API_KEY` or `APIFY_TOKEN` if you have them).
 
-## Two daily posts while your laptop is off (Mira in the cloud)
+## Daily posts while your laptop is off (Mira in the cloud)
 
-`.github/workflows/daily-post.yml` makes and posts two things every day at **8:00 AM IST** on GitHub's free runners.
-You don't pick or approve anything.
+Two runs on GitHub's free runners post every day. You don't approve anything.
 
 | | Goes to | What it is |
 |---|---|---|
-| **main** | your main Instagram, your LinkedIn profile and your Facebook Page | one useful tech lesson |
-| **soulnity** | the Soulnity Instagram only | one book summary |
+| **main**, 8 AM, `.github/workflows/daily-post.yml` | your main Instagram, your LinkedIn profile and your Facebook Page | one useful tech lesson |
+| **soulnity**, `.github/workflows/soulnity-daily.yml` | the Soulnity Instagram only | book reel 8 AM, book carousel (or the review on day 0) 1 PM, philosophy or history reel 7 PM |
 
-They are two separate jobs with their own records, so one failing never stops the other.
+**Soulnity is made by the workspace in `soulnity-kit/`** (start at `soulnity-kit/AGENTS.md`). You name a book, and it plans a
+10-day run; without a running book only the 7 PM reel goes out and Mira opens a GitHub issue to ask. To name one, on the
+laptop, then commit and push `soulnity-kit/books/`:
+
+```powershell
+python soulnity-kit/_tools/day.py book "Title by Author"
+```
+
+To stop its posts, set `auto_post` to `false` in `soulnity-kit/_shared/settings.json` and push. The older `soulnity` book
+summary described below is off: `daily-post.yml` no longer starts it. Never run both, or the account gets two sets of posts.
+
+They are two separate runs with their own records, so one failing never stops the other.
 
 **The tech lesson** changes type every day: Monday a concept explained, Tuesday a practical workflow, Wednesday a case
 study, Thursday a podcast summary, Friday business tech, Saturday a big idea from research, Sunday productivity with AI.

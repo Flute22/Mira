@@ -1,0 +1,37 @@
+{
+ "about": "time running out, use it",
+ "seed": 12,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 1000,
+   "size": 1.2,
+   "color": "b9a7a0"
+  },
+  {
+   "prop": "falling_leaves",
+   "x": 540,
+   "y": 900,
+   "size": 1.7
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1130,
+   "size": 1
+  },
+  {
+   "prop": "hourglass",
+   "x": 430,
+   "y": 1120,
+   "size": 2.3
+  },
+  {
+   "prop": "candle",
+   "x": 730,
+   "y": 1120,
+   "size": 1.8
+  }
+ ]
+}

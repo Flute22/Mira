@@ -1,0 +1,42 @@
+{
+ "about": "Buddhist history, stillness",
+ "seed": 25,
+ "items": [
+  {
+   "prop": "sun",
+   "x": 690,
+   "y": 700,
+   "size": 1.2
+  },
+  {
+   "prop": "mountains",
+   "x": 540,
+   "y": 920,
+   "size": 1.05
+  },
+  {
+   "prop": "hills",
+   "x": 540,
+   "y": 1070,
+   "size": 1.1
+  },
+  {
+   "prop": "stupa",
+   "x": 500,
+   "y": 1060,
+   "size": 2
+  },
+  {
+   "prop": "walker",
+   "x": 830,
+   "y": 1130,
+   "size": 1.0
+  },
+  {
+   "prop": "grass",
+   "x": 250,
+   "y": 1110,
+   "size": 1.2
+  }
+ ]
+}

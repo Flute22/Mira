@@ -1,0 +1,49 @@
+{
+ "about": "reading alone at night",
+ "seed": 5,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 960,
+   "size": 1.25,
+   "color": "3f5d8c"
+  },
+  {
+   "prop": "stars",
+   "x": 540,
+   "y": 720,
+   "size": 1.1
+  },
+  {
+   "prop": "moon",
+   "x": 740,
+   "y": 620,
+   "size": 1
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1170,
+   "size": 1
+  },
+  {
+   "prop": "book_stack",
+   "x": 540,
+   "y": 1160,
+   "size": 1.55
+  },
+  {
+   "prop": "person_sitting",
+   "x": 520,
+   "y": 880,
+   "size": 1.15
+  },
+  {
+   "prop": "lantern",
+   "x": 690,
+   "y": 878,
+   "size": 0.95
+  }
+ ]
+}

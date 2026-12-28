@@ -1,0 +1,44 @@
+{
+ "about": "a clean mind in a messy place",
+ "seed": 21,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 960,
+   "size": 1.2,
+   "color": "cfa9b4"
+  },
+  {
+   "prop": "sun",
+   "x": 540,
+   "y": 780,
+   "size": 1.15,
+   "color": "e8b06a"
+  },
+  {
+   "prop": "river",
+   "x": 540,
+   "y": 1160,
+   "size": 1
+  },
+  {
+   "prop": "lotus",
+   "x": 540,
+   "y": 1090,
+   "size": 2
+  },
+  {
+   "prop": "lotus",
+   "x": 250,
+   "y": 1010,
+   "size": 0.75
+  },
+  {
+   "prop": "lotus",
+   "x": 840,
+   "y": 980,
+   "size": 0.65
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "type": "carousel",
+ "about": "book",
+ "slug": "meditations-three-ideas",
+ "topic": "Meditations",
+ "slides": [
+  {
+   "layout": "cover",
+   "title": "A Roman emperor's notes to himself",
+   "sub": "3 ideas you can use today",
+   "art": {
+    "seed": 3,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "3f5d8c"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 700,
+      "size": 1.1
+     },
+     {
+      "prop": "mountains",
+      "x": 540,
+      "y": 960,
+      "size": 1.05,
+      "color": "7f93b8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1140,
+      "size": 1.2
+     },
+     {
+      "prop": "roman_tent",
+      "x": 420,
+      "y": 1130,
+      "size": 2
+     },
+     {
+      "prop": "inkpot",
+      "x": 800,
+      "y": 1130,
+      "size": 0.95
+     },
+     {
+      "prop": "candle",
+      "x": 690,
+      "y": 1130,
+      "size": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "layout": "text",
+   "title": "What is this book?",
+   "body": "Marcus Aurelius ruled Rome from 161 to 180. These are his private notes, written in Greek. He probably never meant them to be published.",
+   "fact": [
+    "F1",
+    "F2"
+   ]
+  },
+  {
+   "layout": "idea",
+   "title": "Expect difficult people",
+   "body": "Each morning he told himself he would meet ungrateful, arrogant and jealous people. If you expect it, it ruins less of your day.",
+   "fact": [
+    "F5",
+    "own"
+   ],
+   "art": {
+    "seed": 5,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 900,
+      "size": 1.1,
+      "color": "b9bdc4"
+     },
+     {
+      "prop": "path",
+      "x": 540,
+      "y": 1195,
+      "size": 1.25
+     },
+     {
+      "prop": "crowd",
+      "x": 540,
+      "y": 900,
+      "size": 1.6
+     },
+     {
+      "prop": "walker",
+      "x": 570,
+      "y": 1090,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "layout": "idea",
+   "title": "Get up for a reason",
+   "body": "When he did not want to leave his bed, he reminded himself that he was getting up to do a human being's work.",
+   "fact": "F4",
+   "art": {
+    "seed": 6,
+    "items": [
+     {
+      "prop": "window",
+      "x": 780,
+      "y": 840,
+      "size": 1.5
+     },
+     {
+      "prop": "sun",
+      "x": 780,
+      "y": 650,
+      "size": 0.55
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "bed",
+      "x": 460,
+      "y": 1120,
+      "size": 2.1
+     },
+     {
+      "prop": "clock",
+      "x": 880,
+      "y": 1130,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "layout": "quote",
+   "quote": "“…learn something new and good, and cease to be whirled around.”",
+   "source": "Meditations, Book 2, translated by George Long",
+   "fact": "F6"
+  },
+  {
+   "layout": "list",
+   "title": "Try it this week",
+   "items": [
+    "Write one line before you sleep",
+    "Name one thing that may annoy you tomorrow",
+    "Learn one good thing before you open your phone"
+   ],
+   "fact": "own"
+  },
+  {
+   "layout": "end",
+   "title": "Write to yourself. An emperor did.",
+   "sub": "Save this for a hard morning",
+   "art": {
+    "seed": 9,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "b9c4b0"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1
+     },
+     {
+      "prop": "paper",
+      "x": 420,
+      "y": 1120,
+      "size": 2.1
+     },
+     {
+      "prop": "inkpot",
+      "x": 750,
+      "y": 1120,
+      "size": 1.7
+     }
+    ]
+   }
+  }
+ ],
+ "caption": "Meditations was never written for us. It is a ruler reminding himself how to behave. Which of these three would help you most this week?",
+ "hashtags": [
+  "#books",
+  "#stoicism",
+  "#meditations",
+  "#booksummary"
+ ]
+}

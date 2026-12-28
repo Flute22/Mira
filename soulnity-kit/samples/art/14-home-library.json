@@ -1,0 +1,37 @@
+{
+ "about": "reading for years",
+ "seed": 16,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 1000,
+   "size": 1.25,
+   "color": "d98f63"
+  },
+  {
+   "prop": "shelf",
+   "x": 540,
+   "y": 1080,
+   "size": 2.0
+  },
+  {
+   "prop": "girl_reading",
+   "x": 800,
+   "y": 1165,
+   "size": 1.1
+  },
+  {
+   "prop": "flower_pot",
+   "x": 260,
+   "y": 1165,
+   "size": 1.0
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1180,
+   "size": 1.1
+  }
+ ]
+}

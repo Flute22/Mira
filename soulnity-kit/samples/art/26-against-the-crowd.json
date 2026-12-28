@@ -1,0 +1,31 @@
+{
+ "about": "think for yourself",
+ "seed": 28,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 900,
+   "size": 1.1,
+   "color": "b9bdc4"
+  },
+  {
+   "prop": "path",
+   "x": 540,
+   "y": 1195,
+   "size": 1.25
+  },
+  {
+   "prop": "crowd",
+   "x": 540,
+   "y": 900,
+   "size": 1.6
+  },
+  {
+   "prop": "walker",
+   "x": 570,
+   "y": 1090,
+   "size": 1.2
+  }
+ ]
+}

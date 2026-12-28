@@ -39,8 +39,6 @@ jobs:
           - auto: main
             state: cloud/cloud.json
             also: cloud/ideas-for-soulnity.json mira-carousel/illustrations    # new drawings are kept too
-          - auto: soulnity
-            state: cloud/soulnity.json
     concurrency:
       group: daily-post-${{ matrix.auto }}   # never two runs of the same post at once
       cancel-in-progress: false

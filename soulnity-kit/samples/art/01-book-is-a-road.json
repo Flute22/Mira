@@ -1,0 +1,72 @@
+{
+ "about": "a book opens into a journey",
+ "seed": 3,
+ "items": [
+  {
+   "prop": "sun",
+   "x": 300,
+   "y": 640,
+   "size": 0.75
+  },
+  {
+   "prop": "mountains",
+   "x": 560,
+   "y": 850,
+   "size": 0.9
+  },
+  {
+   "prop": "hills",
+   "x": 540,
+   "y": 900,
+   "size": 0.88
+  },
+  {
+   "prop": "temple",
+   "x": 730,
+   "y": 800,
+   "size": 0.5
+  },
+  {
+   "prop": "tree",
+   "x": 330,
+   "y": 850,
+   "size": 0.32
+  },
+  {
+   "prop": "tree",
+   "x": 250,
+   "y": 870,
+   "size": 0.24
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1165,
+   "size": 1.1
+  },
+  {
+   "prop": "open_book",
+   "x": 540,
+   "y": 1140,
+   "size": 1.75
+  },
+  {
+   "prop": "path",
+   "x": 540,
+   "y": 1085,
+   "size": 0.72
+  },
+  {
+   "prop": "walker",
+   "x": 600,
+   "y": 985,
+   "size": 0.42
+  },
+  {
+   "prop": "birds",
+   "x": 560,
+   "y": 520,
+   "size": 0.9
+  }
+ ]
+}

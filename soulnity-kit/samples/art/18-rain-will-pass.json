@@ -1,0 +1,51 @@
+{
+ "about": "staying calm in a hard time",
+ "seed": 20,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 980,
+   "size": 1.25,
+   "color": "7f8fa3"
+  },
+  {
+   "prop": "cloud",
+   "x": 400,
+   "y": 480,
+   "size": 1.5,
+   "color": "6f7f92"
+  },
+  {
+   "prop": "cloud",
+   "x": 740,
+   "y": 440,
+   "size": 1.3,
+   "color": "7f8fa3"
+  },
+  {
+   "prop": "rain",
+   "x": 540,
+   "y": 920,
+   "size": 1.7
+  },
+  {
+   "prop": "river",
+   "x": 540,
+   "y": 1190,
+   "size": 0.75
+  },
+  {
+   "prop": "umbrella",
+   "x": 540,
+   "y": 960,
+   "size": 1.5
+  },
+  {
+   "prop": "person_sitting",
+   "x": 540,
+   "y": 1150,
+   "size": 1.25
+  }
+ ]
+}

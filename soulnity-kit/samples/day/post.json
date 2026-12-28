@@ -1,0 +1,55 @@
+{
+ "type": "post",
+ "slug": "go-slow",
+ "topic": "Going slow",
+ "title": "You are allowed to go slow.",
+ "sub": "The river is not late.",
+ "fact": "own",
+ "art": {
+  "seed": 4,
+  "items": [
+   {
+    "prop": "sun",
+    "x": 760,
+    "y": 650,
+    "size": 1
+   },
+   {
+    "prop": "ghat",
+    "x": 350,
+    "y": 800,
+    "size": 0.85
+   },
+   {
+    "prop": "river",
+    "x": 540,
+    "y": 1140,
+    "size": 1
+   },
+   {
+    "prop": "boat",
+    "x": 540,
+    "y": 1090,
+    "size": 1.5
+   },
+   {
+    "prop": "girl_reading",
+    "x": 470,
+    "y": 985,
+    "size": 1.0
+   },
+   {
+    "prop": "birds",
+    "x": 430,
+    "y": 480,
+    "size": 1
+   }
+  ]
+ },
+ "caption": "Not every season of life has to be fast. What are you rushing that could take its own time?",
+ "hashtags": [
+  "#slowliving",
+  "#philosophy",
+  "#soulnity"
+ ]
+}

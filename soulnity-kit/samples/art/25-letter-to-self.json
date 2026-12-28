@@ -1,0 +1,31 @@
+{
+ "about": "write it down",
+ "seed": 27,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 980,
+   "size": 1.2,
+   "color": "b9c4b0"
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1130,
+   "size": 1
+  },
+  {
+   "prop": "paper",
+   "x": 420,
+   "y": 1120,
+   "size": 2.1
+  },
+  {
+   "prop": "inkpot",
+   "x": 750,
+   "y": 1120,
+   "size": 1.7
+  }
+ ]
+}

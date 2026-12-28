@@ -1,0 +1,37 @@
+{
+ "about": "old knowledge still gives light",
+ "seed": 6,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 560,
+   "y": 980,
+   "size": 1.15,
+   "color": "c9b08a"
+  },
+  {
+   "prop": "leaf_branch",
+   "x": 800,
+   "y": 560,
+   "size": 1.1
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1090,
+   "size": 1
+  },
+  {
+   "prop": "scroll",
+   "x": 400,
+   "y": 1080,
+   "size": 1.4
+  },
+  {
+   "prop": "diya",
+   "x": 770,
+   "y": 1080,
+   "size": 1.5
+  }
+ ]
+}

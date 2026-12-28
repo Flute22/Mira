@@ -1,0 +1,6 @@
+days/**/*.mp4
+days/**/*.jpg
+days/**/.review/
+_tools/voice-model/
+__pycache__/
+*.tmp

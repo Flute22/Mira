@@ -1,0 +1,21 @@
+{
+  "handle": "@_soulnity",
+  "account": "Soulnity",
+  "timezone": "Asia/Kolkata",
+  "run_days": 10,
+  "theme_order": [
+    "cream",
+    "sage",
+    "night"
+  ],
+  "theme_first_month": "2026-12",
+  "voice": "af_heart",
+  "voice_speed": 0.9,
+  "auto_post": true,
+  "post_times": {
+    "book-reel": "08:00",
+    "book-carousel": "13:00",
+    "book-review-post": "13:00",
+    "topic-reel": "19:00"
+  }
+}

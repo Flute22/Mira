@@ -1,0 +1,42 @@
+{
+ "about": "old calm and new noise",
+ "seed": 17,
+ "items": [
+  {
+   "prop": "temple",
+   "x": 250,
+   "y": 960,
+   "size": 1.5
+  },
+  {
+   "prop": "city",
+   "x": 780,
+   "y": 960,
+   "size": 0.9
+  },
+  {
+   "prop": "river",
+   "x": 540,
+   "y": 1160,
+   "size": 0.9
+  },
+  {
+   "prop": "bridge",
+   "x": 540,
+   "y": 1040,
+   "size": 1.75
+  },
+  {
+   "prop": "walker",
+   "x": 540,
+   "y": 820,
+   "size": 0.85
+  },
+  {
+   "prop": "sun",
+   "x": 540,
+   "y": 520,
+   "size": 0.8
+  }
+ ]
+}

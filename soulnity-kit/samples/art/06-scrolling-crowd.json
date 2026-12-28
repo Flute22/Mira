@@ -1,0 +1,37 @@
+{
+ "about": "everyone busy, one person tired",
+ "seed": 8,
+ "items": [
+  {
+   "prop": "wash",
+   "x": 540,
+   "y": 960,
+   "size": 1.25,
+   "color": "a7aeb8"
+  },
+  {
+   "prop": "city",
+   "x": 540,
+   "y": 940,
+   "size": 1.5
+  },
+  {
+   "prop": "crowd",
+   "x": 540,
+   "y": 1010,
+   "size": 1.6
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1165,
+   "size": 1
+  },
+  {
+   "prop": "phone_person",
+   "x": 540,
+   "y": 1155,
+   "size": 1.25
+  }
+ ]
+}

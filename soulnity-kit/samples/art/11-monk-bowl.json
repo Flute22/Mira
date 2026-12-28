@@ -1,0 +1,36 @@
+{
+ "about": "having enough",
+ "seed": 13,
+ "items": [
+  {
+   "prop": "sun",
+   "x": 540,
+   "y": 860,
+   "size": 2.1
+  },
+  {
+   "prop": "birds",
+   "x": 280,
+   "y": 480,
+   "size": 1
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1130,
+   "size": 1
+  },
+  {
+   "prop": "monk",
+   "x": 540,
+   "y": 1120,
+   "size": 2
+  },
+  {
+   "prop": "bowl",
+   "x": 820,
+   "y": 1130,
+   "size": 0.95
+  }
+ ]
+}

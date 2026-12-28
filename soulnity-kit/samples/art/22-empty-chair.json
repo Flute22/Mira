@@ -1,0 +1,30 @@
+{
+ "about": "missing someone, or making space",
+ "seed": 24,
+ "items": [
+  {
+   "prop": "window",
+   "x": 330,
+   "y": 900,
+   "size": 1.6
+  },
+  {
+   "prop": "ground",
+   "x": 540,
+   "y": 1140,
+   "size": 1
+  },
+  {
+   "prop": "chair",
+   "x": 620,
+   "y": 1130,
+   "size": 2.3
+  },
+  {
+   "prop": "falling_leaves",
+   "x": 800,
+   "y": 1060,
+   "size": 1.0
+  }
+ ]
+}

@@ -1,0 +1,345 @@
+{
+ "type": "reel",
+ "about": "book",
+ "slug": "emperor-out-of-bed",
+ "topic": "Meditations",
+ "cover_title": "The emperor who hated mornings",
+ "lines": [
+  {
+   "say": "This man ruled Rome. He still struggled to get out of bed.",
+   "fact": [
+    "F1",
+    "F4"
+   ],
+   "art": {
+    "seed": 4,
+    "items": [
+     {
+      "prop": "window",
+      "x": 780,
+      "y": 840,
+      "size": 1.5
+     },
+     {
+      "prop": "sun",
+      "x": 780,
+      "y": 650,
+      "size": 0.55
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "bed",
+      "x": 460,
+      "y": 1120,
+      "size": 2.1
+     },
+     {
+      "prop": "clock",
+      "x": 880,
+      "y": 1130,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "His name was Marcus Aurelius. He was emperor for almost twenty years.",
+   "fact": "F1",
+   "art": {
+    "seed": 6,
+    "items": [
+     {
+      "prop": "sun",
+      "x": 790,
+      "y": 560,
+      "size": 0.8
+     },
+     {
+      "prop": "hills",
+      "x": 540,
+      "y": 1000,
+      "size": 1.1
+     },
+     {
+      "prop": "greek_temple",
+      "x": 560,
+      "y": 930,
+      "size": 1.8
+     },
+     {
+      "prop": "robed_man",
+      "x": 540,
+      "y": 1170,
+      "size": 1.35
+     }
+    ]
+   }
+  },
+  {
+   "say": "During his wars, he wrote small notes to himself.",
+   "fact": "F3",
+   "art": {
+    "seed": 7,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "3f5d8c"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 700,
+      "size": 1.1
+     },
+     {
+      "prop": "mountains",
+      "x": 540,
+      "y": 960,
+      "size": 1.05,
+      "color": "7f93b8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1140,
+      "size": 1.2
+     },
+     {
+      "prop": "roman_tent",
+      "x": 420,
+      "y": 1130,
+      "size": 2
+     },
+     {
+      "prop": "inkpot",
+      "x": 800,
+      "y": 1130,
+      "size": 0.95
+     },
+     {
+      "prop": "candle",
+      "x": 690,
+      "y": 1130,
+      "size": 0.9
+     }
+    ]
+   }
+  },
+  {
+   "say": "He wrote them in Greek, and he probably never meant anyone to read them.",
+   "fact": "F2",
+   "art": {
+    "seed": 8,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "b9c4b0"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1
+     },
+     {
+      "prop": "paper",
+      "x": 420,
+      "y": 1120,
+      "size": 2.1
+     },
+     {
+      "prop": "inkpot",
+      "x": 750,
+      "y": 1120,
+      "size": 1.7
+     }
+    ]
+   }
+  },
+  {
+   "say": "One note says: when it is hard to get up, remember you have a human being's work to do.",
+   "fact": "F4",
+   "art": {
+    "seed": 9,
+    "items": [
+     {
+      "prop": "sun",
+      "x": 760,
+      "y": 640,
+      "size": 1.0
+     },
+     {
+      "prop": "hills",
+      "x": 540,
+      "y": 1120,
+      "size": 1.1
+     },
+     {
+      "prop": "path",
+      "x": 520,
+      "y": 1170,
+      "size": 1.3
+     },
+     {
+      "prop": "walker",
+      "x": 560,
+      "y": 1010,
+      "size": 1.0
+     },
+     {
+      "prop": "birds",
+      "x": 330,
+      "y": 520,
+      "size": 1
+     }
+    ]
+   }
+  },
+  {
+   "say": "So he gave himself one good reason, before the day could get loud.",
+   "fact": "own",
+   "art": {
+    "seed": 10,
+    "items": [
+     {
+      "prop": "window",
+      "x": 540,
+      "y": 900,
+      "size": 1.9
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1140,
+      "size": 1
+     },
+     {
+      "prop": "closed_book",
+      "x": 380,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "cup",
+      "x": 620,
+      "y": 1130,
+      "size": 1.5
+     },
+     {
+      "prop": "flower_pot",
+      "x": 830,
+      "y": 1130,
+      "size": 1.1
+     }
+    ]
+   }
+  },
+  {
+   "say": "Today those private notes are a book. We call it Meditations.",
+   "fact": "F2",
+   "art": {
+    "seed": 11,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "c9b98a"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1
+     },
+     {
+      "prop": "closed_book",
+      "x": 460,
+      "y": 1120,
+      "size": 2.4
+     },
+     {
+      "prop": "candle",
+      "x": 770,
+      "y": 1120,
+      "size": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "say": "Tonight, write one line for the person you will be tomorrow morning.",
+   "fact": "own",
+   "art": {
+    "seed": 12,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "3f5d8c"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 720,
+      "size": 1.1
+     },
+     {
+      "prop": "moon",
+      "x": 740,
+      "y": 620,
+      "size": 1
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1170,
+      "size": 1
+     },
+     {
+      "prop": "book_stack",
+      "x": 540,
+      "y": 1160,
+      "size": 1.55
+     },
+     {
+      "prop": "person_sitting",
+      "x": 520,
+      "y": 880,
+      "size": 1.15
+     },
+     {
+      "prop": "lantern",
+      "x": 690,
+      "y": 878,
+      "size": 0.95
+     }
+    ]
+   }
+  }
+ ],
+ "end": {
+  "say": "Even an emperor needed a note to himself."
+ },
+ "caption": "Marcus Aurelius ran an empire and still had to talk himself out of bed. His private notes became Meditations. What one line would you leave for yourself tomorrow morning?",
+ "hashtags": [
+  "#books",
+  "#stoicism",
+  "#marcusaurelius",
+  "#meditations"
+ ]
+}
