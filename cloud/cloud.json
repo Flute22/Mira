@@ -120,86 +120,88 @@
   }
  ],
  "day": {
-  "date": "2026-12-27",
+  "date": "2026-12-28",
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-27T08:46:58.932210+05:30",
-    "why": "",
-    "link": "https://www.instagram.com/p/Dhb8Y8uDaZh/"
+    "status": "sending",
+    "last": "2026-12-28T15:13:02.063953+05:30",
+    "why": ""
    },
    "linkedin": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-27T08:46:58.932210+05:30",
-    "why": "",
-    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7542790897885904896/"
+    "status": "sending",
+    "last": "2026-12-28T15:13:02.063953+05:30",
+    "why": ""
    },
    "facebook": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-27T08:46:58.932210+05:30",
-    "why": "",
-    "link": "https://www.facebook.com/1569234822929937_122103709179594504"
+    "status": "sending",
+    "last": "2026-12-28T15:13:02.063953+05:30",
+    "why": ""
    }
   },
   "post": {
-   "title": "Study your own notes with NotebookLM",
-   "subtitle": "",
-   "action": "Open the tool in your web browser, sign into your Google account, and upload one of your own documents today.",
-   "caption": "Study your own notes with NotebookLM. Swipe to learn it one step at a time.",
-   "linkedin": "Study your own notes with NotebookLM\n\n1. Upload your own files\n2. Chat to get answers\n3. Check the citations\n4. Transform into new formats\n\nTry this today: Open the tool in your web browser, sign into your Google account, and upload one of your own documents today.",
+   "title": "How Artificial Neural Networks Learn",
+   "subtitle": "A beginner guide to how computer networks recognize patterns and learn from data.",
+   "action": "Look at a simple chart of data and try to draw a straight line that best fits the general trend.",
+   "caption": "Learn how artificial neural networks work from the basics of models to training with weights. It is all about finding patterns in data without simple rules.",
+   "linkedin": "Ever wondered how computer systems actually learn from data instead of just following strict rules?\n\nA neural net uses layers of simple numerical functions to process inputs and recognize patterns.\n\nBy adjusting weights through examples, the network slowly improves its output over time.\n\nCalculus helps find the right weights to reduce errors and make the model work.\n\nHow do you think we can better balance training data with actual reasoning tasks?",
    "slides": [
     {
-     "heading": "Upload your own files",
-     "text": "You can easily add documents like PDFs, websites, video links, or audio files into the tool as your personal sources.",
-     "picture": "stack of papers",
-     "photo": "open notebook and a pen on a wooden table"
+     "heading": "What is a Model?",
+     "text": "A model is a mathematical procedure for computing answers, instead of just remembering every single case.",
+     "picture": "line graph dots",
+     "photo": "Tower of Pisa"
     },
     {
-     "heading": "Chat to get answers",
-     "text": "You can ask questions to your notebook to get grounded information based directly on the sources you provided.",
-     "picture": "speech bubbles online",
-     "photo": "person typing on a computer keyboard in an office"
+     "heading": "Image Recognition Basics",
+     "text": "We can feed pixel values into a mathematical function to figure out what is in an image.",
+     "picture": "grid of pixels",
+     "photo": "handwritten digit image"
     },
     {
-     "heading": "Check the citations",
-     "text": "The tool gives you clear in-line citations, which are notes showing where the answers came from, for accuracy and trust.",
-     "picture": "magnifying glass text",
-     "photo": "hand holding a magnifying glass over a book page"
+     "heading": "What are Neural Nets?",
+     "text": "Neural nets are connected collections of idealized neurons that evaluate simple numerical functions in layers.",
+     "picture": "circles connected lines",
+     "photo": "brain neuron cells"
     },
     {
-     "heading": "Transform into new formats",
-     "text": "You can turn your source files into helpful new formats like study guides, briefings, or audio overviews.",
-     "picture": "gears turning ideas",
-     "photo": "printed study guide and headphones on a desk"
+     "heading": "How Training Works",
+     "text": "Training adjusts the weights in the network using examples until it successfully reproduces the desired function.",
+     "picture": "arrows pointing down",
+     "photo": "computer training progress monitor"
+    },
+    {
+     "heading": "The Challenge of Training",
+     "text": "Calculus and the chain rule let us unravel successive layers to find weights that minimize the loss.",
+     "picture": "curved mountain landscape",
+     "photo": "data center server racks"
     }
    ],
    "hashtags": [
-    "#AI",
-    "#Productivity",
-    "#Study",
-    "#Google",
-    "#Learning"
+    "#ArtificialIntelligence",
+    "#NeuralNets",
+    "#MachineLearning",
+    "#TechBasics"
    ],
-   "cut": 1,
-   "type": "workflow",
+   "cut": 0,
+   "type": "concept",
    "kind": "article",
-   "category": "productivity",
-   "topic": "Study your own notes with NotebookLM",
-   "source_title": "Study your own notes with NotebookLM",
-   "by": "Google Help",
-   "url": "https://support.google.com/notebooklm/answer/16164461",
-   "source": "From Google Help: Study your own notes with NotebookLM",
-   "fell_back": "productivity with AI: nothing useful enough",
-   "linkedin_text": "Study your own notes with NotebookLM\n\n1. Upload your own files\n2. Chat to get answers\n3. Check the citations\n4. Transform into new formats\n\nTry this today: Open the tool in your web browser, sign into your Google account, and upload one of your own documents today.\n\nFrom Google Help: Study your own notes with NotebookLM\nhttps://support.google.com/notebooklm/answer/16164461\n\n#AI #Productivity #Study #Google #Learning",
-   "instagram_text": "Study your own notes with NotebookLM. Swipe to learn it one step at a time.\n\nFrom Google Help: Study your own notes with NotebookLM\nhttps://support.google.com/notebooklm/answer/16164461\n\n#AI #Productivity #Study #Google #Learning",
+   "category": "AI",
+   "topic": "How Artificial Neural Networks Learn",
+   "source_title": "What is ChatGPT doing, and why does it work?",
+   "by": "Stephen Wolfram",
+   "url": "https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/",
+   "source": "From Stephen Wolfram: What is ChatGPT doing, and why does it work?",
+   "fell_back": "",
+   "linkedin_text": "Ever wondered how computer systems actually learn from data instead of just following strict rules?\n\nA neural net uses layers of simple numerical functions to process inputs and recognize patterns.\n\nBy adjusting weights through examples, the network slowly improves its output over time.\n\nCalculus helps find the right weights to reduce errors and make the model work.\n\nHow do you think we can better balance training data with actual reasoning tasks?\n\nFrom Stephen Wolfram: What is ChatGPT doing, and why does it work?\nhttps://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/\n\n#ArtificialIntelligence #NeuralNets #MachineLearning #TechBasics",
+   "instagram_text": "Learn how artificial neural networks work from the basics of models to training with weights. It is all about finding patterns in data without simple rules.\n\nFrom Stephen Wolfram: What is ChatGPT doing, and why does it work?\nhttps://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/\n\n#ArtificialIntelligence #NeuralNets #MachineLearning #TechBasics",
    "look": "classic",
    "media": [],
    "media_on": false,
    "clips": [],
-   "pages": 6
+   "pages": 7
   }
  },
  "extra": {
