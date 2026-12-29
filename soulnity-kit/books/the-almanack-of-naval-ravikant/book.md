@@ -2,7 +2,7 @@
 title: The Almanack of Naval Ravikant
 author: Eric Jorgenson
 status: running
-start: 2026-12-30
+start: 2026-12-28
 page: https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-is-learned
 pages: https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-is-learned https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-is-a-choice https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-peace https://www.navalmanack.com/almanack-of-naval-ravikant/every-desire-is-a-chosen-unhappiness https://www.navalmanack.com/almanack-of-naval-ravikant/envy-is-the-enemy-of-happiness https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-is-built-by-habits https://www.navalmanack.com/almanack-of-naval-ravikant/find-happiness-in-acceptance https://www.navalmanack.com/almanack-of-naval-ravikant/how-to-think-clearly https://www.navalmanack.com/almanack-of-naval-ravikant/find-and-build-specific-knowledge https://www.navalmanack.com/almanack-of-naval-ravikant/play-long-term-games-with-long-term-people https://www.navalmanack.com/almanack-of-naval-ravikant/how-to-get-lucky https://www.navalmanack.com/almanack-of-naval-ravikant/understanding-how-wealth-is-created https://nav.al/happiness https://nav.al/rich https://nav.al/desire https://nav.al/peace https://nav.al/luck https://nav.al/judgment https://nav.al/specific-knowledge https://nav.al/long-term https://tim.blog/naval/
 review: https://www.navalmanack.com/almanack-of-naval-ravikant/erics-note-about-this-book https://www.navalmanack.com/ https://www.goodreads.com/book/show/54898389-the-almanack-of-naval-ravikant
