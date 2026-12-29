@@ -137,92 +137,28 @@
   }
  ],
  "day": {
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-28T15:13:02.063953+05:30",
-    "why": "",
-    "link": "https://www.instagram.com/p/DhfNWayFBMf/"
+    "status": "failed",
+    "last": "2026-12-29T07:51:38.538427+05:30",
+    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    },
    "linkedin": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-28T15:13:02.063953+05:30",
-    "why": "",
-    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543250467879927808/"
+    "status": "failed",
+    "last": "2026-12-29T07:51:38.538427+05:30",
+    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    },
    "facebook": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-28T15:13:02.063953+05:30",
-    "why": "",
-    "link": "https://www.facebook.com/1569234822929937_122104875651594504"
+    "status": "failed",
+    "last": "2026-12-29T07:51:38.538427+05:30",
+    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    }
   },
-  "post": {
-   "title": "How Artificial Neural Networks Learn",
-   "subtitle": "A beginner guide to how computer networks recognize patterns and learn from data.",
-   "action": "Look at a simple chart of data and try to draw a straight line that best fits the general trend.",
-   "caption": "Learn how artificial neural networks work from the basics of models to training with weights. It is all about finding patterns in data without simple rules.",
-   "linkedin": "Ever wondered how computer systems actually learn from data instead of just following strict rules?\n\nA neural net uses layers of simple numerical functions to process inputs and recognize patterns.\n\nBy adjusting weights through examples, the network slowly improves its output over time.\n\nCalculus helps find the right weights to reduce errors and make the model work.\n\nHow do you think we can better balance training data with actual reasoning tasks?",
-   "slides": [
-    {
-     "heading": "What is a Model?",
-     "text": "A model is a mathematical procedure for computing answers, instead of just remembering every single case.",
-     "picture": "line graph dots",
-     "photo": "Tower of Pisa"
-    },
-    {
-     "heading": "Image Recognition Basics",
-     "text": "We can feed pixel values into a mathematical function to figure out what is in an image.",
-     "picture": "grid of pixels",
-     "photo": "handwritten digit image"
-    },
-    {
-     "heading": "What are Neural Nets?",
-     "text": "Neural nets are connected collections of idealized neurons that evaluate simple numerical functions in layers.",
-     "picture": "circles connected lines",
-     "photo": "brain neuron cells"
-    },
-    {
-     "heading": "How Training Works",
-     "text": "Training adjusts the weights in the network using examples until it successfully reproduces the desired function.",
-     "picture": "arrows pointing down",
-     "photo": "computer training progress monitor"
-    },
-    {
-     "heading": "The Challenge of Training",
-     "text": "Calculus and the chain rule let us unravel successive layers to find weights that minimize the loss.",
-     "picture": "curved mountain landscape",
-     "photo": "data center server racks"
-    }
-   ],
-   "hashtags": [
-    "#ArtificialIntelligence",
-    "#NeuralNets",
-    "#MachineLearning",
-    "#TechBasics"
-   ],
-   "cut": 0,
-   "type": "concept",
-   "kind": "article",
-   "category": "AI",
-   "topic": "How Artificial Neural Networks Learn",
-   "source_title": "What is ChatGPT doing, and why does it work?",
-   "by": "Stephen Wolfram",
-   "url": "https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/",
-   "source": "From Stephen Wolfram: What is ChatGPT doing, and why does it work?",
-   "fell_back": "",
-   "linkedin_text": "Ever wondered how computer systems actually learn from data instead of just following strict rules?\n\nA neural net uses layers of simple numerical functions to process inputs and recognize patterns.\n\nBy adjusting weights through examples, the network slowly improves its output over time.\n\nCalculus helps find the right weights to reduce errors and make the model work.\n\nHow do you think we can better balance training data with actual reasoning tasks?\n\nFrom Stephen Wolfram: What is ChatGPT doing, and why does it work?\nhttps://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/\n\n#ArtificialIntelligence #NeuralNets #MachineLearning #TechBasics",
-   "instagram_text": "Learn how artificial neural networks work from the basics of models to training with weights. It is all about finding patterns in data without simple rules.\n\nFrom Stephen Wolfram: What is ChatGPT doing, and why does it work?\nhttps://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/\n\n#ArtificialIntelligence #NeuralNets #MachineLearning #TechBasics",
-   "look": "classic",
-   "media": [],
-   "media_on": false,
-   "clips": [],
-   "pages": 7
-  }
+  "post": null
  },
  "extra": {
   "date": "2026-12-26",
