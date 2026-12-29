@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "17,47 2-16 * * *"        # 7:47 AM to 10:17 PM India time; a run with nothing to do stops within a minute
   workflow_dispatch:
+    inputs:
+      topic_reel_now:
+        description: "Post today's philosophy or history reel now, not at 7 PM (still never twice a day)"
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -16,6 +21,7 @@ concurrency:
 env:
   MIRA_DATA_DIR: cloud
   PYTHONUNBUFFERED: "1"
+  SOULNITY_EARLY: ${{ inputs.topic_reel_now && 'topic-reel' || '' }}
 
 jobs:
   post:
