@@ -134,6 +134,24 @@
     "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543250467879927808/",
     "facebook": "https://www.facebook.com/1569234822929937_122104875651594504"
    }
+  },
+  {
+   "date": "2026-12-29",
+   "status": "posted",
+   "topic": "Why the same question gets different AI answers",
+   "type": "kit",
+   "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/prompts/adjust-parameter-values",
+   "source_title": "Why does AI give different answers?",
+   "kind": "article",
+   "category": "how AI works",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhhG0DFJP0h/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhhG0DFJP0h/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543517511447695363/",
+    "facebook": "https://www.facebook.com/1569234822929937_122105653161594504"
+   },
+   "group": "how AI works"
   }
  ],
  "day": {
@@ -141,21 +159,24 @@
   "places": {
    "instagram": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-29T08:51:54.245647+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhhG0DFJP0h/"
    },
    "linkedin": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-29T08:51:54.245647+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543517511447695363/"
    },
    "facebook": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-29T08:51:54.245647+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122105653161594504"
    }
   },
   "post": {
