@@ -1,0 +1,387 @@
+{
+  "shortlist_id": "1bb888e3-44a2-47bf-a973-582271f6cbad",
+  "correlation_id": "7f2b9b20-66bf-46a9-bd7a-ab52e43d1edf",
+  "created_at": "2026-12-30T09:51:32Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "1c19d444-9444-49d0-88dc-909c890573bb",
+      "rank": 1,
+      "title_en": "Why More Data Doesn't Mean Better Decisions in War",
+      "title_hi": null,
+      "topic_summary": "The integration of AI in defense forces faces a 'missing link' where increased intelligence does not necessarily simplify decision-making.",
+      "why_now": "As defense sectors rush to adopt AI, the paradox of 'information overload' is becoming a critical failure point.",
+      "audience_value": "It teaches a counter-intuitive lesson: more data can actually make us worse at making decisions, a concept applicable to personal productivity.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 4h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "The 'Paradox of Precision': why having all the data in the world can lead to paralysis rather than victory.",
+      "storytelling_potential": "The high-stakes world of military AI provides a dramatic backdrop for a lesson on human cognition.",
+      "educational_value": "It explains the difference between 'data' and 'wisdom' in decision-making.",
+      "evidence_readiness": "The core premise is a well-known challenge in military strategy and AI integration.",
+      "format_recommendation": "BOTH",
+      "score_total": 82.2,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 53/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The idea that 'more data is not better' is a powerful, counter-intuitive insight for anyone dealing with information overload."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Using military AI as a metaphor for personal decision-making is a very strong, high-concept narrative."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most people assume AI makes decisions easier; the idea that it makes them harder is a fresh, thought-provoking take."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It offers a profound lesson on the nature of intelligence and decision-making."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "The concept is well-supported by general strategic theory, even if the specific article is brief."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "High potential for dramatic, tech-focused visuals and clear, punchy graphics."
+        },
+        "timeliness": {
+          "score": 9.4,
+          "weight": 0.05,
+          "reason": "published 2026-12-30T05:30:48Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Specifics of the 'missing link' mentioned in the source",
+        "Whether this is a critique of current technology or human psychology",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "3c6f0d49-cb58-44a1-974a-4a00408a05fb",
+          "source_id": "a62c7a9e-63cd-4b36-9618-245dd4b8bd1c",
+          "url": "https://inc42.com/features/indias-defence-ai-and-the-missing-link/"
+        }
+      ],
+      "suggested_research_questions": [
+        "What is the 'missing link' in defense AI?",
+        "How do military commanders filter AI-generated data?",
+        "Can this lesson be applied to civilian AI tools?"
+      ]
+    },
+    {
+      "topic_id": "b2737062-9f77-4a29-adcf-b5cb4c9fab17",
+      "rank": 2,
+      "title_en": "Who is to blame when AI makes a financial mistake?",
+      "title_hi": null,
+      "topic_summary": "The RBI has raised concerns regarding the legal and ethical liability of autonomous 'agentic' AI systems in the banking sector.",
+      "why_now": "As AI agents move from chatbots to autonomous decision-makers, the question of accountability becomes a critical legal and social hurdle.",
+      "audience_value": "It forces viewers to think about the 'black box' problem in finance and who is responsible when algorithms go wrong.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 2h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions rbi.",
+      "recommended_angle": "Explore the 'Accountability Gap': if an AI agent makes a bad trade or denies a loan, who goes to jail?",
+      "storytelling_potential": "The scenario of an autonomous agent acting against human intent is a compelling, high-stakes narrative.",
+      "educational_value": "It introduces the complex intersection of law, ethics, and emerging technology.",
+      "evidence_readiness": "The RBI report provides a solid foundation for discussing the regulatory perspective.",
+      "format_recommendation": "BOTH",
+      "score_total": 77.9,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 54/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Financial security and AI accountability are topics that directly impact everyone's trust in the system."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The concept of an 'AI agent' acting on its own is inherently fascinating and slightly unsettling."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While AI regulation is common, the specific focus on 'agentic' liability in finance is a nuanced and emerging debate."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It educates the audience on the limitations of current AI and the need for new legal frameworks."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions rbi."
+        },
+        "evidence_readiness": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "The source is a formal government report."
+        },
+        "visual_potential": {
+          "score": 6.0,
+          "weight": 0.05,
+          "reason": "Mostly talking head or motion graphics, but the concept is strong enough to carry it."
+        },
+        "timeliness": {
+          "score": 9.7,
+          "weight": 0.05,
+          "reason": "published 2026-12-30T07:34:05Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Lack of specific legal frameworks currently in place",
+        "Whether this is a theoretical concern or based on actual incidents",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "886b2545-9d82-4aa9-b9c5-ffcfa05afc1b",
+          "source_id": "cdca6acc-027d-4ee9-a9a8-2bb498eaa368",
+          "url": "https://analyticsindiamag.com/ai-news/who-is-responsible-when-ai-agents-go-wrong-rbi-raises-concerns-over-agentic-ai-in-finance"
+        }
+      ],
+      "suggested_research_questions": [
+        "What are the current legal precedents for AI liability?",
+        "How do other countries handle AI agency in finance?",
+        "What does 'agentic AI' actually mean in a banking context?"
+      ]
+    },
+    {
+      "topic_id": "2ef06827-9765-4e2a-ada3-a28c47ecc8b8",
+      "rank": 3,
+      "title_en": "Why Boredom is Your Superpower in the AI Age",
+      "title_hi": null,
+      "topic_summary": "Business leader Harsh Goenka argues that young people should embrace boredom to foster meaningful progress in an AI-dominated world.",
+      "why_now": "In an era of constant AI-generated stimulation, the ability to think deeply and be bored is becoming a rare competitive advantage.",
+      "audience_value": "It offers a counter-intuitive productivity hack that helps viewers reclaim their focus and creativity.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 2h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Position boredom not as a waste of time, but as the essential 'incubation chamber' for human innovation that AI cannot replicate.",
+      "storytelling_potential": "Contrast the frantic pace of AI-generated content with the quiet, slow power of human boredom.",
+      "educational_value": "It challenges the 'always-on' productivity culture and highlights the cognitive benefits of downtime.",
+      "evidence_readiness": "The concept is rooted in psychological theories about creativity and rest.",
+      "format_recommendation": "BOTH",
+      "score_total": 72.1,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "This touches on a universal struggle with attention and digital burnout."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It offers a strong, contrarian perspective that is easy to build a narrative around."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "While 'digital detox' is common, framing boredom as a specific AI-age necessity is fresh."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "Encourages a shift in mindset regarding personal development."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Supported by general psychological research on creativity."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Can use creative visuals to represent 'static' vs 'noise'."
+        },
+        "timeliness": {
+          "score": 9.7,
+          "weight": 0.05,
+          "reason": "published 2026-12-30T07:45:28Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The source is a general opinion piece rather than a scientific study",
+        "Potential for the argument to be misinterpreted as anti-technology",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "a80ed325-075c-4973-b6ac-ed4b23f675df",
+          "source_id": "d6a6f61f-5dc9-4717-990e-5374cfcee3fb",
+          "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxNbFE5blVrak5CM2E2N2R1RlJvU3U2Sk9iYmctVEUtdDRVSUtDaW5EOGthaHcwNkJCcnFNcTdOYnFHdG5RZUxyV3RvczJ1aHFYclByeUV2R1V5X2pvNklNX01GUEtHdmtQTkwwWGlzd2VXQWpLWGlnMjl1X2t2LVpHSWQ0bm5Na0xpd2dWSElSM2dSTUxrTF9vQXJHbnY5N0lHOElkMVNMZE1YbmQ1R003TFhQSFlLM2RUcmdKR3dXeHBDbWQwM3VGalJXTVZUOFEwVzhBV0VERHBsNUVhM0dEYk9nTkxhSTE3bGV1QmtHeG5xN3VOZ2tR0gH8AUFVX3lxTE9fLURINzBqOW8wUjdpRE1ITVUzeXJydDR0T1ZPRjd5S3J4MTJGZEZwU2tYeTdURzBiVTMxeHZwcGxINHFrWlFiNG8ybW9sTTlfVlhJVkM2RDdmVVFUWHdETHZsYlZUUkVLUkh1Uk0tMl9NaVRSTUEtYlhGZWxOcC1fRUpmWWhtT3Z4VXpSSzBITmdVbVNpMklrX2JFQ3AtaHJpUHhoOF9NQ184MndsSzlmbFR6TURXajZuZ0d5d1dpdTRNVWp3UDU5V0QxOUgwMU5iTTdhdDdyc3g0MGhJU3RWM1MtT1hJUk4zWDNNaWxadXRZRkswcUZTeGZaQg?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What does science say about the link between boredom and creativity?",
+        "How does constant digital stimulation affect the human brain's ability to innovate?",
+        "Can boredom be quantified as a productivity tool?"
+      ]
+    },
+    {
+      "topic_id": "5d5685bc-24e8-4670-b9f9-6d3f7d7720fd",
+      "rank": 4,
+      "title_en": "India Deploys 108-Qubit Quantum Computer in Bengaluru",
+      "title_hi": null,
+      "topic_summary": "C-DAC in Bengaluru installed and accepted a 108-qubit quantum computer for operational use.",
+      "why_now": "It marks a significant infrastructure milestone for India's national quantum computing roadmap.",
+      "audience_value": "Viewers in India can see tangible national progress in next-generation computing hardware.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 0h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions bengaluru.",
+      "recommended_angle": "Break down what a 108-qubit quantum computer actually means for India's technological future and scientific independence.",
+      "storytelling_potential": "It can be framed as a milestone moment in the global race for quantum supremacy, highlighting local infrastructure.",
+      "educational_value": "It offers an opportunity to explain quantum computing milestones in simple, accessible terms.",
+      "evidence_readiness": "The deployment is confirmed by a single source, but represents an official operational milestone.",
+      "format_recommendation": "BOTH",
+      "score_total": 72.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 54/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "High relevance for Indian tech audiences interested in deep tech and national milestones."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Quantum computing hardware installations provide a fascinating window into future computing paradigms."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Local operational quantum deployments are rare and distinct from routine software announcements."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Provides a great anchor to explain qubits and advanced computing to a curious audience."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions bengaluru."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Official deployment is noted, though technical specs beyond qubit count are missing."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Quantum computer hardware imagery and laboratory visuals are inherently striking."
+        },
+        "timeliness": {
+          "score": 10.0,
+          "weight": 0.05,
+          "reason": "published 2026-12-30T09:37:48Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Specific benchmarks and practical applications of this exact quantum system are not fully detailed.",
+        "How it compares globally to other quantum systems requires further verification.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "1229c59f-caa6-4575-9ac0-740c6d12dde2",
+          "source_id": "5e75c4c3-e2b7-4a27-8311-925a9cb69312",
+          "url": "https://analyticsindiamag.com/ai-news/rigetti-installs-108-qubit-quantum-computer-at-c-dac-in-bengaluru"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific tasks will the 108-qubit quantum computer at C-DAC be used for?",
+        "How does this deployment fit into India's National Quantum Mission?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "Is AI the New Junk Food?: no page about it could be read",
+    "Steel Industry's AI Infrastructure Boom: no page about it could be read",
+    "The 2027 Economic Shift: no page about it could be read",
+    "The Five Parallel Realities of AI: no page about it could be read",
+    "Real Motives Behind AI Safety: no page about it could be read",
+    "Korea Reclaims Humanity in AI Era: no page about it could be read",
+    "Tsinghua developing ‘two-lane’ assessment model in age of AI - Times Higher Education: lower trend score than the top 30",
+    "Anthropic disables hidden Claude device-monitoring test after spyware accusations - People Matters Global: lower trend score than the top 30",
+    "Rigetti's largest operational quantum computer goes live at C-DAC’s Bengaluru facility: lower trend score than the top 30",
+    "The Price of AI Progress: Central Banks Brace for Inflation, Costly Credit and Financial Risks - Devdiscourse: lower trend score than the top 30",
+    "Microsoft AI Chief Predicts Warns Agents Could Soon Alone Run Companies: lower trend score than the top 30",
+    "Tech Titans Musk , Altman , Zuckerberg to Testify Before US Congress on AI Regulation: lower trend score than the top 30",
+    "Turkish Headteacher Dies by Suicide After Three - Day AI Blackmail Plot Leaving Note Honour Comes Before Life: lower trend score than the top 30",
+    "Oxford Scientists Develop AI Tool Using 19 , 000 Patient Scans to Detect Hidden Heart Attack Risk Years Early: lower trend score than the top 30",
+    "Five ChatGPT settings you should change right now to protect your privacy: lower trend score than the top 30",
+    "Google Gemini AI Breach : Hackers Steal Code for Gemini 4 Models: lower trend score than the top 30",
+    "‘Totally Dumb and Wrong’: Meta AI Chief Alexandr Wang Apologizes Over Leaked Remarks on AI Replacing Humans, Future of C: hard flag: COMMON_STORY",
+    "Hacker stole Gemini 4 AI code in Christmas intrusion , Google says: hard flag: COMMON_STORY",
+    "60 of our biggest announcements in 2026: hard flag: ADVERTISING, COMMON_STORY",
+    "The latest AI news we announced in December 2026: hard flag: ADVERTISING, COMMON_STORY",
+    "Tata Power Targets 3 . 8 GW Data Centre Growth to Fuel India AI Revolution: hard flag: COMMON_STORY",
+    "The Architects of Indian AI: 11 Leaders Who Shaped a Landmark 2026: hard flag: COMMON_STORY",
+    "Stocks set for a muted 2027 as AI productivity effects come into focus, says US giant - AMWatch: hard flag: COMMON_STORY",
+    "How the U.S. medical school association thinks about AI - STAT: hard flag: COMMON_STORY",
+    "China’s AI chip-design push exposes stubborn reliance on more powerful US models - South China Morning Post: hard flag: COMMON_STORY",
+    "Uday Kotak's AI warning as machines get smarter: Why humans must retain the final control - Livemint: hard flag: COMMON_STORY",
+    "UK Businesses Eye 2027 Growth Surge with AI and Productivity Investments - FF News: hard flag: COMMON_STORY",
+    "AI-driven cyberattacks force businesses to rethink security - Cryptopolitan: hard flag: COMMON_STORY",
+    "Companies Want AI Connected to Their Data Systems. Why Is This Becoming Critical? - PW: hard flag: COMMON_STORY",
+    "Meta AI Chief Alexandr Wang Sparks Controversy Over ‘Humans Are So Stupid’ Remark, Issues Apology - https://ascendants.i: hard flag: COMMON_STORY",
+    "Meta AI Chief Wang’s Leaked Remarks: What They Mean for the Future of Jobs - Around Prague: hard flag: COMMON_STORY",
+    "New Year's Resolutions 2027: AI Life Coach App MeetYu Turns Goal Setting Into Daily Habits and Visible Progress - Cincin: hard flag: ADVERTISING, COMMON_STORY",
+    "AI Company MeetYu Unites Personal Growth and the Future of Work With an AI Life Coach App and Intelligent Workplace - Ta: hard flag: ADVERTISING, COMMON_STORY",
+    "MeetYu Founder Niklas Barth on the Future of Work: Enterprise AI, AI Agents and the MeetYu Intelligent Workplace - EIN P: hard flag: COMMON_STORY",
+    "Uday Kotak has a New Year 2027 warning about AI: As machines get smarter, banker says humans must keep 'fi - The Economi: hard flag: COMMON_STORY",
+    "Musk, Zuckerberg, Altman to testify in Congress on AI safety - NewsBytes: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "reddit: failed",
+    "Trend collection was partially_completed.",
+    "Only 4 topic(s) met the quality bar."
+  ]
+}
