@@ -152,6 +152,24 @@
     "facebook": "https://www.facebook.com/1569234822929937_122105653161594504"
    },
    "group": "how AI works"
+  },
+  {
+   "date": "2026-12-30",
+   "status": "posted",
+   "topic": "What happens to what you type in a chatbot",
+   "type": "kit",
+   "url": "https://help.openai.com/en/articles/7730893-data-controls-faq",
+   "source_title": "Chatbots use your data by default.",
+   "kind": "article",
+   "category": "using AI well",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/Dhjrj02jZ16/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/Dhjrj02jZ16/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543879784649474048/",
+    "facebook": "https://www.facebook.com/1569234822929937_122106355347594504"
+   },
+   "group": "using AI well"
   }
  ],
  "day": {
@@ -159,21 +177,24 @@
   "places": {
    "instagram": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-30T08:51:26.542559+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/Dhjrj02jZ16/"
    },
    "linkedin": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-30T08:51:26.542559+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7543879784649474048/"
    },
    "facebook": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-30T08:51:26.542559+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122106355347594504"
    }
   },
   "post": {
