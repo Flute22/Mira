@@ -1,0 +1,200 @@
+{
+ "type": "reel",
+ "about": "topic",
+ "slug": "seneca-wasting-time",
+ "topic": "Seneca on wasting time",
+ "cover_title": "Seneca wrote about how we waste time",
+ "lines": [
+  {
+   "say": "Lucius Annaeus Seneca was a prominent Roman Stoic philosopher.",
+   "fact": "F56",
+   "art": {
+    "seed": 11,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "d9c49a"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "greek_temple",
+      "x": 540,
+      "y": 1120,
+      "size": 1.5
+     },
+     {
+      "prop": "scroll",
+      "x": 540,
+      "y": 800,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "He wrote extensively on ethics.",
+   "fact": "F56",
+   "art": "same"
+  },
+  {
+   "say": "He wrote about how people act as if they will live forever.",
+   "fact": "own",
+   "art": {
+    "seed": 12,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 1000,
+      "size": 1.3,
+      "color": "3f5d8c"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 760,
+      "size": 1.4
+     },
+     {
+      "prop": "moon",
+      "x": 760,
+      "y": 620,
+      "size": 0.9
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "hourglass",
+      "x": 540,
+      "y": 1120,
+      "size": 1.8
+     }
+    ]
+   }
+  },
+  {
+   "say": "We waste our limited days as if we have endless time.",
+   "fact": "own",
+   "art": {
+    "seed": 13,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 1000,
+      "size": 1.2,
+      "color": "a7aeb8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.0
+     },
+     {
+      "prop": "phone_person",
+      "x": 540,
+      "y": 1120,
+      "size": 1.5
+     },
+     {
+      "prop": "clock",
+      "x": 780,
+      "y": 750,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "Today, your phone steals the hours you say you do not have.",
+   "fact": "own",
+   "art": {
+    "seed": 14,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.25,
+      "color": "7f8fa3"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1150,
+      "size": 0.75
+     },
+     {
+      "prop": "phone",
+      "x": 540,
+      "y": 1120,
+      "size": 2.2
+     },
+     {
+      "prop": "rain",
+      "x": 540,
+      "y": 920,
+      "size": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "say": "You feel like there is no time to focus on what actually matters.",
+   "fact": "own",
+   "art": {
+    "seed": 15,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 1010,
+      "size": 1.2,
+      "color": "e3c9a8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1135,
+      "size": 1.1
+     },
+     {
+      "prop": "person_sitting",
+      "x": 540,
+      "y": 1140,
+      "size": 1.4
+     },
+     {
+      "prop": "closed_book",
+      "x": 360,
+      "y": 1130,
+      "size": 1.1
+     }
+    ]
+   }
+  }
+ ],
+ "end": {
+  "say": "What would you do today if you stopped wasting time?"
+ },
+ "caption": "Lucius Annaeus Seneca wrote extensively on ethics and how we spend our limited days. Even in ancient times, people struggled to protect their attention. What is one distraction you can put down right now?",
+ "hashtags": [
+  "#seneca",
+  "#stoicism",
+  "#philosophy",
+  "#focus"
+ ]
+}
