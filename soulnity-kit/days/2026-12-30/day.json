@@ -8,10 +8,10 @@
    "link": "https://www.instagram.com/p/DhkUn4jJL7-/"
   },
   "topic-reel": {
-   "status": "ready",
+   "status": "unclear",
    "tries": 1,
    "last": "2026-12-30T22:50:29.464127+05:30",
-   "why": "",
+   "why": "network error: [Errno 32] Broken pipe",
    "link": ""
   }
  },
