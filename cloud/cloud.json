@@ -158,25 +158,254 @@
   "date": "2026-12-30",
   "places": {
    "instagram": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-30T07:51:22.733358+05:30",
-    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-30T08:51:26.542559+05:30",
+    "why": ""
    },
    "linkedin": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-30T07:51:22.733358+05:30",
-    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-30T08:51:26.542559+05:30",
+    "why": ""
    },
    "facebook": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2026-12-30T07:51:22.733358+05:30",
-    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
+    "tries": 2,
+    "status": "sending",
+    "last": "2026-12-30T08:51:26.542559+05:30",
+    "why": ""
    }
   },
-  "post": null
+  "post": {
+   "maker": "kit",
+   "carousel": {
+    "slug": "chatbot-privacy-myths",
+    "theme": "paper",
+    "name": "Khushal Sinhmar",
+    "topic": "Chatbot data privacy",
+    "slides": [
+     {
+      "layout": "hook",
+      "title": "Chatbots use your data by ((default)).",
+      "note": "what happens to what you type",
+      "art": "eye"
+     },
+     {
+      "layout": "picture",
+      "title": "Most people think chats are ==locked==.",
+      "body": "You type a query. You think it stays between you and the bot. But for many, that data helps train the AI model.",
+      "art": "lock"
+     },
+     {
+      "layout": "steps",
+      "title": "Where your chatbot data goes",
+      "steps": [
+       [
+        "The Input",
+        "You type a prompt into the bot."
+       ],
+       [
+        "The Learning",
+        "AI providers use it to train models."
+       ],
+       [
+        "The Review",
+        "Human reviewers may inspect your chats."
+       ],
+       [
+        "The Storage",
+        "Inspected chats stay up to three years."
+       ]
+      ]
+     },
+     {
+      "layout": "text",
+      "title": "You can ==stop== this right now.",
+      "body": "Go to Settings, then Data Controls. Turn off sharing for model improvement. This stops your future chats from being used to train the AI.",
+      "typed": [
+       "Settings",
+       "Data",
+       "Controls"
+      ],
+      "last": "Off"
+     },
+     {
+      "layout": "note",
+      "title": "Things to know",
+      "items": [
+       "Turning off training keeps history",
+       "Safety checks may still use data",
+       "Delete chat history anytime",
+       "Export data in controls"
+      ]
+     },
+     {
+      "layout": "hook",
+      "title": "Check your ==settings== to stay private.",
+      "note": "save this and update your account now",
+      "art": "bookmark"
+     }
+    ],
+    "new_art": {}
+   },
+   "topic": "What happens to what you type in a chatbot",
+   "group": "using AI well",
+   "title": "Chatbots use your data by default.",
+   "source_title": "Chatbots use your data by default.",
+   "type": "kit",
+   "kind": "article",
+   "category": "using AI well",
+   "url": "https://help.openai.com/en/articles/7730893-data-controls-faq",
+   "source": "Facts checked with: OpenAI, Anthropic, Google",
+   "by": "OpenAI",
+   "facts": [
+    {
+     "fact": "On personal workspaces using free, plus, or pro plans, data sharing for model improvement is enabled by default.",
+     "sources": {
+      "https://help.openai.com/en/articles/7730893-data-controls-faq": "openai.com"
+     }
+    },
+    {
+     "fact": "First, a user opens the settings menu in ChatGPT and goes to data controls.",
+     "sources": {
+      "https://help.openai.com/en/articles/7730893-data-controls-faq": "openai.com"
+     }
+    },
+    {
+     "fact": "Next, the user selects the option to turn off sharing for model improvement.",
+     "sources": {
+      "https://help.openai.com/en/articles/7730893-data-controls-faq": "openai.com"
+     }
+    },
+    {
+     "fact": "Last, turning off model training settings does not hide or delete saved chat histories.",
+     "sources": {
+      "https://help.openai.com/en/articles/7730893-data-controls-faq": "openai.com"
+     }
+    },
+    {
+     "fact": "AI providers use user inputs and outputs to train their models so they can develop and improve their language models.",
+     "sources": {
+      "https://www.anthropic.com/legal/privacy": "anthropic.com"
+     }
+    },
+    {
+     "fact": "Even when training settings are turned off, safety classifiers may still use flagged interactions to improve safeguards.",
+     "sources": {
+      "https://help.openai.com/en/articles/7730893-data-controls-faq": "openai.com"
+     }
+    },
+    {
+     "fact": "Human reviewers may inspect chats, and chats reviewed by human reviewers are retained for up to three years even after history deletion.",
+     "sources": {
+      "https://support.google.com/gemini/answer/13594961": "google.com"
+     }
+    },
+    {
+     "fact": "For personal ChatGPT accounts, users can navigate to settings, find data controls, and turn off the option to improve the model for everyone.",
+     "sources": {
+      "https://help.openai.com/en/articles/7730893-data-controls-faq": "openai.com"
+     }
+    },
+    {
+     "fact": "Ordinary users can manually delete their chatbot chat history anytime.",
+     "sources": {
+      "https://support.google.com/gemini/answer/13594961": "google.com"
+     }
+    },
+    {
+     "fact": "Users can utilize data controls to export their data, manage shared links, and manage account privacy settings.",
+     "sources": {
+      "https://help.openai.com/en/articles/7730893-data-controls-faq": "openai.com"
+     }
+    }
+   ],
+   "not_confirmed": [],
+   "went_wrong": [
+    "try 1: slide 5: the text does not fit, make it shorter; slide 6: the text does not fit, make it shorter; slide 3: \"Like sharing your bank details.\" is not supported by RESEARCH (The FACTS do not mention bank details or UPI PINs; they only state that inputs and outputs are used to train models and that chats may be inspected by human rev); say only what RESEARCH says, or cut it; slide 3: same layout as the slide before it; slide 3: Imagine telling a chatbot your UPI PIN. (This example is misleading because entering a UPI PIN into a chatbot is unsafe regardless of model training settings.); slide 5: Open | Settings | Data | Controls (The instruction is too vague for a phone app; give the exact path like Settings, then Data Controls.)",
+    "try 2: slide 6: the text does not fit, make it shorter; slide 3: same layout as the slide before it; slide 4: The Storage Reviewed chats can stay for three years. (Explain that human reviewers can keep inspected chats for up to three years so the reader understands why.)",
+    "try 3: slide 1: \"Your private chats are not always private.\" is not supported by RESEARCH (The facts only state that data sharing is enabled by default on personal workspaces using free, plus, or pro plans and can be turned off, without a blanket clai); say only what RESEARCH says, or cut it",
+    "left as it is: slide 1: Chatbots use your data by default. | what happens to what you type (The first slide does not clearly state the surprising fact that typing in a chatbot automatically shares your private chats to train the AI.)",
+    "left as it is: slide 3: The Review Human reviewers may inspect your chats. (It mentions human reviewers inspecting chats without explaining on the same slide that these chats can be kept for up to three years.)"
+   ],
+   "fell_back": "Why AI agents need to learn to say 'I don't know': still not right after 3 fixes: try 4: slide 1: the text does not fit, make it shorter; slide 4: the text does not fit, make it shorter; slide 1: \"it wants to answer every time\" is not supported by RESEARCH (The FACTS do not state that models want to answer every time, but rather that language models are trained by predicting the ",
+   "cut": 0,
+   "slides": [
+    {
+     "layout": "hook",
+     "title": "Chatbots use your data by ((default)).",
+     "note": "what happens to what you type",
+     "art": "eye"
+    },
+    {
+     "layout": "picture",
+     "title": "Most people think chats are ==locked==.",
+     "body": "You type a query. You think it stays between you and the bot. But for many, that data helps train the AI model.",
+     "art": "lock"
+    },
+    {
+     "layout": "steps",
+     "title": "Where your chatbot data goes",
+     "steps": [
+      [
+       "The Input",
+       "You type a prompt into the bot."
+      ],
+      [
+       "The Learning",
+       "AI providers use it to train models."
+      ],
+      [
+       "The Review",
+       "Human reviewers may inspect your chats."
+      ],
+      [
+       "The Storage",
+       "Inspected chats stay up to three years."
+      ]
+     ]
+    },
+    {
+     "layout": "text",
+     "title": "You can ==stop== this right now.",
+     "body": "Go to Settings, then Data Controls. Turn off sharing for model improvement. This stops your future chats from being used to train the AI.",
+     "typed": [
+      "Settings",
+      "Data",
+      "Controls"
+     ],
+     "last": "Off"
+    },
+    {
+     "layout": "note",
+     "title": "Things to know",
+     "items": [
+      "Turning off training keeps history",
+      "Safety checks may still use data",
+      "Delete chat history anytime",
+      "Export data in controls"
+     ]
+    },
+    {
+     "layout": "hook",
+     "title": "Check your ==settings== to stay private.",
+     "note": "save this and update your account now",
+     "art": "bookmark"
+    }
+   ],
+   "caption": "Your chat app uses what you type to train its AI by default. You can change this in your settings right now. Keep your private chats private with a few quick taps.",
+   "linkedin": "Did you know your chatbot chats are used to train AI models by default?\n\nHere is what happens to your data.\nInputs are used for learning.\nHuman reviewers may check your chats.\nSaved chats can stay for up to three years.\n\nYou can change this in your account settings.\nGo to data controls and turn off model training.\n\nDo you check your app privacy settings often?",
+   "hashtags": [
+    "#Privacy",
+    "#ArtificialIntelligence",
+    "#TechTips",
+    "#CyberSafety"
+   ],
+   "instagram_text": "Your chat app uses what you type to train its AI by default. You can change this in your settings right now. Keep your private chats private with a few quick taps.\n\nFacts checked with: OpenAI, Anthropic, Google\nhttps://help.openai.com/en/articles/7730893-data-controls-faq\n\n#Privacy #ArtificialIntelligence #TechTips #CyberSafety",
+   "linkedin_text": "Did you know your chatbot chats are used to train AI models by default?\n\nHere is what happens to your data.\nInputs are used for learning.\nHuman reviewers may check your chats.\nSaved chats can stay for up to three years.\n\nYou can change this in your account settings.\nGo to data controls and turn off model training.\n\nDo you check your app privacy settings often?\n\nFacts checked with: OpenAI, Anthropic, Google\nhttps://help.openai.com/en/articles/7730893-data-controls-faq\n\n#Privacy #ArtificialIntelligence #TechTips #CyberSafety",
+   "media_on": false,
+   "pages": 6
+  }
  },
  "extra": {
   "date": "2026-12-26",
