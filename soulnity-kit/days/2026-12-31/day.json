@@ -1,7 +1,15 @@
 {
- "posts": {},
+ "posts": {
+  "topic-reel": {
+   "status": "ready",
+   "tries": 1,
+   "last": "2026-12-31T23:02:58.722035+05:30",
+   "why": "",
+   "link": ""
+  }
+ },
  "problems": [
-  "book-reel did not pass the checks after 3 tries: \"He learned that happiness is not a random trait you inherit or choose.\" says more than its facts ['F4'] do; \"Instead, it is a personal skill that you build over time, like physical fitness.\" says more than its facts ['F2'] do",
-  "book-carousel did not pass the checks after 3 tries: slide 5: a list needs 3 to 5 items"
+  "book-reel did not pass the checks after 3 tries: \"Why did Naval rate his happiness a 2 ten years ago?\" says more than its facts ['F2', 'F4'] do; \"He learned that happiness is not a random trait that you inherit.\" says more than its facts ['F2', 'F4'] do; \"It is not chosen by default when things go right.\" says more than its facts ['F2', 'F3'] do",
+  "book-carousel did not pass the checks after 3 tries: hashtags needs 3 to 6 tags like #books"
  ]
 }
