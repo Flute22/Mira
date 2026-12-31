@@ -1,0 +1,188 @@
+{
+ "type": "reel",
+ "about": "topic",
+ "slug": "kintsugi-beauty-in-brokenness",
+ "topic": "Kintsugi Beauty in Brokenness",
+ "cover_title": "Gold in the cracks of your story",
+ "lines": [
+  {
+   "say": "A broken pot is not thrown away. It is repaired with gold.",
+   "fact": "F51",
+   "art": {
+    "seed": 12,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "e3c9a8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.2
+     },
+     {
+      "prop": "bowl",
+      "x": 540,
+      "y": 1120,
+      "size": 2.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "This is kintsugi, the Japanese art of repair using lacquer mixed with gold.",
+   "fact": "F51",
+   "art": "same"
+  },
+  {
+   "say": "Instead of hiding the cracks, the craft makes them shine.",
+   "fact": "F51",
+   "art": {
+    "seed": 13,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "4a5f78"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 760,
+      "size": 1.4
+     },
+     {
+      "prop": "moon",
+      "x": 760,
+      "y": 620,
+      "size": 0.9
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "bowl",
+      "x": 540,
+      "y": 1120,
+      "size": 2.1
+     }
+    ]
+   }
+  },
+  {
+   "say": "The break becomes a part of the object's history.",
+   "fact": "own",
+   "art": {
+    "seed": 14,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "b9a7a0"
+     },
+     {
+      "prop": "scroll",
+      "x": 540,
+      "y": 1120,
+      "size": 2.2
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "say": "We try to hide our own personal failures and breakups.",
+   "fact": "own",
+   "art": {
+    "seed": 15,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "7f8fa3"
+     },
+     {
+      "prop": "cloud",
+      "x": 540,
+      "y": 500,
+      "size": 1.5
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.0
+     },
+     {
+      "prop": "person_sitting",
+      "x": 540,
+      "y": 1140,
+      "size": 1.4
+     }
+    ]
+   }
+  },
+  {
+   "say": "You can see your scars as essential parts of your unique character instead.",
+   "fact": "own",
+   "art": {
+    "seed": 16,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "d9c49a"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "mirror",
+      "x": 540,
+      "y": 1120,
+      "size": 2.2
+     },
+     {
+      "prop": "flower_pot",
+      "x": 350,
+      "y": 1125,
+      "size": 1.2
+     }
+    ]
+   }
+  }
+ ],
+ "end": {
+  "say": "What scar are you ready to treat with gold?"
+ },
+ "caption": "Kintsugi is the Japanese art of repairing broken pottery with gold. It treats breakage as history rather than something to hide. How can you view your own past cracks differently today?",
+ "hashtags": [
+  "#kintsugi",
+  "#philosophy",
+  "#healing",
+  "#mindfulness"
+ ]
+}

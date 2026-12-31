@@ -1,0 +1,7 @@
+{
+ "posts": {},
+ "problems": [
+  "book-reel did not pass the checks after 3 tries: \"He learned that happiness is not a random trait you inherit or choose.\" says more than its facts ['F4'] do; \"Instead, it is a personal skill that you build over time, like physical fitness.\" says more than its facts ['F2'] do",
+  "book-carousel did not pass the checks after 3 tries: slide 5: a list needs 3 to 5 items"
+ ]
+}
