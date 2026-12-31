@@ -1,0 +1,462 @@
+{
+  "shortlist_id": "7825e3b6-612c-45ae-8bc5-96adf321c09d",
+  "correlation_id": "5f15459a-a5f3-4ffc-8fce-b1a277f742a7",
+  "created_at": "2026-12-31T09:46:45Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "518dcbc5-e37b-4608-ad89-35f4ad77e2ef",
+      "rank": 1,
+      "title_en": "Seeing atoms without light",
+      "title_hi": null,
+      "topic_summary": "Physicists have developed a method to observe an atom's quantum state without using light.",
+      "why_now": "This is a major breakthrough in quantum physics that challenges our fundamental understanding of observation.",
+      "audience_value": "It provides a 'mind-blown' moment about the nature of reality, which is great for engagement.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 5h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "The 'Unseen Reality': How we are finally breaking the rules of physics to see the building blocks of the universe.",
+      "storytelling_potential": "It is a fascinating mystery story about how we can know things without 'looking' at them.",
+      "educational_value": "It explains the counter-intuitive nature of quantum mechanics in a simple way.",
+      "evidence_readiness": "The breakthrough is based on recent scientific reporting.",
+      "format_recommendation": "SHORT",
+      "score_total": 76.4,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "It is a fascinating science fact that makes people stop and think."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The idea of 'seeing without light' is inherently cinematic and intriguing."
+        },
+        "novelty": {
+          "score": 10.0,
+          "weight": 0.15,
+          "reason": "Most people have never heard of this and would find it fascinating."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It introduces complex physics concepts in an accessible way."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It is based on a specific scientific breakthrough."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "Great potential for high-quality motion graphics and animations."
+        },
+        "timeliness": {
+          "score": 9.3,
+          "weight": 0.05,
+          "reason": "published 2026-12-31T05:00:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Simplifying quantum mechanics can lead to inaccuracies",
+        "The practical applications for AI or daily life are currently non-existent",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "b10da08d-ce65-44a6-bbfa-bb4c8a9eb2b5",
+          "source_id": "636ea353-2f5d-4e22-ae80-e3d8cf0b557f",
+          "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOUHpIRzRrTmlVSWpsR0h4azJheTNobXE4UENoWTJIMmYwM0NWRTJkZmtRbUNBQlJiQXVhMWszVWhQODBNaTNoS201aHVjZHR2d1FUM1pLMDRuYmNvdW1lN0R0SVp0MXNrV2hxajFpU1R4UC04R3JlRHVhREJrQlpZLTZzX2wyNUotQzRXb0p2S3JRTS01ZnBmbQ?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "How does the 'interaction-free' measurement work?",
+        "What are the implications for quantum computing?",
+        "Why is this considered a breakthrough compared to previous methods?"
+      ]
+    },
+    {
+      "topic_id": "263e8933-0bcc-4b1c-a75b-49a015a412f3",
+      "rank": 2,
+      "title_en": "The Hidden Cost of AI Mistakes",
+      "title_hi": null,
+      "topic_summary": "As AI assistants handle more tasks, the 'accountability gap' grows, where it is unclear who is responsible when an AI makes a costly error.",
+      "why_now": "We are increasingly delegating important tasks to AI, but our legal and social systems haven't caught up to the consequences.",
+      "audience_value": "This helps viewers understand the risks of over-relying on AI and how to protect themselves from automated errors.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 19h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "The 'Accountability Gap'—what happens when your AI assistant ruins your life, and there is no human to blame?",
+      "storytelling_potential": "This can be framed as a cautionary tale about the invisible risks of convenience.",
+      "educational_value": "It teaches the importance of human oversight in an automated world.",
+      "evidence_readiness": "The concept is a known issue in AI ethics and law, though specific Indian context is emerging.",
+      "format_recommendation": "BOTH",
+      "score_total": 75.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Everyone using AI needs to know about the risks of errors and lack of accountability."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The idea of being 'left in the lurch' by an AI is a very relatable fear."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While AI ethics is discussed, the focus on the 'accountability gap' in daily life is a fresh angle."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It provides a critical framework for evaluating AI tools."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "The concept is well-supported by academic and ethical discourse."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "Can use scenarios and dramatizations to show the impact of AI errors."
+        },
+        "timeliness": {
+          "score": 7.4,
+          "weight": 0.05,
+          "reason": "published 2026-12-30T15:08:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The legal framework for AI accountability is still in its infancy.",
+        "It might be difficult to find concrete examples of 'accountability gaps' that have already caused significant harm.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "c298ae26-430f-467b-af55-d9044b74c0d2",
+          "source_id": "de8f1d10-725d-4d44-bfe8-b973411df02e",
+          "url": "https://inc42.com/features/can-india-make-ai-companies-answer-for-their-systems-mistakes/"
+        }
+      ],
+      "suggested_research_questions": [
+        "What are the current legal precedents for AI errors in India?",
+        "How do companies currently handle AI-related customer service failures?",
+        "What are the best practices for users to mitigate these risks?"
+      ]
+    },
+    {
+      "topic_id": "c1c6b999-c7f5-4ef8-b893-83f5d61d13a7",
+      "rank": 3,
+      "title_en": "The Death of Truth in Evaluation",
+      "title_hi": null,
+      "topic_summary": "The rise of AI has created a crisis in how we evaluate information, skills, and truth.",
+      "why_now": "As AI-generated content floods the internet, our traditional ways of testing knowledge are failing.",
+      "audience_value": "Viewers will learn how to build their own 'truth-filter' in an era where AI can fake almost anything.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 7h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "How do you know if you're actually learning or just being fed AI-generated hallucinations?",
+      "storytelling_potential": "This can be presented as a high-stakes detective story about the erosion of objective reality.",
+      "educational_value": "It highlights the necessity of critical thinking and verification skills in the digital age.",
+      "evidence_readiness": "The crisis is widely discussed in academic and media circles, though specific solutions are still emerging.",
+      "format_recommendation": "BOTH",
+      "score_total": 70.1,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Everyone is currently struggling with the reliability of information online."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The concept of a 'crisis of truth' is inherently dramatic and engaging."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While AI misinformation is discussed, the 'crisis of evaluation' angle is a fresh framing."
+        },
+        "educational_value": {
+          "score": 9.0,
+          "weight": 0.1,
+          "reason": "It encourages viewers to develop essential cognitive skills for the future."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "It is a conceptual issue rather than a single data point."
+        },
+        "visual_potential": {
+          "score": 7.0,
+          "weight": 0.05,
+          "reason": "It allows for creative use of deepfake examples and visual metaphors for truth."
+        },
+        "timeliness": {
+          "score": 9.1,
+          "weight": 0.05,
+          "reason": "published 2026-12-31T03:00:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The topic is broad and could become overly abstract without concrete examples.",
+        "It may lean into cynicism rather than actionable advice.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "216855eb-a0e8-4f25-80cf-a37a63d86cba",
+          "source_id": "868ce7a7-ecee-4e40-bbea-50d3a3fd0eb4",
+          "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNRk9WQXRzcVpFRkstYnJHbTZmYnVINFVkWk8tY255QlJWWnBnaDQ2YTZfUnpyU2FLYTlTa3EzaHkzUW93NHVzeXp3Y2J3QTBxZFp6UUdkWWhENGlleE1IQjlyMWlqRmN4bEYwc25Xbm83emFUZzd5WXJ0VlNkbVc3cktUWG9USkhDNHZiNUs4Q2hwZVlzWGs1dmFOZFprbVhZNHVmZdIBqwFBVV95cUxQUGgyempmNW12R3BuWTM3aVRvNFpuYi1ESWUzV29BcERPaHVxb0lrOTR3X2VPRi1kZUpyMlllV0tTUHNaREVXRlpGcVNhUWhDZUFwM09xbDJtSmp1c3RnM0c5OU14eUpUTTI5QXZQRDVwb0UweUNVWTdGMkI1TDRfMWhSaDhNdldoMm1GbTJkeFBFVS14YlRmUm1DVlRpV2NfenQ4UnQ0RFFvQUE?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What are the traditional methods of evaluation that AI has broken?",
+        "How can individuals verify information in an AI-saturated world?",
+        "What does 'trust' look like in an era of synthetic media?"
+      ]
+    },
+    {
+      "topic_id": "cd17b501-34af-4d99-844e-138172ced63e",
+      "rank": 4,
+      "title_en": "Anthropic's Hidden Device Check on Claude Users",
+      "title_hi": null,
+      "topic_summary": "Anthropic ran an undisclosed fraud prevention test that collected device and VPN data from Claude Desktop users, which they are now deleting.",
+      "why_now": "It highlights growing concerns over digital privacy and secret surveillance methods used by AI companies.",
+      "audience_value": "Viewers learn about unexpected data collection practices by major AI firms and how their desktop devices are monitored.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "Explore the hidden ways AI applications track user devices under the guise of security and fraud prevention.",
+      "storytelling_potential": "Can be structured as a tech mystery about what companies track behind our screens.",
+      "educational_value": "Informs users about the hidden digital footprints left when interacting with AI desktop tools.",
+      "evidence_readiness": "Medium, based on Anthropic's admission and deletion of data.",
+      "format_recommendation": "BOTH",
+      "score_total": 69.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 54/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Directly impacts anyone using AI desktop applications and concerned with privacy."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Has a strong investigative angle about hidden digital tracking."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Most users do not realize AI desktop apps run hidden device checks."
+        },
+        "educational_value": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Raises awareness about digital security and corporate data collection."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Acknowledged by the company itself, though exact metrics are missing."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Can use screen recordings of app settings and digital privacy graphics."
+        },
+        "timeliness": {
+          "score": 9.9,
+          "weight": 0.05,
+          "reason": "published 2026-12-31T09:05:49Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The exact number of Indian or global users affected is unknown.",
+        "The specific types of data collected beyond device and VPN info are unclear.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "424216b9-7711-4ac4-a671-8079b6eabdcf",
+          "source_id": "a55b01e1-6fe1-449d-b220-a90b5ffe2966",
+          "url": "https://www.medianama.com/2026/12/223-anthropic-device-check-claude-users/"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific device identifiers were collected during the test?",
+        "How can users protect themselves from undisclosed app monitoring?"
+      ]
+    },
+    {
+      "topic_id": "e4496ea4-9cdd-453e-b2be-125f0579e689",
+      "rank": 5,
+      "title_en": "Is AI making us less intelligent?",
+      "title_hi": null,
+      "topic_summary": "The article questions whether our reliance on AI tools is causing a decline in human cognitive abilities.",
+      "why_now": "As AI becomes integrated into daily tasks, the long-term impact on human brain function is a critical, under-discussed concern.",
+      "audience_value": "It challenges viewers to reflect on whether they are using AI to augment their intelligence or replace their own thinking processes.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 3h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Explore the 'cognitive atrophy' hypothesis: are we outsourcing our critical thinking to machines and losing the ability to solve problems independently?",
+      "storytelling_potential": "This can be framed as a cautionary tale about the 'convenience trap' of modern technology.",
+      "educational_value": "It introduces the concept of cognitive offloading and its potential downsides for personal development.",
+      "evidence_readiness": "The topic is currently more of a philosophical debate than a settled scientific consensus.",
+      "format_recommendation": "BOTH",
+      "score_total": 68.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 50/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Everyone using AI wonders if they are becoming dependent on it."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It taps into a deep, relatable fear about human obsolescence."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While the topic is discussed, it is less saturated than 'AI taking jobs' news."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It encourages viewers to be more intentional about their tool usage."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "The evidence is largely speculative at this stage."
+        },
+        "visual_potential": {
+          "score": 6.0,
+          "weight": 0.05,
+          "reason": "Can use abstract visuals of brain networks and digital interfaces."
+        },
+        "timeliness": {
+          "score": 9.5,
+          "weight": 0.05,
+          "reason": "published 2026-12-31T06:20:45Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Lack of long-term longitudinal studies on AI usage and cognitive decline",
+        "Difficulty in distinguishing between 'becoming less intelligent' and 'changing how we process information'",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "4842b6ae-459e-48ec-a8d2-2ab8156b81d1",
+          "source_id": "6c39388b-52be-4ac5-a686-13c82f9127a6",
+          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOUVIzV1ZMbF9JdW9PbUR3aGdaeElGcnhVYmZ6THlGc0V5T3Roc1dVNWg5a1BMWTVCeDVhb3pQaGtybEVab3lISE1hbVA4aHd2MkVsVFVsalJUNkpIa0U4YWY2Nk9kYXJXQ2hKT1BhR01ieWFmLVdWcldBNU4tRkI3RHJVS3ZoNXctaFZ1d1haMmV2cmJ1VlNEOFpuN2ZtS1cxckFWSi1TUmtEaG1EcVFISXVUdWRCNEd3SkNQb1VHdjhqQk9tUmtPaA?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What does the current research say about cognitive offloading?",
+        "Are there historical parallels to this fear, such as the introduction of the calculator?",
+        "How can one use AI while actively maintaining cognitive sharpness?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "Harvard University AI — Brick Laptops and Lowered MBA Standards - The Korea Daily: lower trend score than the top 30",
+    "Team finds ‘eyes’ in unexpected places in the brain - Futurity: lower trend score than the top 30",
+    "2027 welcomes you to the real world of artificial intelligence: lower trend score than the top 30",
+    "In-person career fairs in the age of AI: Why college kids will wait hours to talk to a human - CNBC: lower trend score than the top 30",
+    "Before agents act, build the guardrails: Lessons from Hexalog and Xane AI: lower trend score than the top 30",
+    "Bitrix24 survey finds AI productivity gains eaten by checks - IT Brief New Zealand: lower trend score than the top 30",
+    "The future of work belongs to problem-solvers - Newswav: lower trend score than the top 30",
+    "The secret to exercise’s brain-protecting power may be hiding in your blood - Science Daily: lower trend score than the top 30",
+    "Korean Researchers Seek Safe AI by Teaching It to Feel Pain - 조선일보: lower trend score than the top 30",
+    "AI everywhere, camera innovations, the future of filmmaking and more for 2027 – A PVC Roundtable Discussion - ProVideo C: lower trend score than the top 30",
+    "Meta exec apologizes for reported comments on humans and future of AI - ABC News - Breaking News, Latest News and Videos: hard flag: COMMON_STORY",
+    "PhysicsWallah to acquire 65.85% stake in SmartSchool, expand K-12 presence: hard flag: COMMON_STORY",
+    "Mayor Min: \"Lead the AI Era with an Eungbyeon Changsin Mindset... Revitalize Jobs and Local Businesses\" - 아시아경제: hard flag: COMMON_STORY",
+    "CMiC on how AI could improve productivity across the construction industry - Construction Week Online: hard flag: COMMON_STORY",
+    "[New Year's Address] Ahn Min-seok, Superintendent of Gyeonggi Provincial Office of Education - 뉴스웍스: hard flag: COMMON_STORY, NO_CLEAR_STORY",
+    "The future of employability depends on how education adapts to an AI-driven economy | Hindustan Times - Hindustan Times: hard flag: COMMON_STORY",
+    "Rubrik CEO says AI hacks collapsed the cybersecurity middle - NewsBytes: hard flag: COMMON_STORY",
+    "The ‘AI and Future of Work’ Series — How the University is preparing students for what is next - The Cavalier Daily: hard flag: COMMON_STORY",
+    "Fintech, AI Corner Nearly 40% Of India’s Startup Funding In 2026: hard flag: COMMON_STORY",
+    "Centre Flags Data Risks From Foreign AI Models, Names Homegrown Alternatives: hard flag: COMMON_STORY",
+    "JPMorgan Chase CEO Jamie Dimon agrees that AI will eliminate jobs, but says that does not mean people won - The Times of: hard flag: COMMON_STORY",
+    "New state law on AI chatbot safety goes into effect Jan. 1 - NewsBreak: Local News & Alerts: hard flag: COMMON_STORY",
+    "SpaceX Tried to Train Grok on 1 Mn Claude Coding Examples: Report: hard flag: COMMON_STORY",
+    "Indian AI Raised $1.7 Bn in 2026—And Left Most Startups Out in the Cold: hard flag: COMMON_STORY",
+    "India Becomes ChatGPT's Largest Market: Are Students Keeping Up With the AI Skills Race? - PW: hard flag: COMMON_STORY",
+    "Higher industrial productivity, competitiveness key to making India a global manufacturing hub - Forbes India: hard flag: COMMON_STORY",
+    "Students Are Optimistic About AI in Class, but Nearly Half of US Teachers Got No Training - Howl.Link: hard flag: COMMON_STORY",
+    "Fujitsu plans to use AI to boost productivity and let headcount shrink through attrition - Crypto Briefing: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "gdelt: rate_limited",
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
