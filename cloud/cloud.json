@@ -170,6 +170,24 @@
     "facebook": "https://www.facebook.com/1569234822929937_122106355347594504"
    },
    "group": "using AI well"
+  },
+  {
+   "date": "2026-12-31",
+   "status": "posted",
+   "topic": "Why AI makes up sources: A made-up link can look as normal as a real one",
+   "type": "kit",
+   "url": "https://www.ibm.com/think/topics/ai-hallucinations",
+   "source_title": "AI links look real, but are guesses.",
+   "kind": "article",
+   "category": "how AI works",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhmKJqsDaoR/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhmKJqsDaoR/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544228592524845056/",
+    "facebook": "https://www.facebook.com/1569234822929937_122106693345594504"
+   },
+   "group": "how AI works"
   }
  ],
  "day": {
@@ -177,21 +195,24 @@
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-31T07:51:21.041403+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhmKJqsDaoR/"
    },
    "linkedin": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-31T07:51:21.041403+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544228592524845056/"
    },
    "facebook": {
     "tries": 1,
-    "status": "sending",
+    "status": "posted",
     "last": "2026-12-31T07:51:21.041403+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122106693345594504"
    }
   },
   "post": {
