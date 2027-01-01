@@ -194,21 +194,21 @@
   "date": "2027-01-01",
   "places": {
    "instagram": {
-    "tries": 1,
+    "tries": 2,
     "status": "failed",
-    "last": "2027-01-01T07:51:13.556176+05:30",
+    "last": "2027-01-01T08:51:45.643409+05:30",
     "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    },
    "linkedin": {
-    "tries": 1,
+    "tries": 2,
     "status": "failed",
-    "last": "2027-01-01T07:51:13.556176+05:30",
+    "last": "2027-01-01T08:51:45.643409+05:30",
     "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    },
    "facebook": {
-    "tries": 1,
+    "tries": 2,
     "status": "failed",
-    "last": "2027-01-01T07:51:13.556176+05:30",
+    "last": "2027-01-01T08:51:45.643409+05:30",
     "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    }
   },
