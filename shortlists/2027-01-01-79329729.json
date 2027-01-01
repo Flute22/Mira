@@ -1,0 +1,465 @@
+{
+  "shortlist_id": "79329729-9622-418e-b1eb-d5660090b079",
+  "correlation_id": "dbad8588-43c1-46c9-bf29-eeb747bcb989",
+  "created_at": "2027-01-01T10:04:22Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "808558fa-0cf7-4df0-b4e5-73b64cf58ec3",
+      "rank": 1,
+      "title_en": "Hunting Aliens with Factory Gases and AI",
+      "title_hi": null,
+      "topic_summary": "Scientists are using artificial intelligence alongside the search for industrial factory gases to hunt for alien civilizations.",
+      "why_now": "Advances in machine learning are allowing astronomers to spot atmospheric pollutants on distant planets that might indicate intelligent life.",
+      "audience_value": "Viewers discover a fascinating, unorthodox intersection between industrial pollution and astrobiology.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 5h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Focus on the irony that we might find alien intelligence by looking for the same dirty industrial gases we produce on Earth.",
+      "storytelling_potential": "It features a surprising, highly cinematic premise that immediately hooks the viewer.",
+      "educational_value": "It teaches viewers how astrobiologists use atmospheric chemistry and AI to scan exoplanets for technosignatures.",
+      "evidence_readiness": "The source is a single headline, so specific research papers or methodologies are unknown from the text.",
+      "format_recommendation": "BOTH",
+      "score_total": 70.9,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The combination of aliens, factory pollution, and AI is deeply intriguing and stands out."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Creates a strong narrative hook about looking for alien smog in deep space."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most people have never heard of using artificial intelligence to hunt for industrial gases in space."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Introduces fascinating concepts in astrobiology, technosignatures, and machine learning."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 3.0,
+          "weight": 0.1,
+          "reason": "Only a headline is provided, requiring external lookup of the underlying scientific study."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "Offers incredible visual potential combining deep space imagery, exoplanets, and AI data streams."
+        },
+        "timeliness": {
+          "score": 9.3,
+          "weight": 0.05,
+          "reason": "published 2027-01-01T04:41:25Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The exact scientific paper or space agency involved is not specified in the snippet.",
+        "It is unknown how feasible or speculative this alien-hunting method actually is.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "981ed4f0-d464-47ac-8576-ecd3963cc95e",
+          "source_id": "e62faa84-9ef6-46db-8869-c898c13d2bac",
+          "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQMDBpU0JBbDRZNGtrd0s0bm1TX0pJT3c5VlNoMVdiS1I1Y3RWNVZEdl93TXFHcmpjQVpyZTFzT0x1Qkh2b3Etemhic0N0ZHZBcnJ2RS04dUhDemNyNnY3YWpsTFFiM2lDUXVEektnTjdXYV81eEJ0Ql9FUS03UjYtRjI4eUtPLUJu?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "Which specific factory gases or technosignatures are scientists programming AI to look for?",
+        "What specific exoplanets or telescopes are being analyzed using this method?"
+      ]
+    },
+    {
+      "topic_id": "83a93cee-48ec-4135-b53e-c21d44fdd7a4",
+      "rank": 2,
+      "title_en": "Adani's Massive Nuclear and AI Bet in India",
+      "title_hi": null,
+      "topic_summary": "The Adani group plans to invest Rs 2.5 lakh crore in nuclear power and commit $100 billion to AI data centres as part of generational bets on national power.",
+      "why_now": "Energy constraints are becoming the single biggest bottleneck for the global expansion of artificial intelligence.",
+      "audience_value": "Indian viewers see how massive national infrastructure intersects directly with the future of global AI power.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions lakh.",
+      "recommended_angle": "Explore how the future of AI is tied directly to nuclear energy and why data centres are the new battlegrounds of geopolitical power.",
+      "storytelling_potential": "It connects massive industrial scale with the invisible digital world of AI in a dramatic way.",
+      "educational_value": "Teaches viewers why AI requires unprecedented amounts of electricity and how energy production shapes tech dominance.",
+      "evidence_readiness": "Announced corporate strategy and investment figures are documented in the source text.",
+      "format_recommendation": "BOTH",
+      "score_total": 70.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.7,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 54/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Massive infrastructure investments in India give local viewers a tangible sense of the physical scale of AI."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "The stark contrast between nuclear power plants and digital AI chips offers strong visual and narrative contrast."
+        },
+        "novelty": {
+          "score": 6.0,
+          "weight": 0.15,
+          "reason": "While data centre energy is discussed globally, massive domestic nuclear integration is a unique angle for Indian audiences."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "Clearly explains the physical power limitations and infrastructure realities behind software AI models."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions lakh."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Backed by corporate announcement figures, though execution details require verification."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Combines striking imagery of nuclear reactors and futuristic server farms."
+        },
+        "timeliness": {
+          "score": 9.9,
+          "weight": 0.05,
+          "reason": "published 2027-01-01T09:27:22Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Long-term execution and timelines for these massive capital expenditures are uncertain.",
+        "Specific power generation capacity allocated directly to AI versus general grid use is unknown.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "eba37d73-14ff-41da-8c2b-2efec0ea141d",
+          "source_id": "8f7c0941-c575-491e-91fa-37f2cb4bf74e",
+          "url": "https://yourstory.com/2027/01/adani-bets-rs-25-lakh-cr-on--nuclear-power-commits-100b-to-ai-data-centres"
+        }
+      ],
+      "suggested_research_questions": [
+        "How much electricity will these planned AI data centres actually consume?",
+        "What role will nuclear energy play in powering India's future tech infrastructure?"
+      ]
+    },
+    {
+      "topic_id": "edeccca7-1f07-44e6-8ca6-950c0d303063",
+      "rank": 3,
+      "title_en": "The Privacy Risk in AI Coding Tools",
+      "title_hi": null,
+      "topic_summary": "An issue report reveals that OpenAI's Codex Desktop was sending raw Git diffs containing sensitive credentials to analytics, even when disabled.",
+      "why_now": "It highlights the massive security risks of using AI coding assistants in professional environments.",
+      "audience_value": "Developers and tech-savvy users need to know that their 'private' AI tools might be leaking sensitive data.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "Is your AI coding assistant leaking your secrets? The hidden privacy failure in AI developer tools.",
+      "storytelling_potential": "It is a 'tech horror' story that warns developers about the dangers of trusting AI with sensitive codebases.",
+      "educational_value": "It educates viewers on the importance of data privacy and the risks of telemetry in AI software.",
+      "evidence_readiness": "The issue report exists, but the current status is unknown.",
+      "format_recommendation": "SHORT",
+      "score_total": 66.2,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Developers and tech professionals are deeply concerned about data security."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It is a compelling 'cautionary tale' for the tech community."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While data privacy is common, specific instances of AI tools leaking credentials are less discussed."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It provides a practical lesson on security hygiene in the AI era."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "The GitHub issue serves as primary evidence."
+        },
+        "visual_potential": {
+          "score": 4.0,
+          "weight": 0.05,
+          "reason": "Mostly code snippets and issue tracker screenshots."
+        },
+        "timeliness": {
+          "score": 9.9,
+          "weight": 0.05,
+          "reason": "published 2027-01-01T09:30:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The issue might have been patched since the report.",
+        "The extent of the data leak is unknown.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "e840a1c1-390d-4fe1-96db-9a7747308566",
+          "source_id": "e8bfa342-e128-4290-ba5c-c9413c971a11",
+          "url": "https://github.com/openai/codex/issues/71902"
+        }
+      ],
+      "suggested_research_questions": [
+        "Has this issue been resolved by OpenAI?",
+        "What other AI coding tools have similar telemetry risks?",
+        "How can developers protect their credentials when using AI tools?"
+      ]
+    },
+    {
+      "topic_id": "2228e2cf-4be5-4817-afa3-753c4e095e4c",
+      "rank": 4,
+      "title_en": "Decoding Animal Language with AI",
+      "title_hi": null,
+      "topic_summary": "A 10 million dollar AI challenge has sparked a debate on whether humans will soon understand what animals are saying.",
+      "why_now": "Advances in audio processing models make cross-species communication a growing field of discussion.",
+      "audience_value": "Viewers get a fascinating glimpse into a future where we might decode non-human languages.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 7h old; 1 independent source group(s)",
+      "india_relevance": "LOW",
+      "india_relevance_explanation": "Found in the India news feed, but India is not mentioned.",
+      "recommended_angle": "Discuss the philosophical and technical hurdles of using AI to decode animal communication.",
+      "storytelling_potential": "It creates a sense of wonder about talking to pets and wild animals using machine learning.",
+      "educational_value": "Explains how audio pattern matching is being pushed beyond human language.",
+      "evidence_readiness": "Low, as the text only mentions the existence of a challenge and a debate.",
+      "format_recommendation": "BOTH",
+      "score_total": 64.6,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The idea of understanding animals appeals to a very broad and curious audience."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Strong sci-fi-like hook about talking to pets or wildlife."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most people have not heard about this specific multi-million dollar challenge yet."
+        },
+        "educational_value": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Introduces concepts of audio machine learning and ethology."
+        },
+        "india_relevance": {
+          "score": 3,
+          "weight": 0.1,
+          "reason": "Found in the India news feed, but India is not mentioned."
+        },
+        "evidence_readiness": {
+          "score": 3.0,
+          "weight": 0.1,
+          "reason": "Only a high-level mention of a challenge exists in the source text."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Great potential for clips of animals and audio waveform visualizations."
+        },
+        "timeliness": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "published 2027-01-01T02:42:15Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Distinguishing between actual communication and mere pattern recognition",
+        "The current realistic timeline of these research efforts",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "dd8796a0-c4d5-40e2-9b95-3ef925940891",
+          "source_id": "9b98da01-bc52-4d44-b575-12b0ac1bd7ef",
+          "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdUI0b2k5eUszMWtZTUhMdzVJS0JLYVZhdDlqZWdiY0NOOUpOSDlFVTBWcHAzXzJQTEctVnVreWhkZXpEUlFvVnNXb2hHQ3lYNnNWU1hyUzJ1d0dLQ1dFeDZWcTJhdWxBSS1XdFFSUWx2dkd3MGFqRFhmQjVsVjJXMFJnWjhGRG5QVVhVUV96dmU0aTREbm5qWmI2Z9IBoAFBVV95cUxQWVZ6ZUc2b3Z1ZVNxU1d1bDlJZW03Y2V1a2R5ek9nNl9DQjJCUS1sTUhGRW5ZSEVCdGE4WUpncVhDYWlTSTlsTzZjeHRwNXRBXzVXQ0JoajBLS2dHcExVMFExeWNjaXUzc0dIT3dZOTdDRFMtaDBDWHRxZkszYkMzZGtxNXZhR0lhUTM2RHpxbkhjUDhWdXRYeWQxMkwxbllP?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "What is the details of this 10 million dollar AI challenge?",
+        "Which animals are researchers currently focusing on translating?",
+        "What do linguistics experts say about the feasibility of decoding animal communication?"
+      ]
+    },
+    {
+      "topic_id": "e47baed0-7c78-455f-bca7-a293f4c0a96d",
+      "rank": 5,
+      "title_en": "The Hidden 'Nerfing' of AI Models",
+      "title_hi": null,
+      "topic_summary": "NerfCheck is a community-driven project designed to track when AI models are silently updated or 'nerfed' by their creators.",
+      "why_now": "Users are increasingly suspicious that AI models get worse over time, and this tool attempts to quantify that decline.",
+      "audience_value": "It helps viewers understand that the AI tools they rely on are not static and may actually lose capabilities without notice.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "Are your AI tools getting dumber? How a new community project is exposing the 'silent updates' that change how AI performs.",
+      "storytelling_potential": "This taps into the 'AI gaslighting' narrative that many power users feel when their favorite models stop working as expected.",
+      "educational_value": "It teaches viewers about model drift and the lack of transparency in proprietary AI development.",
+      "evidence_readiness": "The existence of the project is clear, but the efficacy of its tracking methods is unknown.",
+      "format_recommendation": "SHORT",
+      "score_total": 63.2,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.5,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most AI users have felt their tools change and would be interested in a way to track it."
+        },
+        "storytelling_potential": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "It frames AI as a mysterious, shifting product rather than a fixed utility."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most people assume AI models are static, so the idea of 'tracking nerfs' is fresh."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "It introduces the concept of model drift and the black-box nature of AI updates."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "The project exists, but the data it produces needs validation."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Mostly relies on charts and UI screenshots."
+        },
+        "timeliness": {
+          "score": 9.9,
+          "weight": 0.05,
+          "reason": "published 2027-01-01T09:30:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The technical accuracy of the tracking methodology is unverified.",
+        "It is unclear if 'nerfing' is intentional or a side effect of optimization.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "a4440d36-e183-42e3-aa40-4d46dc29482f",
+          "source_id": "e66f9bb8-a312-446a-a115-60968419bf38",
+          "url": "https://www.nerfcheck.com/"
+        }
+      ],
+      "suggested_research_questions": [
+        "How exactly does NerfCheck measure performance degradation?",
+        "Is there empirical evidence that major models are being 'nerfed'?",
+        "What are the common reasons AI companies update models in ways that reduce performance?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "How AI Broke the Indian IT Business Model: no page about it could be read",
+    "Learning After AI Surpasses Humans: no page about it could be read",
+    "Machines love Humanities: When AI seeks meaning, should humans rethink their purpose? - The Economic Times: lower trend score than the top 30",
+    "AI and the productivity statistics - Livemint: lower trend score than the top 30",
+    "The Coming of Age for AI Coding Agents: lower trend score than the top 30",
+    "Can you trust AI to detect skin cancer? What a new study reveals - NewsBreak: Local News & Alerts: lower trend score than the top 30",
+    "India’s Banks are Losing to Hackers in the Race Against Time: lower trend score than the top 30",
+    "The Class of 2027: When AI-Raised Graduates Begin Shaping the Future of Leadership - ednews.africa: lower trend score than the top 30",
+    "AI Boosts Productivity but Fails to Lift Sales and Profit - 조선일보: lower trend score than the top 30",
+    "NexusTek Announces Microsoft Secure AI Productivity Specialization: What Buyers Should Verify - Windows Forum: lower trend score than the top 30",
+    "Pitching in: A scholarship fund for Toronto Metropolitan University students - The Globe and Mail: lower trend score than the top 30",
+    "NexusTek Earns Microsoft Secure AI Productivity Advanced Specialization - The Manila Times: lower trend score than the top 30",
+    "Anthropic to audit data practices and vendor ties after Claude privacy incidents: hard flag: COMMON_STORY",
+    "China calls for strict controls on AI to curb extreme risk in new draft law: hard flag: COMMON_STORY",
+    "India Inc's 2027 target: Hire, higher; create greater value with AI - The Economic Times: hard flag: COMMON_STORY",
+    "Samsung Extends Nota AI Deal to Boost Galaxy S27 AI Capabilities - SammyGuru: hard flag: COMMON_STORY",
+    "Learning how to live when AI changes the rules [Humanity in Tech] - The Korea Herald: hard flag: COMMON_STORY, NO_CLEAR_STORY",
+    "Deputy Minister stresses independent thinking for students in AI era - ANTARA News: hard flag: COMMON_STORY",
+    "Teaching writing in an age of AI - National Literacy Trust: hard flag: COMMON_STORY",
+    "From dusty library stacks to the AI era — Wan Izlina Wan Ibrahim - Malay Mail: hard flag: COMMON_STORY, NO_CLEAR_STORY",
+    "AI use at work rises to 53% across 8 countries: Indeed - Outsource Accelerator: hard flag: COMMON_STORY",
+    "F @# $ the AI Bubble: hard flag: COMMON_STORY, NO_CLEAR_STORY",
+    "Georgia in 2026 : a landslide election , data centers , changes for education and the environment: hard flag: NO_CLEAR_STORY",
+    "AI reached new heights last year , here are 4 expert predictions for what will happen in 2027: hard flag: COMMON_STORY",
+    "Our top 5 predictions for higher education in 2027: hard flag: COMMON_STORY",
+    "Church Teacher College to host special education conference January 8 | News: hard flag: COMMON_STORY, NO_CLEAR_STORY",
+    "South Korea Seeks AI Partners With ₩4 . 6 Trillion in Public Funding: hard flag: COMMON_STORY",
+    "Eight AI Firms Hire Auditors Under White House Accord: hard flag: COMMON_STORY",
+    "Ex - Humane Employee Calls AI Pin Launch a Sobering Lesson in Hubris: hard flag: COMMON_STORY",
+    "This Popular Snack May Support Brain Health Among Older Adults - GOODNET - Gateway to Doing Good: hard flag: NO_CLEAR_STORY",
+    "Who's Responsible for AI? The Future of Humans and Machines - Monks & Merrill - iHeart: hard flag: NO_CLEAR_STORY",
+    "New study puts AI health apps to the test - NewsBreak: Local News & Alerts: hard flag: COMMON_STORY",
+    "Beyond Scholarships: How NGOs Can Secure Corporate Funding for Digital Learning, Inclusive Education and Teacher Trainin: hard flag: COMMON_STORY"
+  ],
+  "collection_limitations": [
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
