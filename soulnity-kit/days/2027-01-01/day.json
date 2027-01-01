@@ -1,10 +1,10 @@
 {
  "posts": {
   "topic-reel": {
-   "status": "ready",
+   "status": "unclear",
    "tries": 1,
    "last": "2027-01-01T23:46:35.122403+05:30",
-   "why": "",
+   "why": "network error: [Errno 32] Broken pipe",
    "link": ""
   }
  },
