@@ -191,237 +191,28 @@
   }
  ],
  "day": {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "places": {
    "instagram": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-31T07:51:21.041403+05:30",
-    "why": "",
-    "link": "https://www.instagram.com/p/DhmKJqsDaoR/"
+    "status": "failed",
+    "last": "2027-01-01T07:51:13.556176+05:30",
+    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    },
    "linkedin": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-31T07:51:21.041403+05:30",
-    "why": "",
-    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544228592524845056/"
+    "status": "failed",
+    "last": "2027-01-01T07:51:13.556176+05:30",
+    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    },
    "facebook": {
     "tries": 1,
-    "status": "posted",
-    "last": "2026-12-31T07:51:21.041403+05:30",
-    "why": "",
-    "link": "https://www.facebook.com/1569234822929937_122106693345594504"
+    "status": "failed",
+    "last": "2027-01-01T07:51:13.556176+05:30",
+    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
    }
   },
-  "post": {
-   "maker": "kit",
-   "carousel": {
-    "slug": "why-ai-makes-up-sources",
-    "theme": "paper",
-    "name": "Khushal Sinhmar",
-    "topic": "Why AI makes things up",
-    "slides": [
-     {
-      "layout": "hook",
-      "title": "AI links look real, but are ((guesses)).",
-      "note": "it guesses letters instead of checking links",
-      "art": "robot"
-     },
-     {
-      "layout": "picture",
-      "title": "AI models do not check if links exist.",
-      "body": "They just guess letters that normally follow each other in text.",
-      "art": "magnifier"
-     },
-     {
-      "layout": "steps",
-      "title": "How it learns to write URLs",
-      "steps": [
-       [
-        "Read",
-        "It learns patterns from massive databases."
-       ],
-       [
-        "Notice",
-        "It sees which letters go together."
-       ],
-       [
-        "Guess",
-        "It predicts the next letters."
-       ],
-       [
-        "Output",
-        "It builds an authoritative-looking response."
-       ]
-      ]
-     },
-     {
-      "layout": "picture",
-      "title": "It makes things up when data is sparse.",
-      "body": "Models make up information, which means they confabulate when facts are sparse, missing, or ambiguous.",
-      "art": "brain"
-     },
-     {
-      "layout": "text",
-      "title": "A fake link looks just like a ==real== one.",
-      "body": "It outputs an authoritative-looking response that may combine completely fake URLs, facts, or citations.",
-      "typed": [
-       "https",
-       "://",
-       "example",
-       ".com"
-      ]
-     },
-     {
-      "layout": "note",
-      "title": "How to stay safe",
-      "items": [
-       "Never trust a link without checking",
-       "Ask AI for the source name",
-       "Search the web to verify it",
-       "Remember it guesses letters, not facts"
-      ]
-     },
-     {
-      "layout": "hook",
-      "title": "AI predicts letters. ==Check== facts.",
-      "note": "save this for your next chat",
-      "art": "bookmark"
-     }
-    ]
-   },
-   "topic": "Why AI makes up sources: A made-up link can look as normal as a real one",
-   "group": "how AI works",
-   "title": "AI links look real, but are guesses.",
-   "source_title": "AI links look real, but are guesses.",
-   "type": "kit",
-   "kind": "article",
-   "category": "how AI works",
-   "url": "https://www.ibm.com/think/topics/ai-hallucinations",
-   "source": "Facts checked with: IBM, Google, OpenAI",
-   "by": "IBM",
-   "facts": [
-    {
-     "fact": "AI models do not check if a link exists and instead guess letters that normally follow each other in text.",
-     "sources": {
-      "https://www.ibm.com/think/topics/ai-hallucinations": "ibm.com",
-      "https://developers.google.com/machine-learning/crash-course/llm/transformers": "google.com"
-     }
-    },
-    {
-     "fact": "First, the AI model is trained on a massive text database to learn common letter and word patterns.",
-     "sources": {
-      "https://www.ibm.com/think/topics/ai-hallucinations": "ibm.com",
-      "https://developers.google.com/machine-learning/crash-course/llm/transformers": "google.com"
-     }
-    },
-    {
-     "fact": "Finally, the system outputs an authoritative-looking response that may combine completely fake URLs, facts, or citations.",
-     "sources": {
-      "https://www.ibm.com/think/topics/ai-hallucinations": "ibm.com"
-     }
-    },
-    {
-     "fact": "The main limit of this approach is that models make up confabulations when information is sparse, missing, or ambiguous.",
-     "sources": {
-      "https://www.ibm.com/think/topics/ai-hallucinations": "ibm.com",
-      "https://openai.com/index/why-language-models-hallucinate/": "openai.com"
-     }
-    }
-   ],
-   "not_confirmed": [],
-   "went_wrong": [
-    "try 1: slide 6: one of the items has 9 words, the limit is 8; slide 6: one of the items has 9 words, the limit is 8; slide 2: \"It never checks if a link exists.\" is not supported by RESEARCH (The FACTS state that AI models do not check if a link exists, but using the absolute term 'never' is not explicitly supported by the provided source text.); say only what RESEARCH says, or cut it; slide 1: why the source does not exist (The subtitle is vague; change it to explain that AI just guesses letters instead of checking real links.); slide 4: confabulations (The technical word confabulations is used without an explanation on the same slide; explain it simply as making things up.)",
-    "try 2: slide 3: the text does not fit, make it shorter; slide 7: the text does not fit, make it shorter; slide 2: \"AI models do not look up real websites on the internet.\" is not supported by RESEARCH (The FACTS state that AI models do not check if a link exists, but they do not explicitly state that AI models never look up real websites on the internet.); say only what RESEARCH says, or cut it; slide 4: confabulate (explain this technical word simply on the same slide)",
-    "try 3: slide 7: the text does not fit, make it shorter; slide 5: \"Because it matches the patterns it learned during training, the made-up URL reads smoothly and tricks you easily.\" is not supported by RESEARCH (FACTS do not mention that URLs trick users easily or that they read smoothly.); say only what RESEARCH says, or cut it; slide 4: Models make up information, or confabulate, when facts are sparse, missing, or ambiguous. (Explain the difficult word confabulate on the slide to keep a 15-year-old reader engaged.)",
-    "left as it is: slide 4: Models make up information, which means they confabulate when facts are sparse, missing, or ambiguous. (Explain the difficult word 'confabulate' on the same slide for a 15-year-old.)"
-   ],
-   "fell_back": "Why multitasking is making you slower, not faster: still not right after 3 fixes: try 4: slide 1: the text does not fit, make it shorter; slide 3: Bottleneck A mental traffic jam blocking two tasks. Resources You have a limited amount of focus. Functions Planning and memory are the hardest parts. (The technical word bottleneck is used without a clear explanation on the same slide | What a QR code actually contains: the surprise could not be confirmed (The provided facts do not discuss what people commonly think a QR code holds versus its actual string or URL content.)",
-   "cut": 0,
-   "slides": [
-    {
-     "layout": "hook",
-     "title": "AI links look real, but are ((guesses)).",
-     "note": "it guesses letters instead of checking links",
-     "art": "robot"
-    },
-    {
-     "layout": "picture",
-     "title": "AI models do not check if links exist.",
-     "body": "They just guess letters that normally follow each other in text.",
-     "art": "magnifier"
-    },
-    {
-     "layout": "steps",
-     "title": "How it learns to write URLs",
-     "steps": [
-      [
-       "Read",
-       "It learns patterns from massive databases."
-      ],
-      [
-       "Notice",
-       "It sees which letters go together."
-      ],
-      [
-       "Guess",
-       "It predicts the next letters."
-      ],
-      [
-       "Output",
-       "It builds an authoritative-looking response."
-      ]
-     ]
-    },
-    {
-     "layout": "picture",
-     "title": "It makes things up when data is sparse.",
-     "body": "Models make up information, which means they confabulate when facts are sparse, missing, or ambiguous.",
-     "art": "brain"
-    },
-    {
-     "layout": "text",
-     "title": "A fake link looks just like a ==real== one.",
-     "body": "It outputs an authoritative-looking response that may combine completely fake URLs, facts, or citations.",
-     "typed": [
-      "https",
-      "://",
-      "example",
-      ".com"
-     ]
-    },
-    {
-     "layout": "note",
-     "title": "How to stay safe",
-     "items": [
-      "Never trust a link without checking",
-      "Ask AI for the source name",
-      "Search the web to verify it",
-      "Remember it guesses letters, not facts"
-     ]
-    },
-    {
-     "layout": "hook",
-     "title": "AI predicts letters. ==Check== facts.",
-     "note": "save this for your next chat",
-     "art": "bookmark"
-    }
-   ],
-   "caption": "AI links look totally real, but they are just guesses. The system does not check if a link exists. It only guesses the next letters.",
-   "linkedin": "AI models do not check if links exist when you ask them questions.\nThey just guess letters that normally follow each other in text.\nThis means they often make up fake web addresses.\nThe system outputs a confident response that looks real.\nAlways search the web to verify links before you click.\nHow do you usually check your sources?",
-   "hashtags": [
-    "#ArtificialIntelligence",
-    "#TechSafety",
-    "#StudentTips",
-    "#DigitalSkills"
-   ],
-   "instagram_text": "AI links look totally real, but they are just guesses. The system does not check if a link exists. It only guesses the next letters.\n\nFacts checked with: IBM, Google, OpenAI\nhttps://www.ibm.com/think/topics/ai-hallucinations\n\n#ArtificialIntelligence #TechSafety #StudentTips #DigitalSkills",
-   "linkedin_text": "AI models do not check if links exist when you ask them questions.\nThey just guess letters that normally follow each other in text.\nThis means they often make up fake web addresses.\nThe system outputs a confident response that looks real.\nAlways search the web to verify links before you click.\nHow do you usually check your sources?\n\nFacts checked with: IBM, Google, OpenAI\nhttps://www.ibm.com/think/topics/ai-hallucinations\n\n#ArtificialIntelligence #TechSafety #StudentTips #DigitalSkills",
-   "media_on": false,
-   "pages": 7
-  }
+  "post": null
  },
  "extra": {
   "date": "2026-12-26",
