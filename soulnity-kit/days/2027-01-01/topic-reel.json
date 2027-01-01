@@ -1,0 +1,169 @@
+{
+ "type": "reel",
+ "about": "topic",
+ "slug": "seneca-wasting-time",
+ "topic": "Seneca on Wasting Time",
+ "cover_title": "You do not have a short life",
+ "lines": [
+  {
+   "say": "You feel like there are never enough hours in the day.",
+   "fact": "own",
+   "art": {
+    "seed": 11,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "a7aeb8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.2
+     },
+     {
+      "prop": "clock",
+      "x": 540,
+      "y": 870,
+      "size": 2.1
+     }
+    ]
+   }
+  },
+  {
+   "say": "You spend hours looking at your phone, and then wonder where the evening went.",
+   "fact": "own",
+   "art": "same"
+  },
+  {
+   "say": "Seneca, a Roman philosopher and advisor to Emperor Nero, had a strange answer for this.",
+   "fact": [
+    "F51",
+    "F54"
+   ],
+   "art": {
+    "seed": 12,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 1130,
+      "size": 1.2,
+      "color": "d9c49a"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.2
+     },
+     {
+      "prop": "greek_temple",
+      "x": 540,
+      "y": 1130,
+      "size": 1.8
+     },
+     {
+      "prop": "scroll",
+      "x": 540,
+      "y": 950,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "He argued that life is not actually short, but that we waste a great deal of it.",
+   "fact": "own",
+   "art": {
+    "seed": 13,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 1000,
+      "size": 1.2,
+      "color": "3f5d8c"
+     },
+     {
+      "prop": "moon",
+      "x": 740,
+      "y": 620,
+      "size": 1.0
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 760,
+      "size": 1.2
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.2
+     },
+     {
+      "prop": "hourglass",
+      "x": 540,
+      "y": 1120,
+      "size": 2.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "We are careful with money, but careless with time.",
+   "fact": "own",
+   "art": "same"
+  },
+  {
+   "say": "Put down the screen, and the hours come back to you.",
+   "fact": "own",
+   "art": {
+    "seed": 14,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 1000,
+      "size": 1.2,
+      "color": "e3c9a8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1135,
+      "size": 1.1
+     },
+     {
+      "prop": "phone_person",
+      "x": 540,
+      "y": 1120,
+      "size": 1.6
+     },
+     {
+      "prop": "chair",
+      "x": 300,
+      "y": 1120,
+      "size": 1.2
+     }
+    ]
+   }
+  }
+ ],
+ "end": {
+  "say": "What would you do today if you stopped wasting time?"
+ },
+ "caption": "Lucius Annaeus Seneca taught that time is our most valuable yet neglected possession. We lose most of it by doing nothing, or doing the wrong thing. How will you spend your hours today?",
+ "hashtags": [
+  "#philosophy",
+  "#stoicism",
+  "#seneca",
+  "#focus",
+  "#mindfulness"
+ ]
+}

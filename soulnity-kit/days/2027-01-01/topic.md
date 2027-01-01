@@ -1,4 +1,4 @@
 # Seneca on Wasting Time
 
-- Surprise: Seneca wrote that life is long enough if we know how to use it, rather than wasting most of it on trivial pursuits.
-- Use today: Helps people struggling with constant phone scrolling and modern distractions by teaching intentional time use.
+- Surprise: Seneca argued that we do not actually have a short time to live, but that we simply waste a great deal of it.
+- Use today: Helps people struggling with phone addiction and feeling like there are never enough hours in the day.
