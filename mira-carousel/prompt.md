@@ -22,7 +22,7 @@ ALREADY POSTED (do not repeat these ideas):
 
 # The story, 6 to 8 slides
 
-1. Hook: the surprise, as a plain claim. Layout "hook".
+1. Hook: the surprise, as a plain claim of 3 to 5 words, 28 characters at most, so it fits on one or two short lines. Layout "hook". Its note is not shown on this slide.
 2. What is really happening, in simple words.
 3. Show it with the example.
 4. How it works, as a loop or steps.

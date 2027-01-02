@@ -1,0 +1,156 @@
+{
+ "type": "reel",
+ "about": "book",
+ "slug": "space-between-thoughts",
+ "topic": "Almanack of Naval Ravikant",
+ "cover_title": "Where is enlightenment found",
+ "lines": [
+  {
+   "say": "Why is sitting on a mountaintop for thirty years the wrong way to find enlightenment?",
+   "fact": [
+    "F3"
+   ],
+   "art": {
+    "seed": 15,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "4f6d8c"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 700,
+      "size": 1.1
+     },
+     {
+      "prop": "mountains",
+      "x": 540,
+      "y": 960,
+      "size": 1.186
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1140,
+      "size": 1.2
+     },
+     {
+      "prop": "monk",
+      "x": 540,
+      "y": 1130,
+      "size": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "say": "Most people think enlightenment is a distant spiritual goal.",
+   "fact": [
+    "F3"
+   ],
+   "art": {
+    "seed": 16,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "d4c4a8"
+     },
+     {
+      "prop": "sun",
+      "x": 780,
+      "y": 620,
+      "size": 0.8
+     },
+     {
+      "prop": "mountains",
+      "x": 540,
+      "y": 1100,
+      "size": 1.186
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1150,
+      "size": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "say": "You do not need to wait for decades.",
+   "fact": [
+    "F1"
+   ],
+   "art": {
+    "seed": 18,
+    "items": [
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.0
+     },
+     {
+      "prop": "chair",
+      "x": 540,
+      "y": 1120,
+      "size": 1.8
+     },
+     {
+      "prop": "person_sitting",
+      "x": 520,
+      "y": 930,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "You can reach this quiet space right now.",
+   "fact": [
+    "F1"
+   ],
+   "art": {
+    "seed": 19,
+    "items": [
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.0
+     },
+     {
+      "prop": "diya",
+      "x": 540,
+      "y": 1130,
+      "size": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "say": "Enlightenment is defined as the space between your thoughts that you can reach right now.",
+   "fact": [
+    "F2"
+   ],
+   "art": "same"
+  }
+ ],
+ "end": {
+  "say": "Can you notice the silence between your thoughts for just five seconds?"
+ },
+ "caption": "Enlightenment is not a mountaintop reward you wait thirty years for. It is the quiet space between your thoughts that you can reach right now. From The Almanack of Naval Ravikant by Eric Jorgenson. Can you notice the silence between your thoughts for five seconds?",
+ "hashtags": [
+  "#books",
+  "#navalravikant",
+  "#mindfulness",
+  "#peace"
+ ]
+}

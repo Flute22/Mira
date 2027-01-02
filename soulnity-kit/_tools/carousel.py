@@ -73,27 +73,49 @@ class Page:
         return out.image()
 
 
+def two_lines(text, kind, size, width, least=50):
+    """The biggest size at which a first-page title stays within two lines."""
+    while size > least and len(wrap(text, kind, size, width)) > 2:
+        size -= 2
+    return size
+
+
 def slide(q, n, total, topic, theme, seed):
-    """One slide as a picture, and True if everything fits."""
+    """One slide as a picture, and True if everything fits. Long words get a smaller letter before they fail."""
+    for z in (1, .92, .84, .76):
+        im, fits = draw_slide(q, n, total, topic, theme, seed, z)
+        if fits:
+            break
+    return im, fits
+
+
+def draw_slide(q, n, total, topic, theme, seed, z=1):
     p, k, last = Page(theme, seed), q["layout"], 1236
     if total > 1:
         p.words.append((topic, M, 62, 26, "body", p.t["muted"], "la"))
         p.words.append((f"{n}/{total}", 1080 - M, 62, 26, "body", p.t["muted"], "ra"))
     p.words.append((settings()["handle"], 540, 1282, 26, "body", p.t["muted"], "ma"))
     if k in ("cover", "end"):
-        y = p.text(q["title"], "title", 78, 128, 1.16, center=True)
-        y = p.text(q["sub"], "hand", 54, y + 16, 1.1, "accent", True)
+        size = two_lines(q["title"], "title", 88 if k == "cover" else 78 * z, 1080 - 2 * M) if k == "cover" else 78 * z
+        rows = len(wrap(q["title"], "title", size, 1080 - 2 * M))
+        y = p.text(q["title"], "title", size, 128, 1.16, center=True)
+        if k == "end" or rows == 1:         # the first page never has more than two lines of words
+            sub = 54 * z
+            while k == "cover" and sub > 34 and len(wrap(q["sub"], "hand", sub, 1080 - 2 * M)) > 1:
+                sub -= 2
+            y = p.text(q["sub"], "hand", sub, y + 16, 1.1, "accent", True)
         p.art(q["art"], y + 24, last)
     elif k == "idea":
-        t, b = wrap(q["title"], "title", 58, 1080 - 2 * M), wrap(q["body"], "body", 38, 1080 - 2 * M)
-        y = last - len(b) * 55 - len(t) * 68 - 14
+        t, b = wrap(q["title"], "title", 58 * z, 1080 - 2 * M), wrap(q["body"], "body", 38 * z, 1080 - 2 * M)
+        y = last - len(b) * 55 * z - len(t) * 68 * z - 14
         p.art(q["art"], 122, y - 34)
-        y = p.text(q["title"], "title", 58, y, 68 / 58)
-        p.text(q["body"], "body", 38, y + 14, 55 / 38)
+        y = p.text(q["title"], "title", 58 * z, y, 68 / 58)
+        p.text(q["body"], "body", 38 * z, y + 14, 55 / 38)
     else:
         blocks = {"text": [("title", "title", 70, 1.16, "ink", 34), ("body", "body", 44, 1.5, "ink", 0)],
                   "quote": [("quote", "hand", 84, 1.12, "ink", 40), ("source", "body", 34, 1.3, "muted", 0)],
                   "list": [("title", "title", 66, 1.16, "ink", 44)]}[k]
+        blocks = [(f, kd, s * z, g, c, sp) for f, kd, s, g, c, sp in blocks]
         h = sum(len(wrap(q[f], kd, s, 1080 - 2 * M)) * s * g + sp for f, kd, s, g, _, sp in blocks)
         rows = [wrap(r, "body", 42, 780) for r in q.get("items", [])]
         h += sum(len(r) * 56 + 40 for r in rows)

@@ -1,6 +1,6 @@
 # 03_facts - check the facts
 
-One job: collect the few facts today's posts need, each found on 2 different websites.
+One job: collect the few facts today's posts need, found on 2 different websites where possible.
 
 ## Inputs
 - Working (this run): `topic.md` in the day folder, and today's row in the running book's `book.md`
@@ -10,10 +10,10 @@ One job: collect the few facts today's posts need, each found on 2 different web
 ## Process
 1. `day.py make` does this. It reads the Wikipedia page and up to 3 pages from other websites that the article cites.
 2. Gemini writes facts. Mira's line check (`carousel.check`) and her number and quote check (`lessons.invented`) test each fact on each page.
-3. A fact found on fewer than 2 websites is dropped.
+3. Facts found on 2 websites come first. For a book, facts found on one of its pages fill the list up: the book itself is the best proof of what it says. A topic needs 2 websites; one good page is used only when all 3 topics failed. A fact found on no page is always dropped.
 
 ## Outputs
 - `days/YYYY-MM-DD/facts.md`
 
 ## Check
-`day.py` stops that post when fewer than 3 facts are left.
+With fewer than 3 facts, a backup post is used (see 04_write).

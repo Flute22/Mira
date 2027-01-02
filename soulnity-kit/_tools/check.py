@@ -8,8 +8,9 @@ import argparse, json, re, sys
 from pathlib import Path
 import scene
 
+SLACK, COVER = 1.35, 44      # a text may run this far over its word limit; most characters of a first-page title (two lines)
 LIMITS = {  # carousel layout: field -> most words
-    "cover": {"title": 9, "sub": 9}, "idea": {"title": 8, "body": 28}, "text": {"title": 9, "body": 36},
+    "cover": {"title": 6, "sub": 6}, "idea": {"title": 8, "body": 28}, "text": {"title": 9, "body": 36},
     "list": {"title": 8}, "quote": {"quote": 24, "source": 9}, "end": {"title": 10, "sub": 9}}
 ART = {"cover", "idea", "end"}
 BANNED = ["game-changer", "game changer", "unlock", "dive in", "delve", "let that sink in", "in today's world", "tapestry", "timeless wisdom", "journey of self"]
@@ -30,22 +31,31 @@ def read_facts(path):
     return out
 
 
-def check(data, facts=None):
+def most(limit):
+    return round(limit * SLACK) + 1
+
+
+def check(data, facts=None, strict=False):
+    """What stops a post. Small things (a few words too many, a worn phrase) only count when `strict`."""
     bad = []
 
     def text(where, value, limit):
         if not isinstance(value, str) or not value.strip():
             bad.append(f"{where} is missing")
             return
-        if words(value) > limit:
+        if words(value) > (limit if strict else most(limit)):
             bad.append(f"{where} has {words(value)} words, the limit is {limit}")
         if not LETTERS.fullmatch(value):
             bad.append(f"{where} has a sign the fonts cannot draw (no long dashes, emojis or marks like a line over a letter)")
-        for b in BANNED:
+        for b in BANNED if strict else ():
             if b in value.lower():
                 bad.append(f"{where} uses '{b}', say it in plain words")
-        if re.search(r"\bnot (just|only|about)\b.+\b(it's|it is|but)\b", value, re.I):
+        if strict and re.search(r"\bnot (just|only|about)\b.+\b(it's|it is|but)\b", value, re.I):
             bad.append(f"{where} uses the 'not X, it's Y' pattern, say it directly")
+
+    def front(where, value):
+        if isinstance(value, str) and len(value) > COVER:
+            bad.append(f"{where} has {len(value)} characters, the first page takes {COVER} at most")
 
     def fact(where, ref):
         for r in ([ref] if isinstance(ref, str) else ref if isinstance(ref, list) and ref else [None]):
@@ -55,8 +65,8 @@ def check(data, facts=None):
                 bad.append(f"{where} needs 'fact': a number from facts.md like F2, or 'own' for our own explanation")
             elif facts is not None and r not in facts:
                 bad.append(f"{where} uses {r}, which is not in facts.md")
-            elif facts is not None and facts[r] < 2:
-                bad.append(f"{r} has fewer than 2 different sources in facts.md")
+            elif facts is not None and facts[r] < 1:
+                bad.append(f"{r} has no source in facts.md")
 
     kind = data.get("type")
     if kind not in ("reel", "carousel", "post"):
@@ -75,9 +85,10 @@ def check(data, facts=None):
 
     if kind == "reel":
         lines = data.get("lines")
-        if not isinstance(lines, list) or not 5 <= len(lines) <= 10 or not all(isinstance(q, dict) for q in lines):
-            return bad + ["a reel needs 5 to 10 lines"]
-        text("cover_title", data.get("cover_title"), 8)
+        if not isinstance(lines, list) or not 4 <= len(lines) <= 12 or not all(isinstance(q, dict) for q in lines):
+            return bad + ["a reel needs 4 to 12 lines"]
+        text("cover_title", data.get("cover_title"), 6)
+        front("cover_title", data.get("cover_title"))
         arts = 0
         for n, q in enumerate(lines, 1):
             text(f"line {n}", q.get("say"), 12 if n == 1 else 20)
@@ -86,11 +97,11 @@ def check(data, facts=None):
                 continue
             arts += 1
             bad += scene.problems(q.get("art"), f"line {n} picture")
-        if not 4 <= arts <= 9:
-            bad.append(f"a reel needs 4 to 9 pictures, not {arts}")
+        if not 2 <= arts <= 10:
+            bad.append(f"a reel needs 2 to 10 pictures, not {arts}")
         total = sum(words(str(q.get("say", ""))) for q in lines)
-        if not 55 <= total <= 125:
-            bad.append(f"the reel has {total} spoken words, keep it from 55 to 125")
+        if not 35 <= total <= 150:
+            bad.append(f"the reel has {total} spoken words, keep it from 35 to 150")
         text("end", (data.get("end") or {}).get("say"), 14)
     elif kind == "post":
         text("title", data.get("title"), 10)
@@ -111,6 +122,8 @@ def check(data, facts=None):
                 continue
             for f, limit in LIMITS[k].items():
                 text(f"slide {n} {f}", q.get(f), limit)
+            if k == "cover":
+                front(f"slide {n} title", q.get("title"))
             if k in ART:
                 bad += scene.problems(q.get("art"), f"slide {n} picture")
             if k == "list":

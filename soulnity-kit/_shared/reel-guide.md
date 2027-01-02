@@ -7,7 +7,7 @@ A reel is a file like `samples/day/topic-reel.json`. The program does the rest: 
 2. Write 5 to 10 spoken lines, 55 to 125 words in total. That is 25 to 60 seconds.
 3. Give each line a picture. 4 to 9 pictures in all. Use `"same"` when the next line belongs to the same moment.
 4. Write the end line: one question or one short thought. It is spoken over the collage.
-5. Write the cover title, up to 8 words, for the profile page.
+5. Write the cover title for the profile page: a hook of 3 to 5 words, 30 characters at most, on one or two short lines.
 
 ## Fields
 
@@ -15,7 +15,7 @@ A reel is a file like `samples/day/topic-reel.json`. The program does the rest: 
 |---|---|
 | `type`, `about` | `"reel"`, and `"book"` or `"topic"` |
 | `slug`, `topic` | short name with dashes; topic up to 4 words |
-| `cover_title` | up to 8 words |
+| `cover_title` | 3 to 5 words |
 | `lines` | each has `say` (line 1 up to 12 words, others up to 20), `fact`, `art` |
 | `say_as` | optional: the same line spelled as it sounds, for hard names. The screen still shows `say` |
 | `fact` | `"F2"`, or `["F1","F4"]`, or `"own"` when it is our own explanation |

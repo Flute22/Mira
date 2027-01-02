@@ -26,7 +26,7 @@ One theme per carousel.
 
 | Layout | Use it for |
 |---|---|
-| hook | first and last slide: big claim, small note, one drawing |
+| hook | first and last slide: big claim, small note, one drawing. The first slide shows the claim alone, on two lines at most |
 | text | an idea shown with a row of small word boxes |
 | bars | comparing 2 to 4 sizes |
 | loop | something that really repeats, 4 steps |

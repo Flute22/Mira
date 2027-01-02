@@ -1,2 +1,2 @@
 {% extends "base.html" %}{% block css %}.art{height:430px;width:620px;align-self:flex-end}.hand{margin-top:44px}{% endblock %}
-{% block main %}<h1 class="big">{{ s.title|rich }}</h1><p class="hand">{{ s.note }}</p><div class="grow"></div><div class="art">{{ s.art|art }}</div>{% endblock %}
+{% block main %}<h1 class="big">{{ s.title|rich }}</h1>{% if n > 1 %}<p class="hand">{{ s.note }}</p>{% endif %}<div class="grow"></div><div class="art">{{ s.art|art }}</div>{% endblock %}

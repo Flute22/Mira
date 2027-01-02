@@ -1,14 +1,15 @@
 # Checked facts for this day
 
-Each one was found on at least 2 different websites.
+Each one was found on the pages named behind it.
 
-- F1: Naval Ravikant discusses the concept of happiness in his podcasts and interviews. | https://nav.al/happiness | https://tim.blog/naval/
-- F2: Naval Ravikant emphasizes that peace is a core component of happiness. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence | https://nav.al/happiness
-- F3: The text mentions that happiness is a skill that can be learned and developed. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence | https://nav.al/happiness
-- F4: The discussions highlight health, wealth, and happiness as major pursuits in life. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence | https://nav.al/happiness
-- F51: Epictetus was born around AD 50 in Hierapolis, Phrygia. | https://en.wikipedia.org/wiki/Epictetus | https://plato.stanford.edu/entries/epictetus/
-- F52: Epictetus studied Stoic philosophy under Musonius Rufus. | https://en.wikipedia.org/wiki/Epictetus | https://iep.utm.edu/epictetu | https://plato.stanford.edu/entries/epictetus/
-- F53: Epictetus was banished from Rome by Emperor Domitian toward the end of the first century. | https://en.wikipedia.org/wiki/Epictetus | https://iep.utm.edu/epictetu | https://plato.stanford.edu/entries/epictetus/
-- F54: Epictetus founded a school of philosophy in Nicopolis. | https://en.wikipedia.org/wiki/Epictetus | https://iep.utm.edu/epictetu | https://plato.stanford.edu/entries/epictetus/
-- F55: The teachings of Epictetus were written down by his pupil Arrian in his Discourses and Enchiridion. | https://en.wikipedia.org/wiki/Epictetus | https://iep.utm.edu/epictetu | https://plato.stanford.edu/entries/epictetus/
-- F56: Epictetus died sometime around AD 135. | https://en.wikipedia.org/wiki/Epictetus | https://plato.stanford.edu/entries/epictetus/
+- F1: Enlightenment is not a mountaintop achievement, but the space between your thoughts you can reach right now. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-is-learned
+- F2: Enlightenment is defined as the space between your thoughts that you can reach right now. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence
+- F3: Enlightenment is not something you achieve after thirty years sitting on a mountaintop. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence
+- F4: A lot of our unhappiness comes from comparing things from the past to the present. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence
+- F5: Naval Ravikant noted that happiness is a choice you make and a skill you develop. | https://nav.al/happiness
+- F6: Warren Buffett makes one or two decisions a year and spends most of his time reading books, thinking, reading S-1s, playing bridge, traveling, and golfing. | https://nav.al/happiness
+- F7: In an age of abundance, pursuing pleasure for its own sake creates addiction. | https://nav.al/happiness
+- F8: All returns in life, whether in wealth, relationships, or knowledge, come from compound interest. | https://nav.al/happiness
+- F9: Physical health is the foundation of everything, and when you are sick, your desires run away. | https://nav.al/happiness
+- F10: The five chimps theory states that you can predict a person's behavior by the five people they hang out with the most. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence
+- F11: Insight meditation is used to try and understand how the mind works. | https://www.navalmanack.com/almanack-of-naval-ravikant/happiness-requires-presence

@@ -1,0 +1,147 @@
+{
+ "type": "carousel",
+ "about": "book",
+ "slug": "almanack-naval-ravikant-space",
+ "topic": "Almanack of Naval Ravikant",
+ "slides": [
+  {
+   "layout": "cover",
+   "title": "The space between thoughts",
+   "sub": "Find space right now",
+   "art": {
+    "seed": 12,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "3f5d8c"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 700,
+      "size": 1.1
+     },
+     {
+      "prop": "moon",
+      "x": 740,
+      "y": 620,
+      "size": 1.0
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1140,
+      "size": 1.2
+     },
+     {
+      "prop": "person_sitting",
+      "x": 520,
+      "y": 1130,
+      "size": 1.6
+     }
+    ]
+   }
+  },
+  {
+   "layout": "text",
+   "title": "What is enlightenment?",
+   "body": "It is not something you achieve after thirty years sitting on a mountaintop.",
+   "fact": [
+    "F3"
+   ]
+  },
+  {
+   "layout": "idea",
+   "title": "The space between thoughts",
+   "body": "Enlightenment is the space between your thoughts that you can reach right now.",
+   "fact": [
+    "F2"
+   ],
+   "art": {
+    "seed": 15,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 900,
+      "size": 1.1,
+      "color": "a7aeb8"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.1
+     },
+     {
+      "prop": "lotus",
+      "x": 540,
+      "y": 1120,
+      "size": 1.8
+     },
+     {
+      "prop": "cloud",
+      "x": 540,
+      "y": 650,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "layout": "text",
+   "title": "Where unhappiness lives",
+   "body": "A lot of our unhappiness comes from comparing things from the past to the present.",
+   "fact": [
+    "F4"
+   ]
+  },
+  {
+   "layout": "text",
+   "fact": [
+    "F1"
+   ],
+   "title": "In one line",
+   "body": "Enlightenment is not a mountaintop achievement, but the space between your thoughts you can reach right now."
+  },
+  {
+   "layout": "end",
+   "title": "Enlightenment is here now",
+   "sub": "Save this to read later",
+   "art": {
+    "seed": 21,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 980,
+      "size": 1.2,
+      "color": "b9c4b0"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1130,
+      "size": 1.0
+     },
+     {
+      "prop": "open_book",
+      "x": 540,
+      "y": 1120,
+      "size": 1.8
+     }
+    ]
+   }
+  }
+ ],
+ "caption": "Almanack of Naval Ravikant.\n\nEnlightenment is not a mountaintop achievement, but the space between your thoughts you can reach right now. Enlightenment is not something you achieve after thirty years sitting on a mountaintop.\n\nSave this for later.",
+ "hashtags": [
+  "#navalravikant",
+  "#mindfulness",
+  "#books",
+  "#peace"
+ ]
+}

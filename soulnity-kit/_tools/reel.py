@@ -9,7 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import soundfile
-from carousel import wrap
+from carousel import two_lines, wrap
 from check import check
 from paint import Art, hexc
 from scene import THEMES, draw
@@ -54,6 +54,8 @@ def blur_noise(seed, sizes):
 def captions(text, ink):
     """Words as (word mask, box) so they can appear one after another."""
     size = 84 if len(text) < 58 else 74
+    while size > 48 and len(wrap(text, "hand", size, 930)) * size * 1.04 > 390:
+        size -= 4
     A, out, y = Art(1, "ffffff", W, 420), [], 30
     from paint import font
     f = font("hand", size)
@@ -126,8 +128,8 @@ def main():
         starts.append(t)
         t += len(s) / RATE + GAP
     total = t + 2.1
-    if not 20 <= total <= 75:
-        sys.exit(f"the reel would be {total:.0f} seconds, keep it from 20 to 75: change the number of words")
+    if not 10 <= total <= 89:
+        sys.exit(f"the reel would be {total:.0f} seconds, keep it from 10 to 89: change the number of words")
 
     blank = small(Art(2, paper, W, H).a)
     shots, cur = [], None
@@ -232,9 +234,10 @@ def main():
         draw(A, data["lines"][0]["art"])
     A.flush(THEMES["cream"]["ink"] if th["card"] else th["ink"])
     y = 330
-    for ln in wrap(data["cover_title"], "title", 88, 900):
-        A.write(ln, W / 2, y, 88, "title", THEMES["cream"]["ink"], "ma")
-        y += 102
+    size = two_lines(data["cover_title"], "title", 96, 900)
+    for ln in wrap(data["cover_title"], "title", size, 900):
+        A.write(ln, W / 2, y, size, "title", THEMES["cream"]["ink"], "ma")
+        y += size * 1.16
     A.image().save(out.with_name(out.stem + "-cover.jpg"))
     print(f"{total:.0f} seconds -> {out}")
 

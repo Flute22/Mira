@@ -503,7 +503,9 @@ def upload_instagram(video: Path, content: dict[str, Any], env: dict[str, str], 
     with open(video, "rb") as f:
         up = _json(_call(f"https://rupload.facebook.com/ig-api-upload/{version}/{container}", method="POST",
                          headers={"Authorization": f"OAuth {token}", "offset": "0",
-                                  "file_size": str(video.stat().st_size)}, data=f, timeout=900))
+                                  "file_size": str(video.stat().st_size),
+                                  # without it Python sends the file in chunks, and Instagram closes the line
+                                  "Content-Length": str(video.stat().st_size)}, data=f, timeout=900))
     if not up.get("success"):
         raise PublishError(FailureClass.AMBIGUOUS_SIDE_EFFECT, "Instagram did not confirm the upload.")
     note("PROCESSING")

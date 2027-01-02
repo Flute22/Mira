@@ -87,6 +87,10 @@ def main():
                     fonts=(ROOT / "fonts").as_uri()), encoding="utf-8")
                 page.goto(tmp.resolve().as_uri())
                 page.evaluate("document.fonts.ready")
+                if n == 1:      # the first page has two lines of words at most: a long title gets smaller letters
+                    page.evaluate("""() => { const h = document.querySelector('h1'); let s = 118;
+                        const lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight));
+                        while (s > 56 && lines() > 2) h.style.fontSize = (s -= 4) + 'px' }""")
                 # text that leaves the 100px margins, or content taller than the slide
                 if page.evaluate("""() => { const m = document.querySelector('main');
                     return m.scrollHeight > m.clientHeight + 2 || [...m.querySelectorAll('h1,p,li,span,div')]
