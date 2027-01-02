@@ -188,6 +188,24 @@
     "facebook": "https://www.facebook.com/1569234822929937_122106693345594504"
    },
    "group": "how AI works"
+  },
+  {
+   "date": "2027-01-02",
+   "status": "posted",
+   "topic": "How Google Maps knows about traffic",
+   "type": "kit",
+   "url": "https://en.wikipedia.org/wiki/Google_Traffic",
+   "source_title": "How does Maps know about traffic?",
+   "kind": "article",
+   "category": "tech you use daily",
+   "format": "carousel",
+   "link": "https://www.instagram.com/p/DhrZ1twjkou/",
+   "places": {
+    "instagram": "https://www.instagram.com/p/DhrZ1twjkou/",
+    "linkedin": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544966727378452480/",
+    "facebook": "https://www.facebook.com/1569234822929937_122107274931594504"
+   },
+   "group": "tech you use daily"
   }
  ],
  "day": {
@@ -195,21 +213,24 @@
   "places": {
    "instagram": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2027-01-02T08:51:07.446795+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.instagram.com/p/DhrZ1twjkou/"
    },
    "linkedin": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2027-01-02T08:51:07.446795+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7544966727378452480/"
    },
    "facebook": {
     "tries": 2,
-    "status": "sending",
+    "status": "posted",
     "last": "2027-01-02T08:51:07.446795+05:30",
-    "why": ""
+    "why": "",
+    "link": "https://www.facebook.com/1569234822929937_122107274931594504"
    }
   },
   "post": {
