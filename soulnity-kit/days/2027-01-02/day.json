@@ -1,25 +1,25 @@
 {
  "posts": {
   "book-reel": {
-   "status": "ready",
+   "status": "posted",
    "tries": 1,
    "last": "2027-01-02T20:55:48.246935+05:30",
    "why": "",
-   "link": ""
+   "link": "https://www.instagram.com/reel/DhsseXTsVBJ/"
   },
   "book-carousel": {
-   "status": "ready",
+   "status": "posted",
    "tries": 1,
    "last": "2027-01-02T20:55:48.246935+05:30",
    "why": "",
-   "link": ""
+   "link": "https://www.instagram.com/p/Dhsslzqjdx2/"
   },
   "topic-reel": {
-   "status": "ready",
+   "status": "posted",
    "tries": 1,
    "last": "2027-01-02T20:55:48.246935+05:30",
    "why": "",
-   "link": ""
+   "link": "https://www.instagram.com/reel/DhsspCXMaDM/"
   }
  },
  "problems": [],
