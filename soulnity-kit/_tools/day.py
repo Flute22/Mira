@@ -385,10 +385,12 @@ def paint(o, day, kind):
 def due(day, now, rec):
     """What should go out now: its hour has come, it is not up yet, and it has tries left."""
     out = []
+    early = {k.strip() for k in os.environ.get("SOULNITY_EARLY", "").split(",") if k.strip()}   # "Run workflow" asked for it now
     for kind in [SLOTS[t] for t in status.plan(day)[1]]:
         spot = rec["posts"].get(kind, {})
         h, m = map(int, cfg()["post_times"][kind].split(":"))
-        if spot.get("status") in ("posted", "unclear") or now < now.replace(hour=h, minute=m, second=0, microsecond=0):
+        not_yet = kind not in early and now < now.replace(hour=h, minute=m, second=0, microsecond=0)
+        if spot.get("status") in ("posted", "unclear") or not_yet:
             continue
         if spot.get("status") == "failed" and (spot["tries"] >= TRIES or now - dt.datetime.fromisoformat(spot["last"]) < GAP):
             continue
