@@ -194,25 +194,281 @@
   "date": "2027-01-02",
   "places": {
    "instagram": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2027-01-02T07:51:40.306031+05:30",
-    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
+    "tries": 2,
+    "status": "sending",
+    "last": "2027-01-02T08:51:07.446795+05:30",
+    "why": ""
    },
    "linkedin": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2027-01-02T07:51:40.306031+05:30",
-    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
+    "tries": 2,
+    "status": "sending",
+    "last": "2027-01-02T08:51:07.446795+05:30",
+    "why": ""
    },
    "facebook": {
-    "tries": 1,
-    "status": "failed",
-    "last": "2027-01-02T07:51:40.306031+05:30",
-    "why": "The post couldn't be made. Gemini free-tier daily quota is used up. Mira pauses until it resets."
+    "tries": 2,
+    "status": "sending",
+    "last": "2027-01-02T08:51:07.446795+05:30",
+    "why": ""
    }
   },
-  "post": null
+  "post": {
+   "maker": "kit",
+   "carousel": {
+    "slug": "how-google-maps-knows-traffic",
+    "theme": "paper",
+    "name": "Khushal Sinhmar",
+    "topic": "Live traffic",
+    "slides": [
+     {
+      "layout": "hook",
+      "title": "How does Maps know about ((traffic))?",
+      "note": "most people get this wrong",
+      "art": "eye"
+     },
+     {
+      "layout": "picture",
+      "title": "It tracks the speed of your ==phone==.",
+      "body": "Google Maps tracks traffic by analyzing the GPS locations transmitted by a large number of mobile phone users.",
+      "art": "phone"
+     },
+     {
+      "layout": "bars",
+      "title": "Cell sites give different ==precision==.",
+      "lead": "Signal quality:",
+      "bars": [
+       [
+        "cities",
+        90
+       ],
+       [
+        "rural",
+        30
+       ]
+      ],
+      "note": "example numbers, just to show the idea",
+      "art": "target"
+     },
+     {
+      "layout": "steps",
+      "title": "How Google cleans the data",
+      "steps": [
+       [
+        "Raw",
+        "Gather location data from phones."
+       ],
+       [
+        "Filter",
+        "Exclude postal vans that stop often."
+       ],
+       [
+        "Speed",
+        "Calculate user speeds along a road."
+       ],
+       [
+        "Map",
+        "Combine them into a live overlay."
+       ]
+      ]
+     },
+     {
+      "layout": "picture",
+      "title": "Why dense cities have better ==precision==.",
+      "body": "In metropolitan areas where traffic data is needed most, the distance between cell sites is lower and precision increases.",
+      "art": "globe"
+     },
+     {
+      "layout": "picture",
+      "title": "It predicts future traffic with ==history==.",
+      "body": "Google Maps predicts future traffic by combining live traffic conditions with historical traffic patterns using machine learning.",
+      "art": "clock"
+     },
+     {
+      "layout": "note",
+      "title": "How to view live traffic",
+      "items": [
+       "Open ==Google Maps==",
+       "Select ==Traffic== from the drop-down menu",
+       "Display colored road overlays on your screen"
+      ]
+     },
+     {
+      "layout": "hook",
+      "title": "Your phone is the ==traffic map==.",
+      "note": "save this before your next drive",
+      "art": "bookmark"
+     }
+    ]
+   },
+   "topic": "How Google Maps knows about traffic",
+   "group": "tech you use daily",
+   "title": "How does Maps know about traffic?",
+   "source_title": "How does Maps know about traffic?",
+   "type": "kit",
+   "kind": "article",
+   "category": "tech you use daily",
+   "url": "https://en.wikipedia.org/wiki/Google_Traffic",
+   "source": "Facts checked with: Wikipedia, Google",
+   "by": "Wikipedia",
+   "facts": [
+    {
+     "fact": "Google Maps tracks traffic by analyzing the GPS locations transmitted by a large number of mobile phone users.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Google_Traffic": "wikipedia.org"
+     }
+    },
+    {
+     "fact": "Mobile phone locations are first determined using GPS or cellular network data as moving vehicles act as traffic probes.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Floating_car_data": "wikipedia.org"
+     }
+    },
+    {
+     "fact": "Google then processes incoming raw location data and excludes anomalies like postal vehicles that make frequent stops.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Google_Traffic": "wikipedia.org"
+     }
+    },
+    {
+     "fact": "Finally, Google calculates user speeds along a road and combines them to generate a live traffic map overlay with colored indicators.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Google_Traffic": "wikipedia.org"
+     }
+    },
+    {
+     "fact": "Google Maps predicts future traffic by combining live traffic conditions with historical traffic patterns using machine learning.",
+     "sources": {
+      "https://blog.google/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/": "blog.google"
+     }
+    },
+    {
+     "fact": "Cellular localization is less accurate than GPS, and phones on nearby high-speed railway tracks can be mistaken for fast road journeys.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Floating_car_data": "wikipedia.org"
+     }
+    },
+    {
+     "fact": "In metropolitan areas where traffic data is needed most, the distance between cell sites is lower and precision increases.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Floating_car_data": "wikipedia.org"
+     }
+    },
+    {
+     "fact": "When thousands of phones move around a city at any given time, combining their speeds gives a clear picture of live traffic conditions.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Google_Traffic": "wikipedia.org"
+     }
+    },
+    {
+     "fact": "Users can view live traffic by selecting Traffic from the drop-down menu on Google Maps to display colored road overlays.",
+     "sources": {
+      "https://en.wikipedia.org/wiki/Google_Traffic": "wikipedia.org"
+     }
+    }
+   ],
+   "not_confirmed": [],
+   "went_wrong": [
+    "try 1: slide 1: the text does not fit, make it shorter; slide 4: \"Find user speeds along every road.\" is not supported by RESEARCH (FACTS state that Google calculates user speeds along a road, not every single road.); say only what RESEARCH says, or cut it; slide 3: same layout as the slide before it; slide 6: same layout as the slide before it; slide 4: Collect Gather raw locations from thousands of phones. (Fix the clunky double verb format so it reads clearly for a mobile reader.)",
+    "try 2: slide 1: \"Maps does not use road cameras.\" is not supported by RESEARCH (The provided FACTS do not contain any information about whether Google Maps uses road cameras or not.); say only what RESEARCH says, or cut it; slide 7: Select Traffic from the drop-down menu (The mobile app uses layers or a toggle button, not a drop-down menu, which this reader cannot follow.)",
+    "try 3: slide 7: \"Tap the layers button on the screen\" is not supported by RESEARCH (The FACTS state that users select Traffic from the drop-down menu on Google Maps, not specifically tapping a layers button.); say only what RESEARCH says, or cut it; slide 3: cities 85 towns 45 rural 15 (Remove the meaningless numbers and use a simple comparison that fits the idea.); slide 6: Prediction mix: live 70 past 50 (Replace the fake math with a clear sentence explaining how past data and live conditions combine.)",
+    "left as it is: slide 6: same layout as the slide before it",
+    "left as it is: slide 3: Cell sites give different precision. | Signal quality: | cities 90 | rural 30 | example numbers, just to show the idea (Explain what cell sites and signal precision mean for a first-time reader on the same slide.)",
+    "left as it is: slide 2: It tracks the speed of your phone. | Google Maps tracks traffic by analyzing the GPS locations transmitted by a large number of mobile phone users. (Explain what GPS means on the same slide since the reader is seeing this for the first time.)"
+   ],
+   "fell_back": "What a QR code really holds: the surprise could not be confirmed (The facts do not explicitly state that most people think QR codes run programs or store pictures.)",
+   "cut": 0,
+   "slides": [
+    {
+     "layout": "hook",
+     "title": "How does Maps know about ((traffic))?",
+     "note": "most people get this wrong",
+     "art": "eye"
+    },
+    {
+     "layout": "picture",
+     "title": "It tracks the speed of your ==phone==.",
+     "body": "Google Maps tracks traffic by analyzing the GPS locations transmitted by a large number of mobile phone users.",
+     "art": "phone"
+    },
+    {
+     "layout": "bars",
+     "title": "Cell sites give different ==precision==.",
+     "lead": "Signal quality:",
+     "bars": [
+      [
+       "cities",
+       90
+      ],
+      [
+       "rural",
+       30
+      ]
+     ],
+     "note": "example numbers, just to show the idea",
+     "art": "target"
+    },
+    {
+     "layout": "steps",
+     "title": "How Google cleans the data",
+     "steps": [
+      [
+       "Raw",
+       "Gather location data from phones."
+      ],
+      [
+       "Filter",
+       "Exclude postal vans that stop often."
+      ],
+      [
+       "Speed",
+       "Calculate user speeds along a road."
+      ],
+      [
+       "Map",
+       "Combine them into a live overlay."
+      ]
+     ]
+    },
+    {
+     "layout": "picture",
+     "title": "Why dense cities have better ==precision==.",
+     "body": "In metropolitan areas where traffic data is needed most, the distance between cell sites is lower and precision increases.",
+     "art": "globe"
+    },
+    {
+     "layout": "picture",
+     "title": "It predicts future traffic with ==history==.",
+     "body": "Google Maps predicts future traffic by combining live traffic conditions with historical traffic patterns using machine learning.",
+     "art": "clock"
+    },
+    {
+     "layout": "note",
+     "title": "How to view live traffic",
+     "items": [
+      "Open ==Google Maps==",
+      "Select ==Traffic== from the drop-down menu",
+      "Display colored road overlays on your screen"
+     ]
+    },
+    {
+     "layout": "hook",
+     "title": "Your phone is the ==traffic map==.",
+     "note": "save this before your next drive",
+     "art": "bookmark"
+    }
+   ],
+   "caption": "How does Maps know about traffic? Your phone is the traffic map.",
+   "linkedin": "How does Maps know about traffic?\nIt tracks the speed of your phone.\nCell sites give different precision.\nHow Google cleans the data\nWhy dense cities have better precision.\nIt predicts future traffic with history.\nHow to view live traffic\nYour phone is the traffic map.",
+   "hashtags": [
+    "#googlemaps",
+    "#traffictips",
+    "#learning"
+   ],
+   "instagram_text": "How does Maps know about traffic? Your phone is the traffic map.\n\nFacts checked with: Wikipedia, Google\nhttps://en.wikipedia.org/wiki/Google_Traffic\n\n#googlemaps #traffictips #learning",
+   "linkedin_text": "How does Maps know about traffic?\nIt tracks the speed of your phone.\nCell sites give different precision.\nHow Google cleans the data\nWhy dense cities have better precision.\nIt predicts future traffic with history.\nHow to view live traffic\nYour phone is the traffic map.\n\nFacts checked with: Wikipedia, Google\nhttps://en.wikipedia.org/wiki/Google_Traffic\n\n#googlemaps #traffictips #learning",
+   "media_on": false,
+   "pages": 8
+  }
  },
  "extra": {
   "date": "2026-12-26",
