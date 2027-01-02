@@ -1,5 +1,4 @@
-# Epictetus on Control
+# Ashoka the Great's Change of Heart
 
-- Surprise: One of antiquity's most influential philosophers was born into slavery in Hierapolis before gaining his freedom and teaching in Rome.
-- Use today: It directly addresses the anxiety of comparing oneself to others and worrying about unpredictable outcomes.
-- Not used, Seneca on Wasting Time: only one website could be read, and every fact needs two
+- Surprise: One of history's most powerful emperors renounced violence and converted to Buddhism after witnessing the horrific slaughter of his own conquest.
+- Use today: It reminds us that even when we are deep in a conflict or a mistake, it is never too late to change our values and choose a path of peace.

@@ -1,8 +1,27 @@
 {
- "posts": {},
- "problems": [
-  "book-reel did not pass the checks after 3 tries: line 1 has 15 words, the limit is 12",
-  "book-carousel did not pass the checks after 3 tries: \"What is peace? Naval Ravikant talks about peace as a core part of happiness. Most people look for peace in a future that never arrives. \" says more than its facts ['F2', 'F1'] do; \"Happiness is a skill You can learn and develop happiness just like you learn to lift weights. It is not something that happens to you by chance. \" says more than its",
-  "the topic reel: topic-reel did not pass the checks after 3 tries: hashtags needs 3 to 6 tags like #books"
- ]
+ "posts": {
+  "book-reel": {
+   "status": "ready",
+   "tries": 1,
+   "last": "2027-01-02T20:55:48.246935+05:30",
+   "why": "",
+   "link": ""
+  },
+  "book-carousel": {
+   "status": "ready",
+   "tries": 1,
+   "last": "2027-01-02T20:55:48.246935+05:30",
+   "why": "",
+   "link": ""
+  },
+  "topic-reel": {
+   "status": "ready",
+   "tries": 1,
+   "last": "2027-01-02T20:55:48.246935+05:30",
+   "why": "",
+   "link": ""
+  }
+ },
+ "problems": [],
+ "ai": 13
 }
