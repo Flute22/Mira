@@ -10,6 +10,7 @@
 2. Surprise: will it make someone say "I did not know that"?
 3. One clear thing to paint: is there an object or a place that carries it?
 4. Provable: are there good sources?
+5. A real moment: did something happen to a named person, at a known time and place, that can open the reel?
 
 Pick the highest. Mix over the week: Indian, Buddhist, Greek and Roman, Chinese and Japanese, African, Persian, modern. Never two from the same person in 7 days. No party politics, no attack on any faith or group.
 

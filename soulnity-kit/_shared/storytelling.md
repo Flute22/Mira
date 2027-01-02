@@ -1,6 +1,10 @@
 # Storytelling - shapes that work
 
-Pick ONE shape for each reel. A carousel stays simple: it teaches, it does not act.
+A carousel stays simple: it teaches, it does not act.
+
+A reel is told the way Khushal's script prompt says (`mira/agents/prompts/story_master.md`, given in the same step): one real
+moment, one question, the story, the reason, the doubt, and back to the first moment. In a minute each of them gets one to
+three very short lines. Pick ONE shape for its turn:
 
 | Shape | How it moves | Good for |
 |---|---|---|

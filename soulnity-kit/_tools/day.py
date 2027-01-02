@@ -30,6 +30,7 @@ from mira.safety import DATA_RULE, fence, redact, without_secrets   # noqa: E402
 
 TRIES, GAP = 2, dt.timedelta(minutes=45)       # the same as Mira's daily post
 ACCOUNT = "IG_USER_ID_2"
+LONG_REEL = 90                                  # spoken words; a shorter reel goes back once for more detail
 AI_A_DAY = 30                                   # questions to Gemini a day: the key is shared with the main account's 8 AM post
 BOOKS_A_TRY = 3                                 # books read in one search, so a bad day never eats the free AI calls
 SLOTS = {"book review post": "book-review-post", "book reel": "book-reel", "book carousel": "book-carousel", "topic reel": "topic-reel"}
@@ -62,14 +63,14 @@ says outright, in its own strength. The first is the most surprising one.
 {source}
 Answer with JSON only: {{"ideas": [{{"idea": "one plain sentence", "reel": "the story or example to tell", "carousel": "what to teach and how to use it"}}]}}""")
 
-FACTS = Prompt("soulnity.facts", "2", "collect facts", """Collect facts for a short post about: {about}
+FACTS = Prompt("soulnity.facts", "4", "collect facts", """Collect facts for a short post about: {about}
 """ + DATA_RULE + """
 {source}
-Write 12 facts that help to tell it. Begin with those a reader would find on more than one of the pages. One plain sentence each, everyday
+Write 16 facts that help to tell it as a story with detail: who, where, when, what happened first and next, what was said, why, and what came of it. Look for: one real moment with a year or a place, one exact number, the reason behind it, and a doubt people have with its answer. All of them belong to this one subject. Begin with those a reader would find on more than one of the pages. One plain sentence each, everyday
 English, exact names and numbers, no opinions of your own. Each one must say something: what happened, what was said, why, or how to do it. Never
 "the page mentions" or "he talks about". Each must stand on its own and be said outright on a page. Answer with JSON only: {{"facts": ["..."]}}""")
 
-WRITE = Prompt("soulnity.write", "2", "write a Soulnity post", """Write one {kind} for @_soulnity about: {about}
+WRITE = Prompt("soulnity.write", "4", "write a Soulnity post", """Write one {kind} for @_soulnity about: {about}
 
 FACTS (the only facts you may use; give their number in "fact"):
 {facts}
@@ -85,6 +86,21 @@ The title of the first slide, or the cover_title of a reel, is a hook: 3 to 5 wo
 {fixes}Answer with the JSON of the {kind} only.""")
 
 
+STORY_CHECK = Prompt("soulnity.story_check", "2", "check a told story against its facts", """You check a post before it goes on Instagram. It is a story, told aloud to one listener.
+""" + DATA_RULE + """
+SOURCE:
+{source}
+
+LINES:
+{lines}
+
+A line fails only when it claims something that the SOURCE does not say, or says it stronger: an event, a number, a place, a cause, a feeling, a
+quote, a scene. Read the whole SOURCE for each line: a line also fails when any sentence there says otherwise, above all about where, when or who. The same thing in other words or in the present tense is fine. These are not claims, so never fail a line for them: a question, "you
+may say", a doubt of the listener, "here is the surprising part", a word about the listener's own day, a lesson that follows from the story.
+Check every numbered line, one entry each. Answer with JSON only:
+{{"checks": [{{"n": 1, "ok": true, "why": "a few words"}}]}}""")
+
+
 # ---------------------------------------------------------------- small helpers
 def cfg():
     return status.cfg()
@@ -96,6 +112,12 @@ def day_dir(day):
 
 def rules(*names):
     return "\n\n".join((KIT / "_shared" / f"{n}.md").read_text(encoding="utf-8") for n in names)
+
+
+def master(part):
+    """Khushal's own script prompt, shared with Mira's script agent: its RESEARCH part or its SCRIPT part."""
+    text = (MIRA / "mira" / "agents" / "prompts" / "story_master.md").read_text(encoding="utf-8")
+    return text.split("# SCRIPT\n")[1].strip() if part == "script" else text.split("# SCRIPT\n")[0].split("# RESEARCH\n")[1].strip()
 
 
 def write_file(path, text):
@@ -222,7 +244,7 @@ def facts(o, about, pages, first_number=1, least=3, sites=2):
         got = [lessons.plain(f) for f in (raw or {}).get("facts", []) if isinstance(f, str) and f.strip() and not EMPTY.search(f)]
         if len(got) < least:
             raise LLMError("Too few facts came back.")
-        return got[:12]
+        return got[:16]
     found = o.gateway.run(FACTS, about=about, source=packed(pages), validate=read)
     proof = {f: [] for f in found}
     for url, text in pages:
@@ -396,15 +418,26 @@ def repair(post, kind, known, truth=None):
     return post
 
 
+def ours(line):
+    """A line that may be our own: a question, a doubt, or a word to the listener. Anything that tells an event is checked."""
+    return not re.search(r"\d", line) and bool(re.search(r"\?|\b(you|your|we|us|our|I|my)\b", line, re.I))
+
+
+def story_check(o, source, lines):
+    """Mira's line check for a told story. A line without an answer counts as not proven."""
+    got = o.gateway.run(STORY_CHECK, source=source, lines="\n".join(f"{i}: {x}" for i, x in enumerate(lines, 1)), validate=carousel._verdicts, temperature=0)
+    return [got.get(i, False) for i in range(1, len(lines) + 1)]
+
+
 def unproven(o, post, truth):
     """Which lines, and whether the title and caption, say more than the facts do."""
     rows = post["lines"] if post["type"] == "reel" else post["slides"]
-    asked = [q for q in rows if q.get("fact") and any(x != "own" for x in q["fact"])]
+    asked = [q for q in rows if q.get("fact") and (any(x != "own" for x in q["fact"]) or "say" in q and not ours(q["say"]))]
     says = {id(q): q["say"] if "say" in q else " ".join([str(q.get(k, "")) for k in ("title", "body", "quote")] + list(q.get("items", []))) for q in asked}
     title = post["cover_title"] if post["type"] == "reel" else rows[0]["title"]
     source = "\n".join(truth.values())
     lines = [*(says[id(q)] for q in asked), title, post["caption"].replace("\n", " ")]
-    ok = [good and not lessons.invented(t, source) for t, good in zip(lines, carousel.check(o, source, lines))]
+    ok = [good and not lessons.invented(t, source) for t, good in zip(lines, (story_check if post["type"] == "reel" else carousel.check)(o, source, lines))]
     if title == post["topic"]:      # only the name of the book or topic
         ok[-2] = True
     return [q for q, good in zip(asked, ok) if not good], ok[-2], ok[-1]
@@ -427,11 +460,17 @@ LEANS = re.compile(r"(he|she|they|it|this|that|these|those|his|her|their|its|but
 
 def with_leaning(rows, wrong):
     """A line that goes takes the next ones with it when they lean on it: "He said" must not end up about another person."""
-    out, gone = [], False
+    out, gone, known = [], False, set()
     for q in rows:
-        gone = q in wrong or gone and bool(LEANS.match(str(q.get("say") or q.get("body") or "")))
-        if gone:
+        text = str(q.get("say") or q.get("body") or "")
+        names = set(re.findall(r"\b[A-Z][a-z]{2,}", text))
+        if q in wrong:
+            gone = bool(names - known - {"But", "And", "The", "Then", "Here", "You", "Yet", "Now", "What", "Why", "This", "That"})      # it brought in somebody new
             out.append(q)
+        elif gone and LEANS.match(text):
+            out.append(q)
+        else:
+            gone, known = False, known | names
     return out
 
 
@@ -465,7 +504,7 @@ def salvage(post, truth, wrong=(), title_ok=True, caption_ok=True):
             if arts < 2 and kept[i]["art"] == "same":
                 kept[i] = {**kept[i], "art": {**PLAIN_ART, "seed": 8}}
                 arts += 1
-        post = {**post, "lines": kept[:12]}
+        post = {**post, "lines": kept[:16]}
         if not title_ok:
             post["cover_title"] = front("", post["topic"])
     else:
@@ -500,18 +539,32 @@ def plain_post(kind, about, topic, truth):
     return salvage(repair(post, kind, dict.fromkeys(truth, 1)), truth, caption_ok=False)
 
 
+def mood_for(post, folder):
+    """The feeling of a reel: "calm" unless the writer named another, and never an emotional reel right after an emotional one."""
+    mood = post.get("mood") if post.get("mood") in ("sad", "hopeful", "wonder") else "calm"
+    earlier = [p for day in sorted((KIT / "days").glob("*-*-*")) if day.name <= folder.name for p in (day / "book-reel.json", day / "topic-reel.json") if p.is_file()]
+    if mood != "calm" and earlier and json.loads(earlier[-1].read_text(encoding="utf-8")).get("mood", "calm") != "calm":
+        return "calm"
+    return mood
+
+
+def spoken(post):
+    """Spoken words of a reel; 0 for no post and for a carousel, which has no length to reach."""
+    return sum(count(q["say"]) for q in post["lines"]) if post and post["type"] == "reel" else 0
+
+
 def write_post(o, kind, about, about_text, fact_lines, folder):
     """The JSON of one post. Small slips are repaired here; bigger ones go back to the writer once, and what is still
     wrong after that is cut or swapped for a checked fact. So a post is only lost when it can't be made true."""
     shape = "reel" if kind.endswith("reel") else "carousel"
-    example = (KIT / "samples" / "day" / f"{kind}.json").read_text(encoding="utf-8")
+    example = (KIT / "samples" / "day" / ("story-reel.json" if shape == "reel" else f"{kind}.json")).read_text(encoding="utf-8")
     truth = truth_of(fact_lines)
     known = dict.fromkeys(truth, 1)
     fixes, best = "", None
     for last in (False, True):
         try:
             raw = o.gateway.run(WRITE, kind=shape, about=about_text, facts=fence("FACTS", "\n".join(f"{k}: {v}" for k, v in truth.items())),
-                                rules=rules("writing", "storytelling", f"{shape}-guide", "picture-guide"),
+                                rules=("# SCRIPT\n" + master("script") + "\n\n" if shape == "reel" else "") + rules("writing", "storytelling", f"{shape}-guide", "picture-guide"),
                                 example=json.dumps(json.loads(example), ensure_ascii=False), fixes=fixes,
                                 validate=lambda x: x if isinstance(x, dict) else {})
             post = repair({**tidy(raw), "type": shape, "about": about}, kind, known, truth)
@@ -520,13 +573,13 @@ def write_post(o, kind, about, about_text, fact_lines, folder):
                 post = salvage(post, truth)
             if not found or last and not check(post, known):        # does each line say only what the facts say?
                 wrong, title_ok, caption_ok = unproven(o, post, truth)
-                if not wrong and title_ok and caption_ok:
-                    best = post
+                good = salvage(post, truth, wrong, title_ok, caption_ok) if wrong or not title_ok or not caption_ok else post
+                if not check(good, known) and (best is None or spoken(good) >= spoken(best)):
+                    best = good
+                short = shape == "reel" and spoken(good) < LONG_REEL
+                if best and len(wrong) <= 1 and title_ok and not short:         # little was wrong: no second question to Gemini
                     break
-                cut_down = salvage(post, truth, wrong, title_ok, caption_ok)
-                best = best if check(cut_down, known) else cut_down
-                if best and len(wrong) <= 1 and title_ok:           # little was wrong: no second question to Gemini
-                    break
+                found += [f"the reel has only {spoken(good)} spoken words that hold. Write 105 to 135 in 11 to 15 lines: add detail from the FACTS, no filler"] if short else []
                 found += [f'"{q.get("say") or q.get("title") or q.get("quote")}" says more than the facts do' for q in wrong]
                 found += [] if title_ok else ["the first-page title says more than the facts do"]
         except (ClassifiedError, ValueError):
@@ -537,6 +590,8 @@ def write_post(o, kind, about, about_text, fact_lines, folder):
                  + "\n- ".join(dict.fromkeys(found + check(post, known, strict=True)[:6])) + "\n\n")
     if not best:
         raise Stop(f"{kind} could not be put right: " + "; ".join(found[:3]))
+    if shape == "reel":
+        best["mood"] = mood_for(best, folder)
     write_file(folder / f"{kind}.json", json.dumps(best, ensure_ascii=False, indent=1))
     return best
 

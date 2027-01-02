@@ -85,8 +85,8 @@ def check(data, facts=None, strict=False):
 
     if kind == "reel":
         lines = data.get("lines")
-        if not isinstance(lines, list) or not 4 <= len(lines) <= 12 or not all(isinstance(q, dict) for q in lines):
-            return bad + ["a reel needs 4 to 12 lines"]
+        if not isinstance(lines, list) or not 4 <= len(lines) <= 16 or not all(isinstance(q, dict) for q in lines):
+            return bad + ["a reel needs 4 to 16 lines"]
         text("cover_title", data.get("cover_title"), 6)
         front("cover_title", data.get("cover_title"))
         arts = 0
@@ -100,8 +100,8 @@ def check(data, facts=None, strict=False):
         if not 2 <= arts <= 10:
             bad.append(f"a reel needs 2 to 10 pictures, not {arts}")
         total = sum(words(str(q.get("say", ""))) for q in lines)
-        if not 35 <= total <= 150:
-            bad.append(f"the reel has {total} spoken words, keep it from 35 to 150")
+        if not 35 <= total <= 165:
+            bad.append(f"the reel has {total} spoken words, keep it from 35 to 165")
         text("end", (data.get("end") or {}).get("say"), 14)
     elif kind == "post":
         text("title", data.get("title"), 10)

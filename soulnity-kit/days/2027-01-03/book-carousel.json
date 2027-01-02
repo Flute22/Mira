@@ -1,0 +1,123 @@
+{
+ "type": "carousel",
+ "about": "book",
+ "slug": "naval-ravikant-jealousy",
+ "topic": "Almanack of Naval Ravikant",
+ "slides": [
+  {
+   "layout": "cover",
+   "title": "Why jealousy is poison",
+   "sub": "A lesson from Naval Ravikant",
+   "art": {
+    "seed": 1,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "d9a08a"
+     },
+     {
+      "prop": "mirror",
+      "x": 540,
+      "y": 805,
+      "size": 2.5
+     }
+    ]
+   }
+  },
+  {
+   "layout": "text",
+   "title": "The trap of comparison",
+   "body": "We often envy one part of someone's life, like their wealth or status. But you cannot pick and choose. You must take their entire life.",
+   "fact": [
+    "F1"
+   ]
+  },
+  {
+   "layout": "idea",
+   "title": "The 100 percent swap",
+   "body": "To be truly jealous, you must be willing to do a total, 24/7 swap with everything that person is. If you wouldn't trade your whole life for theirs, envy makes no sense.",
+   "fact": [
+    "F6"
+   ],
+   "art": {
+    "seed": 2,
+    "items": [
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1170,
+      "size": 1.0
+     },
+     {
+      "prop": "balance",
+      "x": 540,
+      "y": 900,
+      "size": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "layout": "text",
+   "title": "Internal scorecards",
+   "body": "Naval realized he did not want to be anyone else. He found peace by being happy as himself, rather than looking at what others have.",
+   "fact": [
+    "F8"
+   ]
+  },
+  {
+   "layout": "text",
+   "fact": [
+    "F7"
+   ],
+   "title": "In one line",
+   "body": "If you are not willing to swap your entire life for another person's, there is no point in being jealous."
+  },
+  {
+   "layout": "list",
+   "title": "How to stop envy",
+   "items": [
+    "Identify who you feel jealous of",
+    "Ask: would I swap my entire life for theirs?",
+    "If the answer is no, let the feeling go",
+    "Focus on your own internal scorecard"
+   ],
+   "fact": [
+    "F9"
+   ]
+  },
+  {
+   "layout": "end",
+   "title": "Be happy being you.",
+   "sub": "Save this to remember",
+   "art": {
+    "seed": 3,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "d9c49a"
+     },
+     {
+      "prop": "lotus",
+      "x": 540,
+      "y": 900,
+      "size": 2.5
+     }
+    ]
+   }
+  }
+ ],
+ "caption": "Jealousy is a poison because you cannot pick just one part of another person's life. This insight from The Almanack of Naval Ravikant changes how we view comparison. If you had to trade your entire life for someone else's, would you still do it?",
+ "hashtags": [
+  "#navalravikant",
+  "#happiness",
+  "#mindset",
+  "#booksummary"
+ ]
+}

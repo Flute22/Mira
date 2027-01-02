@@ -39,7 +39,7 @@ class Model:
             out = {"books": [{"title": t, "author": "Marcus Aurelius"} for t in ("Meditations", "Deep Work: Rules", "Walden")]}
         elif "Plan 10 days" in prompt:
             out = {"ideas": [{"idea": f"Idea {'abcdefghijkl'[i]} says that anger hurts the angry person first", "reel": "a story", "carousel": "a lesson"} for i in range(11)]}
-        elif "Write 12 facts" in prompt:
+        elif "facts that help to tell it" in prompt:
             out = {"facts": [f"Fact {c} says that Marcus wrote notes to himself in Greek" for c in "abcdefghi"]}
         elif "writing a review" in prompt or "one-picture review" in prompt:
             out = {"tagline": "t", "big_idea": "idea", "moods": ["calm"] * 4, "themes": ["duty"], "review": "A short review.", "try_this": "Write", "caption": "Nice.", "hashtags": ["#books"]}
@@ -274,7 +274,7 @@ def test_small_slips_are_repaired_without_asking_again(world, monkeypatch):
     start(world)
     answers(world, monkeypatch, slips)
     said, bad = d.make(world, DAY, at(20))
-    assert not bad and "Problems" not in said and world.writes == 3
+    assert not bad and "Problems" not in said and world.writes <= 4          # only a short reel is asked for twice
     for kind in ("book-reel", "book-carousel", "topic-reel"):
         post = json.loads((d.day_dir(DAY) / f"{kind}.json").read_text(encoding="utf-8"))
         title = post["cover_title"] if "lines" in post else post["slides"][0]["title"]
@@ -419,3 +419,38 @@ def test_a_reel_is_sent_with_its_size(tmp_path, monkeypatch):
     env = {"IG_USER_ID": "222", "IG_USER_ID_2": "111", "IG_ACCESS_TOKEN": "t", "FB_PAGE_ID": "3"}
     assert d.a6.upload_instagram(video, {"metadata": {"caption": "c"}}, env, lambda *a: None)[1] == "https://ig/r"
     assert sent["Content-Length"] == sent["file_size"] == "1234"
+
+
+def test_a_short_reel_goes_back_once_for_more_detail(world, monkeypatch):
+    row = [f"- F{i}: Marcus wrote this down as note number {i} | https://a.com | https://b.com" for i in range(1, 9)]
+    full = len(sample("book-reel")["lines"])
+
+    def short_first(post):
+        post["lines"] = post["lines"][:5] if world.writes == 1 else post["lines"]
+        return post
+    answers(world, monkeypatch, short_first)
+    post = d.write_post(world, "book-reel", "book", "x", row, d.day_dir(DAY))
+    assert world.writes == 2 and len(post["lines"]) == full and d.spoken(post) >= d.LONG_REEL
+    world.writes = 0
+    monkeypatch.setattr(d, "LONG_REEL", 500)            # never long enough: the longest true one still goes out
+    assert d.spoken(d.write_post(world, "book-reel", "book", "x", row, d.day_dir(DAY))) > 90 and world.writes == 2
+
+
+def test_music_follows_the_feeling():
+    import numpy as np
+    import reel
+    plain = reel.music(12, 4)
+    assert np.array_equal(plain, reel.music(12, 4, "no such mood"))         # unknown: the music every reel had before
+    for mood in ("sad", "hopeful", "wonder"):
+        m = reel.music(12, 4, mood)
+        assert len(m) == len(plain) and np.isfinite(m).all() and .2 < np.abs(m).max() <= 1.4 and not np.array_equal(m, plain)
+
+
+def test_emotion_is_the_exception(world):
+    one, two, three = (d.day_dir(dt.date(2027, 1, n)) for n in (5, 6, 7))
+    assert d.mood_for({}, one) == "calm" and d.mood_for({"mood": "angry"}, one) == "calm"
+    assert d.mood_for({"mood": "sad"}, one) == "sad"
+    d.write_file(one / "topic-reel.json", json.dumps({"mood": "sad"}))
+    assert d.mood_for({"mood": "sad"}, two) == "calm"           # never two emotional reels in a row
+    d.write_file(two / "book-reel.json", json.dumps({"mood": "calm"}))
+    assert d.mood_for({"mood": "hopeful"}, three) == "hopeful"

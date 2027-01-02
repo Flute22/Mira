@@ -1,0 +1,397 @@
+{
+ "type": "reel",
+ "about": "topic",
+ "slug": "woman-and-the-tree",
+ "topic": "Amrita Devi",
+ "cover_title": "She would not move",
+ "lines": [
+  {
+   "say": "It is 1730. A small village near Jodhpur.",
+   "fact": [
+    "F1"
+   ],
+   "art": {
+    "seed": 4,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "d9c49a"
+     },
+     {
+      "prop": "sun",
+      "x": 800,
+      "y": 560,
+      "size": 0.7
+     },
+     {
+      "prop": "hills",
+      "x": 540,
+      "y": 1010,
+      "size": 1.1
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "tree",
+      "x": 420,
+      "y": 1150,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "Men walk in with axes. Their king is building a palace, and he needs wood.",
+   "fact": [
+    "F2"
+   ],
+   "art": {
+    "seed": 5,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "d9c49a"
+     },
+     {
+      "prop": "hills",
+      "x": 540,
+      "y": 1010,
+      "size": 1.1
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "walker",
+      "x": 330,
+      "y": 1150,
+      "size": 1.2
+     },
+     {
+      "prop": "walker",
+      "x": 560,
+      "y": 1160,
+      "size": 1.35
+     },
+     {
+      "prop": "tree",
+      "x": 850,
+      "y": 1140,
+      "size": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "say": "A woman named Amrita Devi steps in front of a tree.",
+   "fact": [
+    "F3"
+   ],
+   "art": {
+    "seed": 6,
+    "items": [
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "tree",
+      "x": 560,
+      "y": 1140,
+      "size": 1.6
+     },
+     {
+      "prop": "robed_man",
+      "x": 420,
+      "y": 1160,
+      "size": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "say": "Why would anyone do that for a tree?",
+   "fact": [
+    "own"
+   ],
+   "art": "same"
+  },
+  {
+   "say": "Her people, the Bishnoi, had one promise. Protect every living thing.",
+   "fact": [
+    "F4"
+   ],
+   "art": {
+    "seed": 7,
+    "items": [
+     {
+      "prop": "sun",
+      "x": 790,
+      "y": 540,
+      "size": 0.7
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "birds",
+      "x": 330,
+      "y": 520,
+      "size": 1.1
+     },
+     {
+      "prop": "tree",
+      "x": 640,
+      "y": 1140,
+      "size": 1.3
+     },
+     {
+      "prop": "person_sitting",
+      "x": 330,
+      "y": 1150,
+      "size": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "She did not move. She was killed.",
+   "fact": [
+    "F3"
+   ],
+   "art": {
+    "seed": 8,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "d9a08a"
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "falling_leaves",
+      "x": 540,
+      "y": 820,
+      "size": 1.5
+     },
+     {
+      "prop": "tree",
+      "x": 540,
+      "y": 1140,
+      "size": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "say": "And then another person stood there. And another.",
+   "fact": [
+    "F5"
+   ],
+   "art": {
+    "seed": 9,
+    "items": [
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "crowd",
+      "x": 540,
+      "y": 1150,
+      "size": 1.7
+     }
+    ]
+   }
+  },
+  {
+   "say": "By the end, 363 people had died.",
+   "fact": [
+    "F5"
+   ],
+   "art": {
+    "seed": 10,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "3f5d8c"
+     },
+     {
+      "prop": "stars",
+      "x": 540,
+      "y": 690,
+      "size": 1.1
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "diya",
+      "x": 540,
+      "y": 1150,
+      "size": 1.8
+     }
+    ]
+   }
+  },
+  {
+   "say": "You may say, it was only a few trees.",
+   "fact": [
+    "own"
+   ],
+   "art": "same"
+  },
+  {
+   "say": "But think of one place you would never let anyone break. Your mother's house, maybe.",
+   "fact": [
+    "own"
+   ],
+   "art": {
+    "seed": 12,
+    "items": [
+     {
+      "prop": "sun",
+      "x": 760,
+      "y": 560,
+      "size": 0.6
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "door",
+      "x": 480,
+      "y": 1150,
+      "size": 1.9
+     },
+     {
+      "prop": "flower_pot",
+      "x": 770,
+      "y": 1160,
+      "size": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "say": "Then the king heard. And he gave a new order. No more cutting here.",
+   "fact": [
+    "F6"
+   ],
+   "art": {
+    "seed": 13,
+    "items": [
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "crown",
+      "x": 540,
+      "y": 1120,
+      "size": 2.2
+     }
+    ]
+   }
+  },
+  {
+   "say": "So go back to that morning. One woman. One tree.",
+   "fact": [
+    "F3"
+   ],
+   "art": {
+    "seed": 14,
+    "items": [
+     {
+      "prop": "wash",
+      "x": 540,
+      "y": 960,
+      "size": 1.25,
+      "color": "d9c49a"
+     },
+     {
+      "prop": "sun",
+      "x": 800,
+      "y": 560,
+      "size": 0.7
+     },
+     {
+      "prop": "ground",
+      "x": 540,
+      "y": 1160,
+      "size": 1.1
+     },
+     {
+      "prop": "tree",
+      "x": 560,
+      "y": 1140,
+      "size": 1.5
+     },
+     {
+      "prop": "robed_man",
+      "x": 410,
+      "y": 1160,
+      "size": 1.3
+     }
+    ]
+   }
+  },
+  {
+   "say": "She could not stop a king. She only refused to step aside.",
+   "fact": [
+    "F3",
+    "F6"
+   ],
+   "art": "same"
+  }
+ ],
+ "end": {
+  "say": "What would you not step aside for?"
+ },
+ "caption": "In 1730, Amrita Devi stood between the king's men and a tree in Khejarli, Rajasthan. 363 Bishnoi people died there. Then the king changed his order. What would you stand in front of?",
+ "hashtags": [
+  "#history",
+  "#india",
+  "#bishnoi",
+  "#courage"
+ ],
+ "mood": "sad"
+}

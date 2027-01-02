@@ -78,11 +78,44 @@ def captions(text, ink):
     return layers
 
 
-def music(seconds, seed):
-    """A quiet warm chord pad made from plain sine waves, so there is no licence to worry about."""
+CALM = [(146.8, 220., 293.7, 349.2), (116.5, 174.6, 293.7, 349.2), (174.6, 220., 261.6, 349.2), (130.8, 196., 261.6, 329.6)]
+# the feeling of a reel: (four chords, seconds between two piano notes). "calm" is the pad alone.
+MOODS = {"calm": (CALM, 0),
+         "sad": ([(146.8, 220., 293.7, 349.2), (116.5, 174.6, 233.1, 293.7), (98., 196., 233.1, 293.7), (110., 164.8, 220., 329.6)], 1.3),
+         "hopeful": ([(174.6, 220., 261.6, 349.2), (130.8, 196., 261.6, 329.6), (146.8, 220., 293.7, 349.2), (116.5, 174.6, 233.1, 349.2)], 1.08),
+         "wonder": ([(174.6, 220., 261.6, 329.6), (196., 246.9, 293.7, 392.), (164.8, 196., 246.9, 329.6), (110., 220., 261.6, 329.6)], 1.3)}
+
+
+def piano(seconds, mood, seed):
+    """Slow, soft single piano notes over the pad, with a long room behind them. Made in code too."""
+    chords, gap = MOODS[mood]
+    n, r, out = int(seconds * RATE), np.random.default_rng(seed), np.zeros(int(seconds * RATE), np.float32)
+    t = np.arange(int(4 * RATE)) / RATE
+    for k in range(int((seconds - 4) / gap)):
+        at = .6 + k * gap + r.uniform(0, .05)
+        if k % 8 == 7:                                      # a breath now and then
+            continue
+        f = chords[int((at + 1.6) / 6.5) % 4][(1, 3, 2, 3, 1, 2, 3)[k % 7]] * (2 if k % 5 == 3 else 1)
+        note = sum(np.sin(2 * np.pi * f * h * t) * np.exp(-t * (1.1 + .9 * h)) / h ** 1.9 for h in (1, 2, 3, 4))
+        note *= np.clip(t / .012, 0, 1) * np.clip((4 - t) / .5, 0, 1) * r.uniform(.65, 1)
+        i = int(at * RATE)
+        out[i:i + len(note)] += note[:max(0, n - i)].astype(np.float32)
+    room = r.standard_normal(int(2.4 * RATE)) * np.exp(-np.arange(int(2.4 * RATE)) / RATE * 2.6)
+    size = 1 << (n + len(room)).bit_length()
+    wet = np.fft.irfft(np.fft.rfft(out, size) * np.fft.rfft(room, size), size)[:n]
+    out = out / np.abs(out).max() + .35 * wet / np.abs(wet).max()
+    out *= np.clip((seconds - np.arange(n) / RATE) / 2.5, 0, 1)
+    return (out / np.abs(out).max()).astype(np.float32)
+
+
+def music(seconds, seed, mood="calm"):
+    """A quiet warm chord pad made from plain sine waves, so there is no licence to worry about, and soft piano on top
+    when the reel has a feeling of its own."""
+    if mood not in MOODS:
+        mood = "calm"
     n = int(seconds * RATE)
     t, out, r = np.arange(n) / RATE, np.zeros(n, np.float32), np.random.default_rng(seed)
-    chords = [(146.8, 220., 293.7, 349.2), (116.5, 174.6, 293.7, 349.2), (174.6, 220., 261.6, 349.2), (130.8, 196., 261.6, 329.6)]
+    chords = MOODS[mood][0]
     step = 6.5
     for i in range(int(seconds / step) + 2):
         env = np.clip(1 - np.abs(t - (i + .5) * step + step * .25) / (step * .85), 0, 1) ** 1.4
@@ -90,7 +123,8 @@ def music(seconds, seed):
             for d in (-.25, .3):
                 out += (env * np.sin(2 * np.pi * (f + d) * t + r.uniform(0, 6)) * (180 / f) ** .8).astype(np.float32)
     out *= np.clip(t / 1.5, 0, 1) * np.clip((seconds - t) / 2., 0, 1)
-    return out / np.abs(out).max()
+    out /= np.abs(out).max()
+    return out if mood == "calm" else .5 * out + .85 * piano(seconds, mood, seed)
 
 
 def card(img, w, angle, paper):
@@ -161,7 +195,7 @@ def main():
         i = int(at * RATE)
         voice[i:i + len(s)] += s
     soundfile.write(tmp / "voice.wav", voice, RATE)
-    soundfile.write(tmp / "music.wav", music(total, 4) * .5, RATE)
+    soundfile.write(tmp / "music.wav", music(total, 4, data.get("mood", "calm")) * .5, RATE)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     clean = ("[1:a]highpass=f=70,equalizer=f=190:t=q:w=1:g=2,equalizer=f=6800:t=q:w=1:g=-2,"
