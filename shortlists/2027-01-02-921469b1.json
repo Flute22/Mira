@@ -1,0 +1,465 @@
+{
+  "shortlist_id": "921469b1-fb42-44db-892a-63bd196aff46",
+  "correlation_id": "a4d5a9f2-ee79-4155-a871-7cd0fd538ee7",
+  "created_at": "2027-01-02T09:33:12Z",
+  "schema_version": "1.0",
+  "scoring_model_version": "a2-score-1.0",
+  "candidates_evaluated": 40,
+  "recommended_topics": [
+    {
+      "topic_id": "e4c351d0-9e13-4db7-b7c9-b5fe4511b746",
+      "rank": 1,
+      "title_en": "Did OpenAI Settle a Hawking Bet?",
+      "title_hi": null,
+      "topic_summary": "There is a question about whether recent AI developments have resolved a 30-year-old bet involving Stephen Hawking.",
+      "why_now": "It connects modern AI progress to historical scientific debates, which is highly intriguing.",
+      "audience_value": "It challenges the audience to think about how far AI has come in solving complex, long-standing problems.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "The ghost of Stephen Hawking: Did AI just solve a 30-year-old scientific mystery?",
+      "storytelling_potential": "This has a high narrative hook by linking a legendary scientist to modern machine intelligence.",
+      "educational_value": "It introduces the audience to the history of scientific betting and the capabilities of modern AI.",
+      "evidence_readiness": "The claim needs to be verified against the actual nature of the bet and the AI's achievement.",
+      "format_recommendation": "BOTH",
+      "score_total": 70.5,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Linking AI to a famous figure like Hawking is highly engaging for a general audience."
+        },
+        "storytelling_potential": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "The 'mystery' element makes for a great video script."
+        },
+        "novelty": {
+          "score": 9.0,
+          "weight": 0.15,
+          "reason": "Most people have not heard this specific connection."
+        },
+        "educational_value": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "It bridges history, physics, and AI technology."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 5.0,
+          "weight": 0.1,
+          "reason": "Requires careful fact-checking to ensure the AI's role isn't exaggerated."
+        },
+        "visual_potential": {
+          "score": 8.0,
+          "weight": 0.05,
+          "reason": "Great potential for archival footage and motion graphics explaining the science."
+        },
+        "timeliness": {
+          "score": 9.8,
+          "weight": 0.05,
+          "reason": "published 2027-01-02T08:00:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The 'bet' might be metaphorical or misrepresented in the source.",
+        "The AI's contribution might be overstated.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "953843f6-f065-43ba-ba73-f69863f8ef4f",
+          "source_id": "d7f67d29-9b29-4512-b85e-0fafb69fa5d2",
+          "url": "https://www.thenews.com.pk/latest/1429950-did-openais-ai-just-settle-a-30-year-old-bet-against-stephen-hawking"
+        }
+      ],
+      "suggested_research_questions": [
+        "What was the specific bet Stephen Hawking made 30 years ago?",
+        "How exactly did an AI model contribute to resolving it?",
+        "Is this a consensus in the scientific community?"
+      ]
+    },
+    {
+      "topic_id": "237e1bc2-8314-40ad-9e54-cde0f0a6e6fc",
+      "rank": 2,
+      "title_en": "The Ethics of AI-Altered History",
+      "title_hi": null,
+      "topic_summary": "A publisher is defending the use of AI to alter historical photos in a high-end book about Malta.",
+      "why_now": "As AI image editing becomes perfect, we are losing our ability to trust historical archives.",
+      "audience_value": "It forces the audience to question the authenticity of the images they see every day.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 1h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "Can we trust our eyes? The danger of using AI to 'fix' history.",
+      "storytelling_potential": "It uses a specific, tangible example to discuss a massive philosophical problem about truth.",
+      "educational_value": "It highlights the tension between aesthetic perfection and historical accuracy.",
+      "evidence_readiness": "The incident is a specific, verifiable event.",
+      "format_recommendation": "SHORT",
+      "score_total": 67.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "The erosion of truth in media is a topic that resonates with everyone."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "It is a concrete story that illustrates a much larger, abstract fear."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "While AI deepfakes are known, applying them to 'historical' books is a fresh angle."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "It teaches viewers about the ethics of digital manipulation."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 8.0,
+          "weight": 0.1,
+          "reason": "The event is documented and easy to verify."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "Side-by-side comparisons of 'original' vs 'AI-altered' photos are perfect for reels."
+        },
+        "timeliness": {
+          "score": 9.8,
+          "weight": 0.05,
+          "reason": "published 2027-01-02T08:00:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The extent of the alterations is not clearly defined.",
+        "The publisher's specific defense arguments might be nuanced.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "a7ae9cce-e373-4524-b22d-625ac4afef67",
+          "source_id": "f44e2bd7-530f-4e63-9be7-77b2b8559ce9",
+          "url": "https://timesofmalta.com/article/book-miranda-publishers-defends-ai-use-old-malta-book.1139349"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific photos were altered and how?",
+        "What is the publisher's justification for the changes?",
+        "How does this impact the historical value of the book?"
+      ]
+    },
+    {
+      "topic_id": "faf69104-a63b-42ae-bcde-4edf7e968025",
+      "rank": 3,
+      "title_en": "Essential Skills for 2027",
+      "title_hi": null,
+      "topic_summary": "A look at the skills students should focus on developing by 2027 to stay relevant in an AI-dominated world.",
+      "why_now": "The rapid pace of AI development makes long-term skill planning essential for students today.",
+      "audience_value": "It gives viewers a roadmap for personal development in the near future.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 9h old; 1 independent source group(s)",
+      "india_relevance": "HIGH",
+      "india_relevance_explanation": "Headline mentions india.",
+      "recommended_angle": "The 'AI-proof' skill set: what to learn now that will still be valuable in three years.",
+      "storytelling_potential": "It frames the future as a challenge that can be conquered through proactive learning.",
+      "educational_value": "It offers actionable advice on how to navigate the changing career landscape.",
+      "evidence_readiness": "The source provides a forward-looking perspective on skill acquisition.",
+      "format_recommendation": "BOTH",
+      "score_total": 63.3,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.6,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 52/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Students are actively looking for guidance on what to learn to stay competitive."
+        },
+        "storytelling_potential": {
+          "score": 6.0,
+          "weight": 0.15,
+          "reason": "The 'future-proofing' angle is a strong motivator for viewers."
+        },
+        "novelty": {
+          "score": 5.0,
+          "weight": 0.15,
+          "reason": "While skill-building is common, the specific 2027 timeline adds a slight sense of urgency."
+        },
+        "educational_value": {
+          "score": 7.0,
+          "weight": 0.1,
+          "reason": "It provides practical advice for personal growth and career planning."
+        },
+        "india_relevance": {
+          "score": 10,
+          "weight": 0.1,
+          "reason": "Headline mentions india."
+        },
+        "evidence_readiness": {
+          "score": 4.0,
+          "weight": 0.1,
+          "reason": "The advice is largely based on expert opinion rather than hard data."
+        },
+        "visual_potential": {
+          "score": 5.0,
+          "weight": 0.05,
+          "reason": "Can use graphics to illustrate the shift from old skills to new ones."
+        },
+        "timeliness": {
+          "score": 8.8,
+          "weight": 0.05,
+          "reason": "published 2027-01-02T00:43:35Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "Predicting the exact state of AI in 2027 is highly speculative.",
+        "The specific skills mentioned may change based on technological breakthroughs.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "c85311d5-50aa-4a29-9b75-e580ff6421d2",
+          "source_id": "1628e343-d25a-479e-9429-b0a412c59030",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeVZVbkJMSUZmbHFHYkR6bkNBeXdobUQ5Z1ZhYlJnX0Q5NGZsS3RocE5NQzJzN1RpbUQ1enpTQ2l1LTRxNVg5LTkxX0JJbWVXMHJQY0s0T04zREdrc1F3NjNlMFRKd3ZPNTA3dXpldzJhRVA5ZkpFQTI5M0NRRER0R3pDcHgyVG9PMjB0aEQ3WTMzMG9jOWNnc3hNbnM2eXFlZXR30gGoAUFVX3lxTE4tcW92eTA5RWV0SkNWai1mVTQ1SUhuLW56Y1FKVUNwMkxPWE9DMkZtMUhBcWpINGZvNjlrOFo2bjNDUDdacFQydFdXcUQ5TlRaVUI3TWJFU1lpdm5WRHRZUlcwLW5mR1I3Unl5Q1hzTW9ELXRuejd4YzZ6U3M3RFBnT3VIWVZVaFJSRnpZaUFuVm5VM3k3SmgyYkVOcUpDT1M1ZWZocVU1LQ?oc=5"
+        }
+      ],
+      "suggested_research_questions": [
+        "Which skills have shown the highest growth in demand due to AI?",
+        "How does the 'half-life' of technical skills compare to soft skills in the AI era?"
+      ]
+    },
+    {
+      "topic_id": "6eb17d34-595a-4f19-a8d8-3a5c35964b0e",
+      "rank": 4,
+      "title_en": "AI Tracking Smuggled Artifacts",
+      "title_hi": null,
+      "topic_summary": "Türkiye is planning to use artificial intelligence to track and identify smuggled historical artifacts.",
+      "why_now": "Cultural heritage protection is increasingly adopting advanced machine learning tools to combat illegal antiquities trade.",
+      "audience_value": "Viewers discover an unexpected, fascinating real-world application of AI outside of corporate tech and productivity.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 2h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "Show how AI acts like a digital detective to protect ancient history from modern smugglers.",
+      "storytelling_potential": "It reads like a modern treasure hunt where algorithms help preserve cultural heritage.",
+      "educational_value": "It teaches viewers about how computer vision and pattern recognition can solve niche geopolitical problems.",
+      "evidence_readiness": "The core premise is stated, but technical implementation details are missing from the short snippet.",
+      "format_recommendation": "BOTH",
+      "score_total": 62.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "It offers a refreshing, non-routine use case for AI that sparks curiosity."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Combines archaeology, crime-fighting, and cutting-edge technology into a great narrative."
+        },
+        "novelty": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "Most people have not heard of AI being deployed specifically to catch artifact smugglers."
+        },
+        "educational_value": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "Demonstrates practical applications of image recognition and database tracking."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 4.0,
+          "weight": 0.1,
+          "reason": "The snippet is a single headline-level sentence requiring deep investigative follow-up."
+        },
+        "visual_potential": {
+          "score": 9.0,
+          "weight": 0.05,
+          "reason": "High potential for mixing ancient artifacts with futuristic data scanning visuals."
+        },
+        "timeliness": {
+          "score": 9.7,
+          "weight": 0.05,
+          "reason": "published 2027-01-02T07:30:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "How exactly does the AI detect smuggled artifacts?",
+        "What data sources are being fed into the system?",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "4e848765-cd69-4efb-b4de-022650d4a0f2",
+          "source_id": "fbae0316-67dc-47bc-82c0-85f20a96a7d4",
+          "url": "https://www.hurriyetdailynews.com/turkiye-to-use-ai-to-track-smuggled-artifacts-231302"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific technology or database is Türkiye using for this initiative?",
+        "How successful have pilot programs been in identifying looted items?"
+      ]
+    },
+    {
+      "topic_id": "80a20725-9f2b-4b51-aa4b-c001fafa437c",
+      "rank": 5,
+      "title_en": "AI Coaches: Are They Better Than Humans?",
+      "title_hi": null,
+      "topic_summary": "A user compared Gemini and ChatGPT to improve their bench press one-rep max and found a significant difference in the quality of the advice provided.",
+      "why_now": "As people increasingly turn to AI for personal coaching and fitness, understanding which models actually provide actionable, safe, and effective advice is critical.",
+      "audience_value": "Viewers get a practical framework for testing AI as a personal coach and learn that not all AI models are equally capable at specialized physical tasks.",
+      "trend_status": "EMERGING",
+      "trend_evidence_summary": "1 items in the last 24h vs 0 the day before; newest item is 2h old; 1 independent source group(s)",
+      "india_relevance": "NONE",
+      "india_relevance_explanation": "No India link found in the sources. Not forced.",
+      "recommended_angle": "Don't trust AI blindly for physical training; treat it like a junior coach and stress-test its logic against established fitness principles.",
+      "storytelling_potential": "This is a relatable 'man vs. machine' experiment that highlights the nuance in AI reasoning.",
+      "educational_value": "It teaches viewers how to prompt AI for specialized physical goals and the importance of verifying AI-generated fitness plans.",
+      "evidence_readiness": "The evidence is anecdotal based on a single user's experience with two models.",
+      "format_recommendation": "SHORT",
+      "score_total": 58.0,
+      "score_breakdown": {
+        "trend_momentum": {
+          "score": 5.4,
+          "weight": 0.15,
+          "reason": "EMERGING; trend score 49/100"
+        },
+        "audience_relevance": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Fitness and AI are both high-interest topics for the target audience."
+        },
+        "storytelling_potential": {
+          "score": 8.0,
+          "weight": 0.15,
+          "reason": "A direct comparison experiment is a very engaging format for short-form content."
+        },
+        "novelty": {
+          "score": 7.0,
+          "weight": 0.15,
+          "reason": "Most people haven't seen a direct comparison of AI models for specific physical training advice."
+        },
+        "educational_value": {
+          "score": 6.0,
+          "weight": 0.1,
+          "reason": "It highlights the need for critical thinking when using AI for specialized tasks."
+        },
+        "india_relevance": {
+          "score": 0,
+          "weight": 0.1,
+          "reason": "No India link found in the sources. Not forced."
+        },
+        "evidence_readiness": {
+          "score": 3.0,
+          "weight": 0.1,
+          "reason": "The evidence is purely anecdotal and lacks scientific rigor."
+        },
+        "visual_potential": {
+          "score": 6.0,
+          "weight": 0.05,
+          "reason": "Can be visualized with screen recordings of the AI chat logs and fitness footage."
+        },
+        "timeliness": {
+          "score": 9.8,
+          "weight": 0.05,
+          "reason": "published 2027-01-02T07:45:00Z"
+        }
+      },
+      "risks_and_unknowns": [
+        "The specific advice given by each AI is not provided.",
+        "The user's baseline knowledge of bench pressing is unknown.",
+        "Risk of viewers following potentially unsafe fitness advice from AI.",
+        "Only one independent source group so far."
+      ],
+      "source_references": [
+        {
+          "candidate_id": "446f1fba-23c7-478a-bff3-f0398059e932",
+          "source_id": "9def566f-9188-4087-b706-33e89cadc0cf",
+          "url": "https://www.tomsguide.com/wellness/fitness/i-asked-gemini-and-chatgpt-to-help-me-improve-my-bench-press-one-rep-max-and-one-did-a-much-better-job"
+        }
+      ],
+      "suggested_research_questions": [
+        "What specific criteria did the user use to judge the 'better' advice?",
+        "Are there established benchmarks for AI performance in sports science?",
+        "How do different LLMs handle safety constraints for physical exercise?"
+      ]
+    }
+  ],
+  "diversity_notes": [
+    "No reordering for diversity was needed."
+  ],
+  "excluded_topic_summary": [
+    "AI Agents Fighting Potholes: no page about it could be read",
+    "The AI Meaning Gap: no page about it could be read",
+    "OpenAI CEO Sam Altman welcomes third child , shares glimpse of Christmas celebrations with family : Feeling incredibly l: lower trend score than the top 30",
+    "Former SNU President: Be a 'T-Shaped' Talent in the AI Era - Seoul Economic Daily: lower trend score than the top 30",
+    "How the human brain remembers time and shapes a year that flies by - DongA Science: lower trend score than the top 30",
+    "Artificial intelligence based on light – will German scientists be able to bring about a technological revolution - Укра: lower trend score than the top 30",
+    "7 built-in AI features on your phone that can boost productivity - Tribune Online: lower trend score than the top 30",
+    "AI Versus Critical Thinking in Education - New Politics: lower trend score than the top 30",
+    "“AI” Fundamentally Threatens Education and Democratic Life Itself - New Politics: lower trend score than the top 30",
+    "The Future Of Work Depends On How Humans And AI Collaborate - BW People: lower trend score than the top 30",
+    "From data to meaning in the AI age - Livemint: lower trend score than the top 30",
+    "AI Agents In The Workplace: Redesign Work Before You Deploy - BW Businessworld: lower trend score than the top 30",
+    "India Inc's challenge: How to raise productivity - ETHRWorld: hard flag: COMMON_STORY",
+    "Anthropic to audit data practices, vendor ties after privacy incidents - ETHRWorld: hard flag: COMMON_STORY",
+    "Govt . Rs . 626mn digital platform gets policy brief with no mention of AI - Breaking News: hard flag: COMMON_STORY",
+    "Learning how to live when AI changes the rules [Humanity in Tech] - The Korea Herald: hard flag: COMMON_STORY",
+    "Amid cyber threats, RBI starts hiring chiefs for AI, tech, information security: hard flag: COMMON_STORY",
+    "India’s education reforms need stronger implementation, focus on AI, skills and learning outcomes - The New Indian Expre: hard flag: COMMON_STORY",
+    "XBOX CEO's AI Vision Sparks Backlash Over the Future of Gaming - NoobFeed: hard flag: COMMON_STORY",
+    "Personalised Learning in the Age of AI: Keeping the Child at the Centre - Elets Technomedia: the model gave no evaluation",
+    "Merlin AI Coupon Code \"otmxmzc\" – How to Get 30% Off on Every Purchase - Steady: the model gave no evaluation",
+    "Franklin Crypto Sees AI, Quantum Risks Reshaping 2027 - The Crypto Times: the model gave no evaluation",
+    "The next AI bottleneck isn't computing power; it's the world outside the screen - Firstpost: the model gave no evaluation",
+    "China moves to rein in powerful AI as hopes for US safety pact grow: the model gave no evaluation",
+    "China proposes AI law: hard flag: COMMON_STORY",
+    "Middle management gains AI wiggle room – Winnipeg Free Press: hard flag: COMMON_STORY",
+    "Tom McClellan : AI could help WV healthcare logistics problem ( Opinion ): hard flag: COMMON_STORY",
+    "My 2026 AI predictions, graded - Gonzo ML: hard flag: COMMON_STORY",
+    "AI at work: Perceived productivity gains and expectations in the euro area - CEPR: hard flag: COMMON_STORY",
+    "What jobs will change in 2027 because of AI? - Vietnam.vn: hard flag: COMMON_STORY",
+    "OpenAI , Anthropic and Google must report AI safety incidents within 72 hours or face penalties of up to Rs 28 . 08 cr :: hard flag: COMMON_STORY",
+    "Hafta 622 : The year of protests , Trump unpredictability and the rise of AI: hard flag: NO_CLEAR_STORY"
+  ],
+  "collection_limitations": [
+    "reddit: failed",
+    "Trend collection was partially_completed."
+  ]
+}
